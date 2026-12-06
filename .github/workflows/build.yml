@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout repository (without bulk LFS download)
         uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
         with:
           lfs: false
 
