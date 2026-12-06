@@ -67,6 +67,16 @@
       "allowedVersions": "<4.7.0"
     },
     {
+      "description": "Ignore kotlinx-datetime compatibility shim releases (e.g. 0.8.0-0.6.x-compat) and non-stable versions.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "org.jetbrains.kotlinx:kotlinx-datetime"
+      ],
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/"
+    },
+    {
       "description": "Group TwelveMonkeys ImageIO artifacts together.",
       "matchManagers": [
         "gradle"
@@ -82,6 +92,27 @@
         "github-actions"
       ],
       "groupName": "GitHub Actions"
+    },
+    {
+      "description": "Keep CI JDK pinned to Java 21 to match local development and build-logic target.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "java-jdk"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Separate Ubuntu runner OS bumps from GitHub Actions updates and require Dependency Dashboard approval.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "ubuntu"
+      ],
+      "groupName": "GitHub Actions runners",
+      "dependencyDashboardApproval": true
     },
     {
       "description": "Remind to check Kobweb compatibility when updating the Gradle wrapper.",
