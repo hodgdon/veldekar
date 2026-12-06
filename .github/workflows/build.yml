@@ -47,17 +47,28 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Install Inkscape, WebP delegates, fonts, and SVGO
+      - name: Install Inkscape, WebP delegates, fonts, FUSE, and SVGO
         run: |
           sudo apt-get update
-          sudo apt-get install -y inkscape librsvg2-bin libwebp-dev fontconfig fonts-dejavu-core
+          sudo apt-get install -y inkscape librsvg2-bin libwebp-dev fontconfig fonts-dejavu-core libfuse2
           npm install -g svgo
 
-      - name: Set up ImageMagick 7
-        uses: mfinelli/setup-imagemagick@v8
+      - name: Cache ImageMagick 7
+        id: imagemagick-cache
+        uses: actions/cache@v4
         with:
-          cache: true
-          install-libfuse2: true
+          path: ~/.local/imagemagick
+          key: ${{ runner.os }}-imagemagick-7.1.2-37
+
+      - name: Set up ImageMagick 7
+        run: |
+          IM_DIR="$HOME/.local/imagemagick"
+          if [[ "${{ steps.imagemagick-cache.outputs.cache-hit }}" != "true" ]]; then
+            mkdir -p "$IM_DIR"
+            curl -fsSL "https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-37/ImageMagick-7.1.2-37-x86_64.AppImage" -o "$IM_DIR/magick"
+            chmod +x "$IM_DIR/magick"
+          fi
+          echo "$IM_DIR" >> "$GITHUB_PATH"
 
       - name: Verify image/SVG CLI tools
         run: |
