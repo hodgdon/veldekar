@@ -1,0 +1,903 @@
+import datetime
+import json
+import math
+import os
+import re
+import subprocess
+import xml.etree.ElementTree as ET
+
+import cv2
+import numpy as np
+
+
+def slugify(text):
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug or "unnamed"
+
+
+def remove_small_artifacts(mask, min_area=50):
+    """
+    Finds all connected components in the mask and removes those
+    with an area smaller than min_area pixels.
+    """
+    num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    new_mask = np.zeros_like(mask)
+    for i in range(1, num_labels):
+        if stats[i, cv2.CC_STAT_AREA] >= min_area:
+            new_mask[labels == i] = 255
+    return new_mask
+
+
+def bridge_open_coastline_tips(barrier, max_gap=65):
+    """
+    Finds dead-end stroke tips (180-degree contour U-turns) on coastline
+    contours and bridges pairs of tips within max_gap pixels across empty space.
+    """
+    contours, _ = cv2.findContours(barrier, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    tips = []
+    k = 20
+    for cnt in contours:
+        n = len(cnt)
+        if n < 500:
+            continue
+        pts = cnt[:, 0, :]
+        prev_pts = np.roll(pts, k, axis=0)
+        next_pts = np.roll(pts, -k, axis=0)
+        chord = np.linalg.norm(next_pts - prev_pts, axis=1)
+        mids = ((prev_pts + next_pts) // 2).astype(int)
+        inside = barrier[mids[:, 1], mids[:, 0]] > 0
+        is_tip = (chord <= 14.0) & inside
+        for i in np.where(is_tip)[0]:
+            window = chord[np.arange(i - 10, i + 11) % n]
+            if chord[i] == np.min(window):
+                tips.append((int(pts[i][0]), int(pts[i][1])))
+
+    unique_tips = []
+    for t in tips:
+        if all(np.hypot(t[0] - u[0], t[1] - u[1]) > 10 for u in unique_tips):
+            unique_tips.append(t)
+
+    bridged = barrier.copy()
+    for i in range(len(unique_tips)):
+        for j in range(i + 1, len(unique_tips)):
+            t1, t2 = unique_tips[i], unique_tips[j]
+            d = np.hypot(t1[0] - t2[0], t1[1] - t2[1])
+            if 4 <= d <= max_gap:
+                mx, my = (t1[0] + t2[0]) // 2, (t1[1] + t2[1]) // 2
+                if barrier[my, mx] == 0:
+                    cv2.line(bridged, t1, t2, 255, 7)
+    return bridged
+
+
+def fill_continent_outlines(mask, max_gap=65):
+    """
+    Converts a coastline outline mask into solid filled continent/island shapes
+    by closing coastline gaps, flood-filling the exterior ocean from (0, 0),
+    and absorbing any interior stray lines or artifacts.
+    """
+    k7 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    barrier = cv2.dilate(mask, k7)
+    barrier = bridge_open_coastline_tips(barrier, max_gap=max_gap)
+
+    h, w = barrier.shape
+    inv = cv2.bitwise_not(barrier)
+    ff_mask = np.zeros((h + 2, w + 2), dtype=np.uint8)
+    ff = inv.copy()
+    cv2.floodFill(ff, ff_mask, (0, 0), 128)
+
+    ocean = (ff == 128).astype(np.uint8) * 255
+    true_ocean = cv2.dilate(ocean, k7)
+    filled = cv2.bitwise_not(true_ocean)
+    filled = cv2.morphologyEx(filled, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    return remove_small_artifacts(filled, min_area=100)
+
+
+def fill_lake_outlines(mask):
+    """
+    Converts closed lake outlines into solid filled lake shapes by closing
+    any micro-gaps, flood-filling the exterior from (0, 0), and inverting.
+    """
+    k5 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+    closed = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, k5)
+    h, w = closed.shape
+    inv = cv2.bitwise_not(closed)
+    ff_mask = np.zeros((h + 2, w + 2), dtype=np.uint8)
+    ff = inv.copy()
+    cv2.floodFill(ff, ff_mask, (0, 0), 128)
+    filled = (ff != 128).astype(np.uint8) * 255
+    return remove_small_artifacts(filled, min_area=100)
+
+
+def extract_deep_sea_mask(stroke_mask):
+    """
+    Converts closed deep-sea contour strokes (such as inner_sea and brij_deep)
+    into a filled deep-sea binary mask (255 = deep sea, 0 = shallow shelf / land),
+    while preserving any interior island shallow-shelf rings (such as Jobu Isles).
+    """
+    k3 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+    closed = cv2.morphologyEx(stroke_mask, cv2.MORPH_CLOSE, k3)
+    contours, hier = cv2.findContours(closed, cv2.RETR_TREE, cv2.CHAIN_APPROX_NONE)
+    if hier is None:
+        return np.zeros_like(stroke_mask)
+
+    depths = {}
+    for i, h in enumerate(hier[0]):
+        d = 0
+        p = h[3]
+        while p != -1:
+            d += 1
+            p = hier[0][p][3]
+        depths[i] = d
+
+    deep_mask = np.zeros_like(stroke_mask)
+    for i, cnt in enumerate(contours):
+        if depths[i] == 1 and cv2.contourArea(cnt) >= 100:
+            cv2.drawContours(deep_mask, [cnt], -1, 255, thickness=cv2.FILLED)
+    for i, cnt in enumerate(contours):
+        if depths[i] == 2 and cv2.contourArea(cnt) >= 100:
+            cv2.drawContours(deep_mask, [cnt], -1, 0, thickness=cv2.FILLED)
+
+    k5 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+    return cv2.dilate(deep_mask, k5)
+
+
+def extract_binary_mask(img_path, min_area=50):
+    """
+    Reads an image and extracts a cleaned white-on-black (255 = foreground) binary mask.
+    """
+    img = cv2.imread(img_path, cv2.IMREAD_UNCHANGED)
+    if img is None:
+        return None
+    if img.shape[2] == 4:
+        alpha = img[:, :, 3]
+        _, mask = cv2.threshold(alpha, 1, 255, cv2.THRESH_BINARY)
+        return remove_small_artifacts(mask, min_area=min_area)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    _, mask = cv2.threshold(gray, 240, 255, cv2.THRESH_BINARY)
+    mask_inv = cv2.bitwise_not(mask)
+    return remove_small_artifacts(mask_inv, min_area=min_area)
+
+
+def point_in_poly(x, y, poly):
+    inside = False
+    n = len(poly)
+    j = n - 1
+    for i in range(n):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def parse_subpaths(d_str):
+    """
+    Splits a compound SVG path string into standalone absolute-M subpath objects:
+    { "d": "M...", "pts": [(x, y), ...], "bbox": (minx, miny, maxx, maxy) }
+    """
+    tokens = re.findall(r"[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?", d_str)
+    i = 0
+    cmd = None
+    cx = cy = 0.0
+    sub_start = (0.0, 0.0)
+    subpaths = []
+    cur_tokens = []
+    cur_pts = []
+
+    def fmt(val):
+        s = f"{val:.2f}".rstrip("0").rstrip(".")
+        return "0" if s == "-0" or s == "" else s
+
+    def flush():
+        nonlocal cur_tokens, cur_pts
+        if cur_tokens and cur_pts:
+            xs = [p[0] for p in cur_pts]
+            ys = [p[1] for p in cur_pts]
+            subpaths.append({
+                "d": " ".join(cur_tokens),
+                "pts": cur_pts,
+                "bbox": (min(xs), min(ys), max(xs), max(ys)),
+            })
+        cur_tokens = []
+        cur_pts = []
+
+    while i < len(tokens):
+        t = tokens[i]
+        if t.isalpha():
+            cmd = t
+            i += 1
+            if cmd in ("Z", "z"):
+                cur_tokens.append("Z")
+                cx, cy = sub_start
+            continue
+
+        if cmd in ("M", "m"):
+            if cur_tokens:
+                flush()
+            dx, dy = float(tokens[i]), float(tokens[i + 1])
+            i += 2
+            if cmd == "m":
+                cx += dx
+                cy += dy
+                cmd = "l"
+            else:
+                cx, cy = dx, dy
+                cmd = "L"
+            sub_start = (cx, cy)
+            cur_tokens.append(f"M{fmt(cx)} {fmt(cy)}")
+            cur_pts.append((cx, cy))
+        elif cmd in ("L", "l"):
+            dx, dy = float(tokens[i]), float(tokens[i + 1])
+            i += 2
+            if cmd == "l":
+                cur_tokens.append(f"l{fmt(dx)} {fmt(dy)}")
+                cx += dx
+                cy += dy
+            else:
+                cur_tokens.append(f"L{fmt(dx)} {fmt(dy)}")
+                cx, cy = dx, dy
+            cur_pts.append((cx, cy))
+        elif cmd in ("H", "h"):
+            dx = float(tokens[i])
+            i += 1
+            if cmd == "h":
+                cur_tokens.append(f"h{fmt(dx)}")
+                cx += dx
+            else:
+                cur_tokens.append(f"H{fmt(dx)}")
+                cx = dx
+            cur_pts.append((cx, cy))
+        elif cmd in ("V", "v"):
+            dy = float(tokens[i])
+            i += 1
+            if cmd == "v":
+                cur_tokens.append(f"v{fmt(dy)}")
+                cy += dy
+            else:
+                cur_tokens.append(f"V{fmt(dy)}")
+                cy = dy
+            cur_pts.append((cx, cy))
+        elif cmd in ("C", "c"):
+            v = [float(tokens[i + k]) for k in range(6)]
+            i += 6
+            cur_tokens.append(f"{cmd}{fmt(v[0])} {fmt(v[1])} {fmt(v[2])} {fmt(v[3])} {fmt(v[4])} {fmt(v[5])}")
+            if cmd == "c":
+                cur_pts.extend([(cx + v[0], cy + v[1]), (cx + v[2], cy + v[3]), (cx + v[4], cy + v[5])])
+                cx += v[4]
+                cy += v[5]
+            else:
+                cur_pts.extend([(v[0], v[1]), (v[2], v[3]), (v[4], v[5])])
+                cx, cy = v[4], v[5]
+        elif cmd in ("S", "s", "Q", "q"):
+            v = [float(tokens[i + k]) for k in range(4)]
+            i += 4
+            cur_tokens.append(f"{cmd}{fmt(v[0])} {fmt(v[1])} {fmt(v[2])} {fmt(v[3])}")
+            if cmd in ("s", "q"):
+                cur_pts.extend([(cx + v[0], cy + v[1]), (cx + v[2], cy + v[3])])
+                cx += v[2]
+                cy += v[3]
+            else:
+                cur_pts.extend([(v[0], v[1]), (v[2], v[3])])
+                cx, cy = v[2], v[3]
+        elif cmd in ("T", "t"):
+            dx, dy = float(tokens[i]), float(tokens[i + 1])
+            i += 2
+            cur_tokens.append(f"{cmd}{fmt(dx)} {fmt(dy)}")
+            if cmd == "t":
+                cx += dx
+                cy += dy
+            else:
+                cx, cy = dx, dy
+            cur_pts.append((cx, cy))
+        elif cmd in ("A", "a"):
+            v = [float(tokens[i + k]) for k in range(7)]
+            i += 7
+            cur_tokens.append(f"{cmd}{' '.join(fmt(x) for x in v)}")
+            if cmd == "a":
+                cx += v[5]
+                cy += v[6]
+            else:
+                cx, cy = v[5], v[6]
+            cur_pts.append((cx, cy))
+        else:
+            i += 1
+    flush()
+    return subpaths
+
+
+def merge_hole_subpaths(subpaths):
+    """
+    Groups odd-depth interior hole subpaths with their immediate enclosing
+    even-depth polygon subpath so fill-rule='evenodd' preserves holes while
+    keeping positive islands (including islands inside holes) as separate paths.
+    """
+    def bbox_area(b):
+        return max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+
+    indexed = [dict(sp) for _, sp in sorted(enumerate(subpaths), key=lambda item: bbox_area(item[1]["bbox"]), reverse=True)]
+    roots = []
+    processed = []
+
+    for sp in indexed:
+        bx0, by0, bx1, by1 = sp["bbox"]
+        pt = sp["pts"][0]
+        ancestors = []
+        for anc in processed:
+            ax0, ay0, ax1, ay1 = anc["bbox"]
+            if bx0 > ax0 and by0 > ay0 and bx1 < ax1 and by1 < ay1:
+                if point_in_poly(pt[0], pt[1], anc["pts"]):
+                    ancestors.append(anc)
+        depth = len(ancestors)
+        sp["depth"] = depth
+        if depth % 2 == 0:
+            root_entry = dict(sp)
+            roots.append(root_entry)
+            sp["root_ref"] = root_entry
+        else:
+            even_ancs = [a for a in ancestors if a["depth"] % 2 == 0]
+            if even_ancs:
+                parent_root = even_ancs[-1]["root_ref"]
+                parent_root["d"] = parent_root["d"] + " " + sp["d"]
+            else:
+                root_entry = dict(sp)
+                roots.append(root_entry)
+                sp["root_ref"] = root_entry
+        processed.append(sp)
+
+    for r in roots:
+        r.pop("depth", None)
+        r.pop("root_ref", None)
+    return roots
+
+
+def load_geojson_lookup(geojson_path="site/src/json/veldekar.geojson"):
+    with open(geojson_path) as f:
+        gj = json.load(f)
+
+    lookup = {
+        "countries": [],
+        "terrain": [],
+        "lakes": [],
+        "rivers": [],
+        "islands": [],
+    }
+    for feat in gj.get("features", []):
+        props = feat.get("properties", {})
+        cat = props.get("category")
+        geom = feat.get("geometry", {})
+        if cat == "country" and geom.get("type") == "Polygon":
+            ring = [(c[0], c[1]) for c in geom["coordinates"][0]]
+            xs = [p[0] for p in ring]
+            ys = [p[1] for p in ring]
+            lookup["countries"].append({
+                "id": feat.get("id", ""),
+                "name": props.get("name", ""),
+                "ring": ring,
+                "bbox": (min(xs), min(ys), max(xs), max(ys)),
+            })
+        elif geom.get("type") == "Point":
+            coords = geom["coordinates"]
+            name = props.get("name") or props.get("text") or feat.get("id", "")
+            entry = {"id": feat.get("id", ""), "name": name, "x": coords[0], "y": coords[1]}
+            if cat == "terrain":
+                lookup["terrain"].append(entry)
+            elif cat == "lake":
+                lookup["lakes"].append(entry)
+            elif cat == "river":
+                lookup["rivers"].append(entry)
+            elif cat == "island":
+                lookup["islands"].append(entry)
+    return lookup
+
+
+def dist_to_pts(x, y, pts):
+    return min(math.hypot(x - px, y - py) for px, py in pts)
+
+
+def bbox_contains_pt(bbox, x, y, pad=35.0):
+    return (bbox[0] - pad) <= x <= (bbox[2] + pad) and (bbox[1] - pad) <= y <= (bbox[3] + pad)
+
+
+def find_containing_countries(x, y, countries):
+    hits = []
+    for c in countries:
+        bx0, by0, bx1, by1 = c["bbox"]
+        if bx0 <= x <= bx1 and by0 <= y <= by1 and point_in_poly(x, y, c["ring"]):
+            hits.append(c["name"])
+    return hits
+
+
+def name_feature(layer_id, sp, lookup, used_counts):
+    bbox = sp["bbox"]
+    pts = sp["pts"]
+    cx = (bbox[0] + bbox[2]) / 2.0
+    cy = (bbox[1] + bbox[3]) / 2.0
+    w = bbox[2] - bbox[0]
+    h = bbox[3] - bbox[1]
+    area = w * h
+
+    base_id = None
+
+    if layer_id in ("forest", "marsh", "desert", "mountains"):
+        candidates = []
+        for t in lookup["terrain"]:
+            tname_l = t["name"].lower()
+            if layer_id == "forest" and not any(k in tname_l for k in ("forest", "wood")):
+                continue
+            if layer_id == "marsh" and "marsh" not in tname_l:
+                continue
+            if layer_id == "desert" and "desert" not in tname_l:
+                continue
+            if layer_id == "mountains" and "range" not in tname_l:
+                continue
+            if bbox_contains_pt(bbox, t["x"], t["y"], pad=80.0):
+                d = dist_to_pts(t["x"], t["y"], pts)
+                if d <= 160.0 or point_in_poly(t["x"], t["y"], pts):
+                    candidates.append((d, t))
+        if candidates:
+            candidates.sort(key=lambda item: item[0])
+            best = candidates[0][1]
+            base_id = f"{layer_id}-{slugify(best['name'])}"
+        else:
+            countries = find_containing_countries(cx, cy, lookup["countries"])
+            if not countries:
+                for px, py in pts[::max(1, len(pts) // 8)]:
+                    countries = find_containing_countries(px, py, lookup["countries"])
+                    if countries:
+                        break
+            region = countries[0] if countries else "Veldekar"
+            base_id = f"{layer_id}-{slugify(region)}"
+
+    elif layer_id in ("continents", "coastal-shelf"):
+        prefix = "shelf" if layer_id == "coastal-shelf" else "island"
+        main_prefix = "shelf" if layer_id == "coastal-shelf" else "continent"
+        if area > 4_000_000:
+            base_id = f"{main_prefix}-mainland"
+        else:
+            matched_islands = [
+                (dist_to_pts(isl["x"], isl["y"], pts), isl)
+                for isl in lookup["islands"]
+                if bbox_contains_pt(bbox, isl["x"], isl["y"], pad=220.0)
+            ]
+            matched_islands = [m for m in matched_islands if m[0] <= 240.0]
+            if matched_islands:
+                matched_islands.sort(key=lambda m: m[0])
+                base_id = f"{prefix}-{slugify(matched_islands[0][1]['name'])}"
+            else:
+                countries = find_containing_countries(cx, cy, lookup["countries"])
+                if not countries:
+                    for px, py in pts[::max(1, len(pts) // 8)]:
+                        countries = find_containing_countries(px, py, lookup["countries"])
+                        if countries:
+                            break
+                if countries:
+                    base_id = f"{prefix}-{slugify(countries[0])}"
+                else:
+                    base_id = f"{prefix}-veldekar"
+
+    elif layer_id == "lakes":
+        best = min(
+            lookup["lakes"],
+            key=lambda lk: dist_to_pts(lk["x"], lk["y"], pts) if bbox_contains_pt(bbox, lk["x"], lk["y"], pad=160.0) else 1e9,
+        )
+        d = dist_to_pts(best["x"], best["y"], pts)
+        if d <= 200.0:
+            base_id = f"lake-{slugify(best['name'])}"
+        else:
+            countries = find_containing_countries(cx, cy, lookup["countries"])
+            region = countries[0] if countries else "Veldekar"
+            base_id = f"lake-{slugify(region)}"
+
+    elif layer_id == "rivers":
+        best = min(lookup["rivers"], key=lambda rv: dist_to_pts(rv["x"], rv["y"], pts))
+        d = dist_to_pts(best["x"], best["y"], pts)
+        if d <= 220.0:
+            base_id = f"river-{slugify(best['name'])}"
+        else:
+            countries = find_containing_countries(cx, cy, lookup["countries"])
+            region = countries[0] if countries else "Veldekar"
+            base_id = f"river-{slugify(region)}"
+
+    elif layer_id == "borders":
+        mid = pts[len(pts) // 2]
+        start = pts[0]
+        end = pts[-1]
+        found = []
+        for px, py in (start, mid, end):
+            for ox, oy in ((0, 0), (25, 0), (-25, 0), (0, 25), (0, -25)):
+                for c_name in find_containing_countries(px + ox, py + oy, lookup["countries"]):
+                    if c_name not in found:
+                        found.append(c_name)
+        if len(found) >= 2:
+            pair = sorted(found[:2])
+            base_id = f"border-{slugify(pair[0])}-{slugify(pair[1])}"
+        elif len(found) == 1:
+            base_id = f"border-{slugify(found[0])}"
+        else:
+            base_id = "border-veldekar"
+
+    else:
+        base_id = slugify(layer_id)
+
+    count = used_counts.get(base_id, 0) + 1
+    used_counts[base_id] = count
+    return base_id if count == 1 else f"{base_id}-{count}"
+
+
+def run_svgo(svg_file, config_file=None):
+    cmd = ["svgo", svg_file]
+    if config_file:
+        cmd.extend(["--config", config_file])
+    try:
+        subprocess.run(cmd, check=True, capture_output=True)
+    except (subprocess.CalledProcessError, FileNotFoundError) as exc:
+        print(f"Warning: svgo failed or unavailable ({exc}).")
+
+
+def get_layer_paths(img_path, name, color, trace_mode, min_area, precomputed_mask, svgo_flatten_cfg, lookup, used_counts):
+    """
+    Vectorizes a layer with potrace or autotrace, normalizes coordinates to 7200x4861
+    with svgo, splits disconnected subpaths, and assigns semantic IDs.
+    """
+    print(f"Processing {name} layer (mode={trace_mode}, filtering components < {min_area}px)...")
+
+    if precomputed_mask is not None:
+        mask_fg = precomputed_mask
+    else:
+        mask_fg = extract_binary_mask(img_path, min_area=min_area)
+        if mask_fg is None:
+            return None
+        if trace_mode == "continent_shape":
+            mask_fg = fill_continent_outlines(mask_fg)
+        elif trace_mode == "lake_shape":
+            mask_fg = fill_lake_outlines(mask_fg)
+
+    mask = cv2.bitwise_not(mask_fg)
+    if cv2.countNonZero(cv2.bitwise_not(mask)) == 0:
+        return None
+
+    temp_dir = "build/map-temp"
+    os.makedirs(temp_dir, exist_ok=True)
+    bmp_path = os.path.join(temp_dir, f"temp_{name}.bmp")
+    svg_path = os.path.join(temp_dir, f"temp_{name}.svg")
+    cv2.imwrite(bmp_path, mask)
+
+    if trace_mode == "centerline":
+        subprocess.run(
+            ["autotrace", "-centerline", "-color-count", "2", "-output-format", "svg", "-output-file", svg_path, bmp_path],
+            check=True,
+        )
+    else:
+        subprocess.run(["potrace", "-s", "-o", svg_path, bmp_path], check=True)
+
+    run_svgo(svg_path, svgo_flatten_cfg)
+
+    tree = ET.parse(svg_path)
+    root = tree.getroot()
+
+    raw_subpaths = []
+    for el in root.findall(".//{http://www.w3.org/2000/svg}path"):
+        d_str = el.attrib.get("d", "")
+        if d_str.strip():
+            raw_subpaths.extend(parse_subpaths(d_str))
+
+    if os.path.exists(bmp_path):
+        os.remove(bmp_path)
+    if os.path.exists(svg_path):
+        os.remove(svg_path)
+
+    if trace_mode != "centerline":
+        raw_subpaths = merge_hole_subpaths(raw_subpaths)
+
+    canonical_id_map = {
+        "coastal_shelf": "coastal-shelf",
+        "land": "continents",
+        "water": "rivers",
+        "lakes": "lakes",
+        "borders": "borders",
+        "forest": "forest",
+        "marsh": "marsh",
+        "desert": "desert",
+        "mountains": "mountains",
+    }
+    group_id = next((v for k, v in canonical_id_map.items() if k in name), slugify(name))
+
+    named_elements = []
+    for sp in raw_subpaths:
+        feat_id = name_feature(group_id, sp, lookup, used_counts)
+        named_elements.append({
+            "id": feat_id,
+            "d": sp["d"],
+        })
+
+    return {
+        "id": group_id,
+        "elements": named_elements,
+        "color": color,
+        "trace_mode": trace_mode,
+    }
+
+
+def land_cover_defs_xml():
+    return """  <defs>
+    <pattern id="pattern-forest" width="96" height="96" patternUnits="userSpaceOnUse">
+      <rect width="96" height="96" fill="#2e7d32" fill-opacity="0.12"/>
+      <path d="M16 32c-4 0-7-3-7-7 0-3 2-6 5-7 0-5 4-9 9-9 4 0 7 2 8 6 2-1 4-1 5 0 4 0 7 3 7 7 0 4-3 7-6 8 0 3-3 6-7 6-3 0-6-1-7-4-2 2-5 0-7 0z" fill="#4caf50" fill-opacity="0.16" stroke="#1b6e24" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M64 80c-4 0-7-3-7-7 0-3 2-6 5-7 0-5 4-9 9-9 4 0 7 2 8 6 2-1 4-1 5 0 4 0 7 3 7 7 0 4-3 7-6 8 0 3-3 6-7 6-3 0-6-1-7-4-2 2-5 0-7 0z" fill="#4caf50" fill-opacity="0.16" stroke="#1b6e24" stroke-width="2.4" stroke-linejoin="round"/>
+    </pattern>
+    <pattern id="pattern-marsh" width="90" height="90" patternUnits="userSpaceOnUse">
+      <rect width="90" height="90" fill="#008080" fill-opacity="0.12"/>
+      <path d="M23 36V12M23 36L12 19M23 36L34 19M68 81V57M68 81L57 64M68 81L79 64" fill="none" stroke="#006b54" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </pattern>
+    <pattern id="pattern-desert" width="90" height="90" patternUnits="userSpaceOnUse">
+      <rect width="90" height="90" fill="#daa520" fill-opacity="0.18"/>
+      <g fill="#7a5620" fill-opacity="0.72">
+        <circle cx="14" cy="18" r="2.1"/>
+        <circle cx="23" cy="22" r="2.1"/>
+        <circle cx="18" cy="29" r="2.1"/>
+        <circle cx="58" cy="14" r="2.1"/>
+        <circle cx="67" cy="19" r="2.1"/>
+        <circle cx="61" cy="26" r="2.1"/>
+        <circle cx="38" cy="52" r="2.1"/>
+        <circle cx="47" cy="48" r="2.1"/>
+        <circle cx="44" cy="59" r="2.1"/>
+        <circle cx="74" cy="64" r="2.1"/>
+        <circle cx="82" cy="70" r="2.1"/>
+        <circle cx="72" cy="75" r="2.1"/>
+        <circle cx="12" cy="72" r="2.1"/>
+        <circle cx="20" cy="78" r="2.1"/>
+      </g>
+    </pattern>
+    <pattern id="pattern-mountains" width="96" height="84" patternUnits="userSpaceOnUse">
+      <rect width="96" height="84" fill="#6e685f" fill-opacity="0.14"/>
+      <path d="M6 34L26 10L48 37M26 10L31 24M52 74L72 50L94 77M72 50L77 64" fill="none" stroke="#3a3530" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </pattern>
+  </defs>"""
+
+
+def log_svg_size(file_path, label):
+    if not os.path.exists(file_path):
+        return
+
+    size_bytes = os.path.getsize(file_path)
+    size_kb = size_bytes / 1024
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    history_file = "docs/map_svg_size_history.md"
+    os.makedirs(os.path.dirname(history_file), exist_ok=True)
+
+    if not os.path.exists(history_file):
+        with open(history_file, "w") as f:
+            f.write("# SVG Size History\n\n")
+            f.write("| Date | File | File Size (Bytes) | File Size (KB) | Notes |\n")
+            f.write("|------|------|-------------------|----------------|-------|\n")
+
+    with open(history_file, "a") as f:
+        f.write(f"| {now} | {label} | {size_bytes} | {size_kb:.2f} | Generated |\n")
+
+
+def generate_svg(input_xcf, output_svg_outline, output_svg_land_cover):
+    print(f"Extracting layers from {input_xcf}...")
+    result = subprocess.run(["magick", "identify", "-format", "%l\n", input_xcf], capture_output=True, text=True, check=True)
+    layer_names = [line.strip() for line in result.stdout.split("\n") if line.strip()]
+
+    temp_dir = "build/map-temp"
+    os.makedirs(temp_dir, exist_ok=True)
+    subprocess.run(["magick", input_xcf, os.path.join(temp_dir, "temp_layer_%d.png")], check=True)
+
+    svgo_flatten_cfg = os.path.join(temp_dir, "svgo.flatten.mjs")
+    with open(svgo_flatten_cfg, "w") as f:
+        f.write(
+            "export default {\n"
+            "  plugins: [{\n"
+            "    name: 'preset-default',\n"
+            "    params: { overrides: { mergePaths: false, cleanupIds: false } },\n"
+            "  }],\n"
+            "};\n"
+        )
+
+    svgo_preserve_cfg = os.path.join(temp_dir, "svgo.preserve.mjs")
+    with open(svgo_preserve_cfg, "w") as f:
+        f.write(
+            "export default {\n"
+            "  plugins: [{\n"
+            "    name: 'preset-default',\n"
+            "    params: {\n"
+            "      overrides: {\n"
+            "        mergePaths: false,\n"
+            "        cleanupIds: false,\n"
+            "        collapseGroups: false,\n"
+            "        removeEmptyAttrs: false,\n"
+            "        removeUselessDefs: false,\n"
+            "        removeUselessStrokeAndFill: false,\n"
+            "        removeHiddenElems: false,\n"
+            "        removeUnknownsAndDefaults: false,\n"
+            "      },\n"
+            "    },\n"
+            "  }],\n"
+            "};\n"
+        )
+
+    special_layers_config = {
+        "forest": ("#1b6e24", "filled_shape", "land_cover"),
+        "marsh": ("#006b54", "filled_shape", "land_cover"),
+        "desert": ("#b8860b", "filled_shape", "land_cover"),
+        "mountains": ("#3a3530", "filled_shape", "land_cover"),
+        "lakes": ("#00f", "lake_shape", "outline"),
+        "water": ("#00f", "centerline", "outline"),
+        "borders": ("red", "centerline", "outline"),
+        "land": ("#000", "continent_shape", "outline"),
+    }
+
+    lookup = load_geojson_lookup()
+    used_counts = {}
+
+    outline_layers = []
+    land_cover_layers = []
+    filled_land_mask = None
+    filled_lakes_mask = None
+    inner_deep_sea_mask = None
+
+    for i in reversed(range(len(layer_names))):
+        name = layer_names[i].lower()
+        png_path = os.path.join(temp_dir, f"temp_layer_{i}.png")
+
+        if "inner_sea" in name or "brij_deep" in name:
+            raw_deep = extract_binary_mask(png_path, min_area=50)
+            if raw_deep is not None:
+                deep_mask = extract_deep_sea_mask(raw_deep)
+                if inner_deep_sea_mask is None:
+                    inner_deep_sea_mask = deep_mask
+                else:
+                    inner_deep_sea_mask = cv2.bitwise_or(inner_deep_sea_mask, deep_mask)
+            if os.path.exists(png_path):
+                os.remove(png_path)
+            continue
+
+        config = next((special_layers_config[k] for k in special_layers_config if k in name), None)
+        if config:
+            color, trace_mode, layer_type = config
+            precomputed_mask = None
+
+            if trace_mode == "continent_shape":
+                raw_land = extract_binary_mask(png_path, min_area=50)
+                if raw_land is not None:
+                    filled_land_mask = fill_continent_outlines(raw_land)
+                    precomputed_mask = filled_land_mask
+            elif trace_mode == "lake_shape":
+                raw_lakes = extract_binary_mask(png_path, min_area=50)
+                if raw_lakes is not None:
+                    filled_lakes_mask = fill_lake_outlines(raw_lakes)
+                    precomputed_mask = filled_lakes_mask
+            elif "water" in name:
+                raw_water = extract_binary_mask(png_path, min_area=1)
+                if raw_water is not None:
+                    if filled_land_mask is not None:
+                        # Extract shallow coastal shelf contour from the ocean portion of water_extracted.png
+                        in_ocean = cv2.bitwise_and(raw_water, cv2.bitwise_not(filled_land_mask))
+                        combined_shelf = cv2.bitwise_or(filled_land_mask, in_ocean)
+                        filled_shelf_mask = fill_continent_outlines(combined_shelf, max_gap=95)
+                        if inner_deep_sea_mask is not None:
+                            deep_cutout = cv2.bitwise_and(inner_deep_sea_mask, cv2.bitwise_not(filled_land_mask))
+                            filled_shelf_mask = cv2.bitwise_and(filled_shelf_mask, cv2.bitwise_not(deep_cutout))
+                        shelf_layer = get_layer_paths(
+                            png_path,
+                            "coastal_shelf",
+                            "#3b82f6",
+                            trace_mode="coastal_shelf_shape",
+                            min_area=50,
+                            precomputed_mask=filled_shelf_mask,
+                            svgo_flatten_cfg=svgo_flatten_cfg,
+                            lookup=lookup,
+                            used_counts=used_counts,
+                        )
+                        if shelf_layer:
+                            outline_layers.append(shelf_layer)
+                        # Clip rivers strictly inside land mask
+                        raw_water = cv2.bitwise_and(raw_water, filled_land_mask)
+                    if filled_lakes_mask is not None:
+                        raw_water = cv2.bitwise_and(raw_water, cv2.bitwise_not(filled_lakes_mask))
+                    precomputed_mask = remove_small_artifacts(raw_water, min_area=50)
+
+            layer_data = get_layer_paths(
+                png_path,
+                name,
+                color,
+                trace_mode=trace_mode,
+                min_area=50,
+                precomputed_mask=precomputed_mask,
+                svgo_flatten_cfg=svgo_flatten_cfg,
+                lookup=lookup,
+                used_counts=used_counts,
+            )
+            if layer_data:
+                if layer_type == "outline":
+                    outline_layers.append(layer_data)
+                else:
+                    land_cover_layers.append(layer_data)
+
+        if os.path.exists(png_path):
+            os.remove(png_path)
+
+    def layer_z_order(layer):
+        lid = layer["id"]
+        if lid == "coastal-shelf":
+            return -1
+        if lid == "continents":
+            return 0
+        if lid == "rivers":
+            return 1
+        if lid == "lakes":
+            return 2
+        return 3
+
+    outline_layers.sort(key=layer_z_order)
+
+    dim_res = subprocess.run(["magick", "identify", "-format", "%w %h", f"{input_xcf}[0]"], capture_output=True, text=True, check=True)
+    width, height = map(int, dim_res.stdout.split())
+
+    def write_outline_svg(layers, output_file):
+        print(f"Combining {len(layers)} outline groups into {output_file}...")
+        with open(output_file, "w") as f:
+            f.write('<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n')
+            f.write(f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">\n')
+            f.write('  <rect id="ocean-background" width="100%" height="100%" fill="#c2e0ff" />\n')
+            for layer in layers:
+                lid = layer["id"]
+                if lid == "coastal-shelf":
+                    attrs = 'fill="#dff0ff" fill-opacity="1" stroke="#3b82f6" stroke-width="1.8" stroke-opacity="0.7" fill-rule="evenodd"'
+                elif lid == "continents":
+                    attrs = 'fill="#f4ebd0" fill-opacity="1" stroke="#000" stroke-width="2" fill-rule="evenodd"'
+                elif lid == "lakes":
+                    attrs = 'fill="#a6d8ff" fill-opacity="0.65" stroke="#00f" stroke-width="2" fill-rule="evenodd"'
+                elif lid == "rivers":
+                    attrs = 'fill="none" stroke="#00f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"'
+                else:
+                    attrs = 'fill="none" stroke="red" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"'
+
+                f.write(f'  <g id="{lid}" {attrs}>\n')
+                for el in layer["elements"]:
+                    f.write(f'    <path id="{el["id"]}" d="{el["d"]}"/>\n')
+                f.write("  </g>\n")
+            f.write("</svg>\n")
+
+        run_svgo(output_file, svgo_preserve_cfg)
+        subprocess.run(["python3", "scripts/check_svgs.py", "--fix", output_file], check=True)
+        log_svg_size(output_file, "Outline")
+
+    def write_land_cover_svg(layers, output_file):
+        print(f"Combining {len(layers)} land cover groups into {output_file}...")
+        with open(output_file, "w") as f:
+            f.write('<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n')
+            f.write(f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg">\n')
+            f.write(land_cover_defs_xml() + "\n")
+            f.write('  <rect id="land-cover-background" width="100%" height="100%" fill="none" />\n')
+            for layer in layers:
+                lid = layer["id"]
+                stroke_col = layer["color"]
+                attrs = (
+                    f'fill="url(#pattern-{lid})" stroke="{stroke_col}" '
+                    f'stroke-width="2" stroke-opacity="0.35" fill-rule="evenodd"'
+                )
+                f.write(f'  <g id="{lid}" {attrs}>\n')
+                for el in layer["elements"]:
+                    f.write(f'    <path id="{el["id"]}" d="{el["d"]}"/>\n')
+                f.write("  </g>\n")
+            f.write("</svg>\n")
+
+        run_svgo(output_file, svgo_preserve_cfg)
+        subprocess.run(["python3", "scripts/check_svgs.py", "--fix", output_file], check=True)
+        log_svg_size(output_file, "Land Cover")
+
+    write_outline_svg(outline_layers, output_svg_outline)
+    write_land_cover_svg(land_cover_layers, output_svg_land_cover)
+    print("Note: run `./gradlew :site:generateMapPreview` to regenerate veldekar-map-preview.webp")
+
+
+if __name__ == "__main__":
+    generate_svg(
+        "images/veldekar-layers.xcf",
+        "site/src/svg/veldekar-outline.svg",
+        "site/src/svg/veldekar-land-cover.svg",
+    )

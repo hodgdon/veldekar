@@ -1,0 +1,139 @@
+[
+  {
+    "icon": "✈️",
+    "title": "Travel",
+    "items": [
+      {
+        "icon": "⚔️",
+        "title": "1st Quest",
+        "start": "Newgrowth 8",
+        "end": "Newgrowth 17"
+      },
+      {
+        "icon": "🏘️",
+        "title": "Dorb",
+        "start": "Newgrowth 17",
+        "end": "Newgrowth 23"
+      },
+      {
+        "icon": "🔦",
+        "title": "Imperial Darkway",
+        "start": "Newgrowth 26",
+        "end": "Newgrowth 36"
+      },
+      {
+        "icon": "🌳",
+        "title": "Zedj",
+        "start": "Newgrowth 40",
+        "end": "Newgrowth 50"
+      },
+      {
+        "icon": "🏝️",
+        "title": "Well's Bounty",
+        "start": "Newgrowth 56",
+        "end": "Newgrowth 71"
+      },
+      {
+        "icon": "🏜️",
+        "title": "Thardos Ruins",
+        "start": "Newgrowth 72",
+        "end": "Newgrowth 74"
+      },
+      {
+        "icon": "🌴",
+        "title": "Seshiss",
+        "start": "Newgrowth 81",
+        "end": "Shimmer 3"
+      },
+      {
+        "icon": "⛵",
+        "title": "Sailing to Ostvel",
+        "start": "Shimmer 11",
+        "end": "Shimmer 20"
+      },
+      {
+        "icon": "🌲",
+        "title": "Gideon Forest",
+        "start": "Shimmer 21",
+        "end": "Shimmer 29"
+      }
+    ]
+  },
+  {
+    "icon": "🛡️",
+    "title": "Shards",
+    "items": [
+      {
+        "icon": "🛡️",
+        "title": "Shard 1 (Cave north of Ybrallan)",
+        "start": "Newgrowth 12"
+      },
+      {
+        "icon": "🦸",
+        "title": "Damon calls heroes Shield Bearers",
+        "start": "Newgrowth 17"
+      },
+      {
+        "icon": "🏰",
+        "title": "Shard 2 (Stronghold near Zedj)",
+        "start": "Newgrowth 52"
+      },
+      {
+        "icon": "🔮",
+        "title": "Learn to scry Shards of Concar",
+        "start": "Newgrowth 52"
+      },
+      {
+        "icon": "🏜️",
+        "title": "Shard 3 (Thardos Family Ruins)",
+        "start": "Newgrowth 74"
+      },
+      {
+        "icon": "🐙",
+        "title": "Shard 4 (Lair of Flar'Melkhis)",
+        "start": "Shimmer 5"
+      },
+      {
+        "icon": "🦊",
+        "title": "Shard 5 (Lord Fox in Freeburg)",
+        "start": "Shimmer 10"
+      }
+    ]
+  },
+  {
+    "icon": "👪",
+    "title": "Group Composition",
+    "items": [
+      {
+        "icon": "👋",
+        "title": "Jemrin leaves",
+        "start": "Newgrowth 17"
+      },
+      {
+        "icon": "⛪️",
+        "title": "Falorn joins",
+        "start": "Newgrowth 17"
+      },
+      {
+        "icon": "👋",
+        "title": "Goram leaves",
+        "start": "Newgrowth 78"
+      },
+      {
+        "icon": "🧙‍♂️",
+        "title": "Meet Korvis",
+        "start": "Newgrowth 83"
+      },
+      {
+        "icon": "🐄",
+        "title": "Aloysius awakens",
+        "start": "Shimmer 7"
+      },
+      {
+        "icon": "👋",
+        "title": "Korvis leaves",
+        "start": "Shimmer 15"
+      }
+    ]
+  }
+]

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:svg="http://www.w3.org/2000/svg"
+  id="svg1"
+  width="791.68494"
+  height="353.63672"
+  viewBox="0 0 791.68494 353.63672"
+  version="1.1"
+  xml:space="preserve"
+>
+  <defs id="defs1">
+    <clipPath
+      id="clipPath16"
+      clipPathUnits="userSpaceOnUse"
+    >
+      <rect
+        id="rect16"
+        width="791.68494"
+        height="353.63638"
+        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:50.1626;stroke-dasharray:none;stroke-opacity:1"
+        x="891.81818"
+        y="4160.9092"
+      />
+    </clipPath>
+    <clipPath
+      id="clipPath17"
+      clipPathUnits="userSpaceOnUse"
+    >
+      <rect
+        id="rect17"
+        width="791.68494"
+        height="353.63638"
+        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:50.1626;stroke-dasharray:none;stroke-opacity:1"
+        x="891.81818"
+        y="4160.9092"
+      />
+    </clipPath>
+  </defs>
+  <g
+    id="layer1"
+    transform="translate(-43.594715,-4141.4097)"
+  >
+    <g
+      id="g12"
+      style="display:inline"
+      transform="translate(-848.22346,-19.49939)"
+    >
+      <rect
+        id="rect7"
+        width="791.68494"
+        height="353.63638"
+        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:50.1626;stroke-dasharray:none;stroke-opacity:1"
+        x="891.81818"
+        y="4160.9092"
+      />
+      <path
+        id="path7"
+        clip-path="url(#clipPath17)"
+        style="display:inline;fill:#c0c1c3;fill-opacity:1;stroke:#434284;stroke-width:40;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1"
+        d="M 847.27273,4139.0909 1726.3636,4540"
+      />
+      <path
+        id="path10"
+        clip-path="url(#clipPath16)"
+        style="display:inline;fill:none;fill-opacity:1;stroke:#31484e;stroke-width:40;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1"
+        d="M 1736.3636,4139.0909 857.27273,4540"
+      />
+    </g>
+  </g>
+</svg>

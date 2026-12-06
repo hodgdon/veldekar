@@ -1,0 +1,92 @@
+[
+  {
+    "alignment": "good",
+    "name": "Idril",
+    "title": "Goddess of Nature and Love"
+  },
+  {
+    "alignment": "good",
+    "name": "Entor",
+    "title": "God of Life"
+  },
+  {
+    "alignment": "good",
+    "name": "Gildora",
+    "title": "Queen of the Forest and Earth (Druidic mostly)"
+  },
+  {
+    "alignment": "good",
+    "name": "Silpion",
+    "title": "Goddess of All Water"
+  },
+  {
+    "alignment": "good",
+    "name": "Serev",
+    "title": "Lord of Battle"
+  },
+  {
+    "alignment": "good",
+    "name": "Taros",
+    "title": "Father of Absolute Justice"
+  },
+  {
+    "alignment": "evil",
+    "name": "Venelar",
+    "title": "Prince of Death"
+  },
+  {
+    "alignment": "evil",
+    "name": "Terosia",
+    "title": "Mistress of Murder"
+  },
+  {
+    "alignment": "evil",
+    "name": "Terev",
+    "title": "God of War"
+  },
+  {
+    "alignment": "evil",
+    "name": "Sozukrina",
+    "title": "Princess of Pestilence"
+  },
+  {
+    "alignment": "evil",
+    "name": "Ilmen",
+    "title": "Master of the Barrens"
+  },
+  {
+    "alignment": "evil",
+    "name": "Pordazak",
+    "title": "Lord of Chaos"
+  },
+  {
+    "alignment": "neutral",
+    "name": "Ellewen",
+    "title": "Lady of Luck, Mistress of the Wild"
+  },
+  {
+    "alignment": "neutral",
+    "name": "Mithari",
+    "title": "Queen of the Magi"
+  },
+  {
+    "alignment": "neutral",
+    "name": "Doriath",
+    "title": "Ruler of Time"
+  },
+  {
+    "alignment": "neutral",
+    "name": "Eamondol",
+    "title": "Lord of Law"
+  },
+  {
+    "alignment": "neutral",
+    "name": "Friamosa",
+    "title": "Goddess of Fate"
+  },
+  {
+    "alignment": "neutral",
+    "name": "Toramokan",
+    "title": "God of Weather"
+  }
+]

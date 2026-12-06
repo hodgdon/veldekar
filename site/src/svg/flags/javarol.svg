@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:svg="http://www.w3.org/2000/svg"
+  id="svg1"
+  width="782.50677"
+  height="355.60156"
+  viewBox="0 0 782.50677 355.60156"
+  version="1.1"
+  xml:space="preserve"
+>
+  <defs id="defs1">
+    <clipPath
+      id="clipPath29"
+      clipPathUnits="userSpaceOnUse"
+    >
+      <rect
+        id="rect30"
+        width="782.50677"
+        height="355.60178"
+        style="display:inline;fill:#ffffff;fill-opacity:1;stroke-width:3;stroke-dasharray:12, 3"
+        x="879.40594"
+        y="7022.4497"
+      />
+    </clipPath>
+    <clipPath
+      id="clipPath30"
+      clipPathUnits="userSpaceOnUse"
+    >
+      <rect
+        id="rect31"
+        width="782.50677"
+        height="355.60178"
+        style="display:inline;fill:#ffffff;fill-opacity:1;stroke-width:3;stroke-dasharray:12, 3"
+        x="879.40594"
+        y="7022.4497"
+      />
+    </clipPath>
+  </defs>
+  <g
+    id="layer1"
+    transform="translate(-31.182486,-7022.4497)"
+  >
+    <g
+      id="g27"
+      style="display:inline"
+      transform="translate(-848.22346)"
+    >
+      <rect
+        id="rect27"
+        width="782.50677"
+        height="355.60178"
+        style="display:inline;fill:#ffffff;fill-opacity:1;stroke-width:3;stroke-dasharray:12, 3"
+        x="879.40594"
+        y="7022.4497"
+      />
+      <rect
+        id="rect26"
+        width="432.38983"
+        height="213.28603"
+        clip-path="url(#clipPath30)"
+        style="fill:#000000;fill-opacity:1;stroke-width:3.26222;stroke-dasharray:13.0489, 3.26222"
+        x="1273.4019"
+        y="7002.5718"
+      />
+      <rect
+        id="rect26-8"
+        width="416.84937"
+        height="198.41029"
+        clip-path="url(#clipPath29)"
+        style="display:inline;fill:#000000;fill-opacity:1;stroke-width:3.08934;stroke-dasharray:12.3575, 3.08934"
+        x="862.58984"
+        y="7202.2578"
+      />
+    </g>
+  </g>
+</svg>

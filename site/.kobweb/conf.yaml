@@ -1,0 +1,14 @@
+site:
+  title: "Veldekar"
+
+server:
+  files:
+    dev:
+      contentRoot: "build/processedResources/js/main/public"
+      script: "build/kotlin-webpack/js/developmentExecutable/veldekar.js"
+      api: "build/libs/veldekar.jar"
+    prod:
+      script: "build/kotlin-webpack/js/productionExecutable/veldekar.js"
+      siteRoot: ".kobweb/site"
+
+  port: 8080

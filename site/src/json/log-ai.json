@@ -1,0 +1,373 @@
+[
+  {
+    "date": "2023-01-14",
+    "title": "Introduction at the Leering Stag",
+    "description": "Heroes gather at the Leering Stag inn, introducing themselves and taking a contract to find missing brothers.",
+    "image": "ai/2023-01-14.webp"
+  },
+  {
+    "date": "2023-01-20",
+    "title": "The Investigation Begins",
+    "description": "The party investigates the Crond brothers' home and searches for missing guards near a mysterious ridge.",
+    "image": "ai/2023-01-20.webp"
+  },
+  {
+    "date": "2023-01-27",
+    "title": "Gnolls and Cultists",
+    "description": "After slaying a group of Gnolls, the heroes encounter and interrogate cultists worshipping the demon Sklyx.",
+    "image": "ai/2023-01-27.webp"
+  },
+  {
+    "date": "2023-02-17",
+    "title": "The Cave of the Abyss",
+    "description": "The heroes infiltrate a cave, defeat a demonic creature, and recover a magical triangle shard and lost guards.",
+    "image": "ai/2023-02-17.webp"
+  },
+  {
+    "date": "2023-03-03",
+    "title": "The Shield Bearers' Quest",
+    "description": "The party joins a guild dedicated to repairing the Shield of Concar and prepares to brave the Imperial Darkway.",
+    "image": "ai/2023-03-03.webp"
+  },
+  {
+    "date": "2023-03-10",
+    "title": "Falorn Joins and Ankhegs Rise",
+    "description": "Falorn joins the party as they embark toward Dorb, only to be ambushed by a massive Ankheg monstrosity.",
+    "image": "ai/2023-03-10.webp"
+  },
+  {
+    "date": "2023-03-17",
+    "title": "Ankhegs Defeated",
+    "description": "The heroes emerge victorious against the Ankhegs, though Falorn is left disappointed by the lack of gold.",
+    "image": "ai/2023-03-17.webp"
+  },
+  {
+    "date": "2023-03-24",
+    "title": "A Visit from Lalia",
+    "description": "After a strange encounter with a statue of Gildora, the heroes are visited by the Erinyes Lalia with a warning.",
+    "image": "ai/2023-03-24.webp"
+  },
+  {
+    "date": "2023-03-31",
+    "title": "Trouble in Blave",
+    "description": "Arriving in Blave, the heroes learn of Hill Giants and Ettins harassing the region's military outposts.",
+    "image": "ai/2023-03-31.webp"
+  },
+  {
+    "date": "2023-04-14",
+    "title": "Repelling the Giant Ambush",
+    "description": "The party repels an orc and giant ambush before arriving in Dorb to meet with high-level military officers.",
+    "image": "ai/2023-04-14.webp"
+  },
+  {
+    "date": "2023-05-12",
+    "title": "Mission to Malus",
+    "description": "Tuesday acquires a magical cloak, and the party is tasked by the Peers to secure the shield shard in Malus.",
+    "image": "ai/2023-05-12.webp"
+  },
+  {
+    "date": "2023-05-19",
+    "title": "Entering the Darkway",
+    "description": "The heroes enter the Malusian Imperial Darkway, facing Vrocks in an abandoned guard outpost deep underground.",
+    "image": "ai/2023-05-19.webp"
+  },
+  {
+    "date": "2023-05-26",
+    "title": "Battle in the Stables",
+    "description": "A Beholder-like Spectator and more Vrocks ambush the party in the Darkway, forcing a desperate magical defense.",
+    "image": "ai/2023-05-26.webp"
+  },
+  {
+    "date": "2023-06-02",
+    "title": "Treasure and Tunnels",
+    "description": "After clearing the outpost of demons, the heroes discover a massive hoard of gold and powerful magical artifacts.",
+    "image": "ai/2023-06-02.webp"
+  },
+  {
+    "date": "2023-06-09",
+    "title": "The Carnage Crew",
+    "description": "The heroes are carpet-bombed by the mysterious Carnage Crew, leading to a pointer toward their location.",
+    "image": "ai/2023-06-09.webp"
+  },
+  {
+    "date": "2023-06-16",
+    "title": "River Cave Ingress",
+    "description": "Joined by dwarves Shail and Dworlan, the party takes boats into an echoing river cave system beneath the mountains.",
+    "image": "ai/2023-06-16.webp"
+  },
+  {
+    "date": "2023-06-23",
+    "title": "Yuan-ti Ambush",
+    "description": "In the dark caverns, the heroes battle powerful Yuan-ti serpent-folk, including a Pitmaster and an Anathema.",
+    "image": "ai/2023-06-23.webp"
+  },
+  {
+    "date": "2023-06-30",
+    "title": "Shrine to Silpion",
+    "description": "After looting the Yuan-ti, the party continues downstream and discovers a shrine to the water goddess Silpion.",
+    "image": "ai/2023-06-30.webp"
+  },
+  {
+    "date": "2023-07-14",
+    "title": "The Whirlpool's Grasp",
+    "description": "Disaster strikes as the boats capsize in a magical whirlpool, and grasping tendrils drag the heroes into the water.",
+    "image": "ai/2023-07-14.webp"
+  },
+  {
+    "date": "2023-07-21",
+    "title": "Battle with the Aboleth",
+    "description": "The heroes face the dread Aboleth Flar\u2019Melkhis in the river, narrowly escaping its charms and mind-virus.",
+    "image": "ai/2023-07-21.webp"
+  },
+  {
+    "date": "2023-07-28",
+    "title": "Traps and Hobgoblins",
+    "description": "After resting, the party navigates a heavily trapped tunnel and engages a vanguard of hostile Hobgoblins.",
+    "image": "ai/2023-07-28.webp"
+  },
+  {
+    "date": "2023-08-04",
+    "title": "Ambush of the Venom Trolls",
+    "description": "The heroes are ambushed by Goblinoids and Venom Trolls in an overgrown ruin, leading to a chaotic, bloody battle.",
+    "image": "ai/2023-08-04.webp"
+  },
+  {
+    "date": "2023-08-11",
+    "title": "Tides Turn in the Ambush",
+    "description": "The heroes rally against the Venom Trolls and Hobgoblins, utilizing fire and steel to decimate the fleeing enemy.",
+    "image": "ai/2023-08-11.webp"
+  },
+  {
+    "date": "2023-08-18",
+    "title": "The Green Dragon Sylus",
+    "description": "Emerging from the caves, the heroes spot the green dragon Sylus and attempt to hide as they travel through his valley.",
+    "image": "ai/2023-08-18.webp"
+  },
+  {
+    "date": "2023-08-25",
+    "title": "Escape to Malus",
+    "description": "After deceiving Sylus, the heroes reach the imperial city of Malus and visit the legendary Traveler\u2019s Doorstep.",
+    "image": "ai/2023-08-25.webp"
+  },
+  {
+    "date": "2023-09-01",
+    "title": "Top Secret Counsel",
+    "description": "The heroes meet with city leadership to discuss the alignment between Sylus and Lalia and a new shard in Zedj.",
+    "image": "ai/2023-09-01.webp"
+  },
+  {
+    "date": "2023-11-19",
+    "title": "Gem Shopping and Spies",
+    "description": "While shopping for crafting gems, Bigglesworth detects a spy following them to a mercenary headquarters.",
+    "image": "ai/2023-11-19.webp"
+  },
+  {
+    "date": "2023-12-08",
+    "title": "Disguises and Reports",
+    "description": "Falorn explains his desertion from The Fist, while the party encounters the Carnage Crew again in the city streets.",
+    "image": "ai/2023-12-08.webp"
+  },
+  {
+    "date": "2023-12-15",
+    "title": "Hexagon Battle Open",
+    "description": "The heroes attend a combat competition where Annette spots a member of the Carnage Crew hiding in the crowd.",
+    "image": "ai/2023-12-15.webp"
+  },
+  {
+    "date": "2023-12-22",
+    "title": "Portal to Zedj",
+    "description": "After winning bets at the Hexagon Battle, the heroes teleport through a portal to begin their journey to Zedj.",
+    "image": "ai/2023-12-22.webp"
+  },
+  {
+    "date": "2024-01-26",
+    "title": "Vision of Entor",
+    "description": "On the road to Zedj, the heroes defeat disguised Slaad and receive a divine vision of two items needed for the shield.",
+    "image": "ai/2024-01-26.webp"
+  },
+  {
+    "date": "2024-02-02",
+    "title": "Fiendish Incidents",
+    "description": "The heroes visit a shrine of Doriath, meet Lalia again, and learn of fiendish attacks plagueing the towns near Zedj.",
+    "image": "ai/2024-02-02.webp"
+  },
+  {
+    "date": "2024-02-23",
+    "title": "The Compound Eye",
+    "description": "In Dunstone, the party tracks down Dolly Mott to retrieve a violet gem known as the 'compound eye'.",
+    "image": "ai/2024-02-23.webp"
+  },
+  {
+    "date": "2024-03-01",
+    "title": "The Siege of Cark",
+    "description": "The heroes call in the Malusian army to break a siege of giants and orcs at the town of Cark.",
+    "image": "ai/2024-03-01.webp"
+  },
+  {
+    "date": "2024-03-08",
+    "title": "Cark Liberated",
+    "description": "The Malusian army and the heroes successfully liberate Cark, though a mysterious Slaad manages to escape.",
+    "image": "ai/2024-03-08.webp"
+  },
+  {
+    "date": "2024-03-15",
+    "title": "Ambush on the Road",
+    "description": "The Carnage Crew and Dolly Mott ambush the heroes on the road to Zedj, leading to a fierce nighttime battle.",
+    "image": "ai/2024-03-15.webp"
+  },
+  {
+    "date": "2024-04-05",
+    "title": "Incriminating Notes",
+    "description": "After defeating the ambushers, the heroes find a note linking the Duke of Brij to the mysterious attacks.",
+    "image": "ai/2024-04-05.webp"
+  },
+  {
+    "date": "2024-04-12",
+    "title": "Arrival in Zedj",
+    "description": "The heroes reach Zedj and learn of a dragon landing nearby, while Tuesday chats with a local raccoon named Dax.",
+    "image": "ai/2024-04-12.webp"
+  },
+  {
+    "date": "2024-04-19",
+    "title": "Marilith Rampage",
+    "description": "Two Marilith demons attack the party in Zedj, and Tuesday transforms his allies into T-Rexes to crush them.",
+    "image": "ai/2024-04-19.webp"
+  },
+  {
+    "date": "2024-04-26",
+    "title": "Subterranean Cavern",
+    "description": "The heroes descend into a subterranean cavern, triggering traps and engaging Hezrou warriors in the depths.",
+    "image": "ai/2024-04-26.webp"
+  },
+  {
+    "date": "2024-05-03",
+    "title": "Hezrou and Vrocks",
+    "description": "The heroes clear the subterranean stronghold of Hezrou and Vrocks before resting to prepare for deeper depths.",
+    "image": "ai/2024-05-03.webp"
+  },
+  {
+    "date": "2024-05-10",
+    "title": "Yochlol and Ropers",
+    "description": "Deeper in the cavern, the party faces Yochlol demons and Ropers in a sound-dampened environment.",
+    "image": "ai/2024-05-10.webp"
+  },
+  {
+    "date": "2024-05-17",
+    "title": "The Goristro Jarb",
+    "description": "The heroes encounter Jarb the Ascended and the Chasme Sklyx in a lava-filled chamber, starting a brutal battle.",
+    "image": "ai/2024-05-17.webp"
+  },
+  {
+    "date": "2024-05-24",
+    "title": "Shard of Concar Recovered",
+    "description": "After slaying Jarb, the heroes solve a mechanical puzzle to recover a shard of Concar and teleport back to Malus.",
+    "image": "ai/2024-05-24.webp"
+  },
+  {
+    "date": "2024-07-05",
+    "title": "Seven Shard Locations",
+    "description": "The Peers return the first shard to the heroes, who now have a summary of the seven remaining shard locations."
+  },
+  {
+    "date": "2024-09-27",
+    "title": "Dinner with Elrovir",
+    "description": "The heroes meet Lady Aventary's husband, Elrovir Rodiridan, and prepare for a journey toward the Brij Bridge.",
+    "image": "ai/2024-09-27.webp"
+  },
+  {
+    "date": "2024-10-11",
+    "title": "Brij Bridge Journey",
+    "description": "The party chases an escape artist and travels toward the Brij Bridge, facing Ankhegs in the badlands.",
+    "image": "ai/2024-10-11.webp"
+  },
+  {
+    "date": "2025-01-04",
+    "title": "Arrival in Well's Bounty",
+    "description": "Bigglesworth survives and finds poop note.",
+    "image": "ai/2025-01-04.webp"
+  },
+  {
+    "date": "2025-01-11",
+    "title": "\ud83d\udc2b\ud83c\udfdc\ufe0f\ud83c\udf35\ud83c\udfdc\ufe0f\ud83c\udf2a\ufe0f\ud83c\udf2a\ufe0f\ud83c\udf2a\ufe0f\ud83c\udf2a\ufe0f\ud83c\udf2a\ufe0f",
+    "description": "As warned by Joral Deetry, the heroes encounter air elementals in Vor\u2019s Desert.",
+    "image": "ai/2025-01-11.webp"
+  },
+  {
+    "date": "2025-01-18",
+    "title": "\u201cStorming\u201d the Castle",
+    "description": "Unnatural lightning and winds do not deter the heroes from entering the Thardos family castle.",
+    "image": "ai/2025-01-18.webp"
+  },
+  {
+    "date": "2025-01-25",
+    "title": "Do\u2019Shara, Final Boss of Desert Wing",
+    "description": "Heroes slaughter henchmen. Samuel Thardos, Duke of Brij, is the blue dragon.",
+    "image": "ai/2025-01-25.webp"
+  },
+  {
+    "date": "2025-02-01",
+    "title": "Friends of the Forest",
+    "description": "Entor empowers the heroes to defeat Do\u2019Shara also known as Samuel Thardos, Duke of Brij.",
+    "image": "ai/2025-02-01.webp"
+  },
+  {
+    "date": "2025-02-01",
+    "image": "ai/2025-02-01.webp"
+  },
+  {
+    "date": "2025-02-08",
+    "title": "1100-year-old noble found dead",
+    "description": "A shadowy unnamed gang of youths from Malus break into elderly woman\u2019s home and kill her.",
+    "image": "ai/2025-02-08.webp"
+  },
+  {
+    "date": "2025-02-08",
+    "image": "ai/2025-02-08.webp"
+  },
+  {
+    "date": "2025-02-15",
+    "title": "Identity Theft",
+    "description": "Do\u2019shara the blue dragon assumes the identity of Samuel Thardos Duke of Brij, fooling his guards and subjects for years.",
+    "image": "ai/2025-02-15.webp"
+  },
+  {
+    "date": "2025-02-22",
+    "title": "Pretty Alexander Dido",
+    "description": "We\u2019ve been through the desert / To find a cow with three names / It felt good to be out of the rain",
+    "image": "ai/2025-02-22.webp"
+  },
+  {
+    "date": "2025-03-01",
+    "title": "Moo!",
+    "description": "Having concluded the primary cow narrative, the heroes begin their next cow narrative.",
+    "image": "ai/2025-03-01.webp"
+  },
+  {
+    "date": "2025-03-15",
+    "title": "Democracy in Bond\u014dvriar",
+    "description": "I didn\u2019t know we had a king. I thought we were an autonomous collective.",
+    "image": "ai/2025-03-15.webp"
+  },
+  {
+    "date": "2025-03-22",
+    "title": "#FriendsOfTheForest",
+    "description": "Dress like nobody\u2019s watching; love like you\u2019ve never been hurt. Perform music like nobody\u2019s listening; live as a friend of the forest.",
+    "image": "ai/2025-03-22.webp"
+  },
+  {
+    "date": "2025-04-19",
+    "image": "ai/2025-04-19.webp"
+  },
+  {
+    "date": "2025-04-26",
+    "image": "ai/2025-04-26.webp"
+  },
+  {
+    "date": "2025-05-03",
+    "image": "ai/2025-05-03.webp"
+  },
+  {
+    "date": "2025-05-10",
+    "image": "ai/conjure-woodland-beings.webp"
+  }
+]

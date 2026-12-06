@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:svg="http://www.w3.org/2000/svg"
+  id="svg1"
+  width="796.21899"
+  height="368.3999"
+  viewBox="0 0 796.21899 368.3999"
+  version="1.1"
+  xml:space="preserve"
+>
+  <defs id="defs1">
+    <clipPath
+      id="clipPath70"
+      clipPathUnits="userSpaceOnUse"
+    >
+      <rect
+        id="rect71"
+        width="796.21893"
+        height="368.39978"
+        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:31.716;stroke-dasharray:none;stroke-opacity:1"
+        x="2732.3745"
+        y="5036.9302"
+      />
+    </clipPath>
+    <clipPath
+      id="clipPath71"
+      clipPathUnits="userSpaceOnUse"
+    >
+      <rect
+        id="rect72"
+        width="796.21893"
+        height="368.39978"
+        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:31.716;stroke-dasharray:none;stroke-opacity:1"
+        x="2732.3745"
+        y="5036.9302"
+      />
+    </clipPath>
+  </defs>
+  <g
+    id="layer1"
+    transform="translate(-1825.6528,-5036.9302)"
+  >
+    <g
+      id="g68"
+      transform="translate(-906.72163)"
+    >
+      <rect
+        id="rect68"
+        width="796.21893"
+        height="368.39978"
+        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:31.716;stroke-dasharray:none;stroke-opacity:1"
+        x="2732.3745"
+        y="5036.9302"
+      />
+      <path
+        id="path68"
+        clip-path="url(#clipPath71)"
+        style="display:inline;fill:#4a5859;fill-opacity:1;stroke:#45545a;stroke-width:25;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1"
+        d="M 2709.5211,5431.84 3569.73,5004.0209"
+      />
+      <path
+        id="path68-0"
+        clip-path="url(#clipPath70)"
+        style="display:inline;fill:#4a5859;fill-opacity:1;stroke:#45545a;stroke-width:25;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1"
+        d="m 3137.9915,5220.2988 -439.703,-191.9702"
+      />
+    </g>
+  </g>
+</svg>

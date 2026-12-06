@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:svg="http://www.w3.org/2000/svg"
+  id="svg1"
+  width="796.21899"
+  height="377.54126"
+  viewBox="0 0 796.21899 377.54126"
+  version="1.1"
+  xml:space="preserve"
+>
+  <defs id="defs1"/>
+  <g
+    id="layer1"
+    transform="translate(-1871.9648,-1369.3868)"
+  >
+    <g
+      id="g32"
+      style="display:inline"
+      transform="translate(-867.72285)"
+    >
+      <rect
+        id="rect32"
+        width="796.21887"
+        height="377.54123"
+        style="fill:#ffffff;fill-opacity:1;stroke-width:3;stroke-dasharray:12, 3"
+        x="2739.6877"
+        y="1369.3868"
+      />
+      <path
+        id="path32"
+        style="fill:#314d58;fill-opacity:1;stroke-width:3;stroke-dasharray:12, 3"
+        transform="matrix(1.2400335,0.0628183,-0.01077029,0.99856272,-836.94909,-134.64893)"
+        d="m 3096.2036,1565.0136 -29.7851,-15.0863 -29.3133,15.9836 5.1438,-32.9892 -24.2596,-22.9394 32.9641,-5.3022 14.32,-30.1609 15.2292,29.7122 33.1099,4.299 -23.552,23.6653 z"
+      />
+      <path
+        id="path32-4"
+        style="fill:#314d58;fill-opacity:1;stroke-width:3;stroke-dasharray:12, 3"
+        transform="matrix(1.1643146,0.13467264,-0.13099091,1.1324841,-91.003858,-562.37098)"
+        d="m 3096.2036,1565.0136 -29.7851,-15.0863 -29.3133,15.9836 5.1438,-32.9892 -24.2596,-22.9394 32.9641,-5.3022 14.32,-30.1609 15.2292,29.7122 33.1099,4.299 -23.552,23.6653 z"
+      />
+      <path
+        id="path32-4-2"
+        style="fill:#314d58;fill-opacity:1;stroke-width:3;stroke-dasharray:12, 3"
+        transform="matrix(1.1720773,0,0,1.1400346,-489.489,-288.15471)"
+        d="m 3096.2036,1565.0136 -29.7851,-15.0863 -29.3133,15.9836 5.1438,-32.9892 -24.2596,-22.9394 32.9641,-5.3022 14.32,-30.1609 15.2292,29.7122 33.1099,4.299 -23.552,23.6653 z"
+      />
+      <path
+        id="path32-4-2-1"
+        style="fill:#314d58;fill-opacity:1;stroke-width:3;stroke-dasharray:12, 3"
+        transform="matrix(1.1667968,0.1111322,-0.10809403,1.1348985,-313.44736,-387.45685)"
+        d="m 3096.2036,1565.0136 -29.7851,-15.0863 -29.3133,15.9836 5.1438,-32.9892 -24.2596,-22.9394 32.9641,-5.3022 14.32,-30.1609 15.2292,29.7122 33.1099,4.299 -23.552,23.6653 z"
+      />
+    </g>
+  </g>
+</svg>

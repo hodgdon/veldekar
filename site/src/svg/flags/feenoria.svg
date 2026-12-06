@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:svg="http://www.w3.org/2000/svg"
+  id="svg1"
+  width="816.53027"
+  height="379.97559"
+  viewBox="0 0 816.53027 379.97559"
+  version="1.1"
+  xml:space="preserve"
+>
+  <defs id="defs1"/>
+  <g
+    id="layer1"
+    transform="translate(-24.807419,-5109.1757)"
+  >
+    <g
+      id="g24"
+      transform="translate(-857.97316,9.749695)"
+    >
+      <rect
+        id="rect24"
+        width="654.08691"
+        height="379.97519"
+        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:4.59057;stroke-dasharray:18.3624, 4.59057;stroke-dashoffset:0;stroke-opacity:1"
+        x="900.78058"
+        y="5099.4263"
+      />
+      <rect
+        id="rect19"
+        width="278.53024"
+        height="379.97519"
+        style="fill:#9f3d4a;fill-opacity:1;stroke:none;stroke-width:2.99561;stroke-dasharray:11.9825, 2.99561;stroke-dashoffset:0;stroke-opacity:1"
+        x="1420.7806"
+        y="5099.4263"
+      />
+      <rect
+        id="rect20"
+        width="278.53024"
+        height="379.97519"
+        style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:2.99561;stroke-dasharray:11.9825, 2.99561;stroke-dashoffset:0;stroke-opacity:1"
+        x="882.78058"
+        y="5099.4263"
+      />
+    </g>
+  </g>
+</svg>

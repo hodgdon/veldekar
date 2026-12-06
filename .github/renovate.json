@@ -1,0 +1,119 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track non-Maven dependencies (npm, github-tags) pinned in gradle/libs.versions.toml via inline '# renovate: datasource=... depName=...' comments.",
+      "managerFilePatterns": [
+        "/^gradle\\/libs\\.versions\\.toml$/"
+      ],
+      "matchStrings": [
+        "[a-zA-Z0-9_-]+\\s*=\\s*\"(?<currentValue>[^\"]+)\"\\s*#\\s*renovate:\\s*datasource=(?<datasource>[^\\s]+)\\s+depName=(?<depName>[^\\s]+)"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group Kobweb, Kotlin, and Compose updates together and require Dependency Dashboard approval so versions stay aligned with Kobweb's COMPATIBILITY.md.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "/^com\\.varabyte\\.kobwebx?[:.]/",
+        "/^org\\.jetbrains\\.kotlin[:.]/",
+        "/^org\\.jetbrains\\.compose[:.]/",
+        "/^androidx\\.compose\\.runtime[:.]/"
+      ],
+      "groupName": "Kobweb ecosystem (Kobweb, Kotlin, Compose)",
+      "dependencyDashboardApproval": true,
+      "prBodyNotes": [
+        "**Kobweb Compatibility Check Required:** Verify that Kobweb, Kotlin, Compose HTML, and Compose Runtime versions align with [Kobweb COMPATIBILITY.md](https://github.com/varabyte/kobweb/blob/main/COMPATIBILITY.md) before merging."
+      ]
+    },
+    {
+      "description": "Group lets-plot-kotlin and lets-plot-image-export together since their versions must stay paired.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "/^org\\.jetbrains\\.lets-plot:/"
+      ],
+      "groupName": "Lets-Plot"
+    },
+    {
+      "description": "Hold lets-plot-kotlin below 4.11.0 until ChartDataGenerator migrates lets-plot-image-export to platf-awt.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "org.jetbrains.lets-plot:lets-plot-kotlin"
+      ],
+      "allowedVersions": "<4.11.0"
+    },
+    {
+      "description": "Hold lets-plot-image-export below 4.7.0 while paired with lets-plot-kotlin 4.10.x (4.8.2 breaks PlotImageExport.buildImageFromRawSpecs).",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "org.jetbrains.lets-plot:lets-plot-image-export"
+      ],
+      "allowedVersions": "<4.7.0"
+    },
+    {
+      "description": "Group TwelveMonkeys ImageIO artifacts together.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "/^com\\.twelvemonkeys\\.imageio:/"
+      ],
+      "groupName": "TwelveMonkeys ImageIO"
+    },
+    {
+      "description": "Group GitHub Actions workflow updates into a single PR.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "Remind to check Kobweb compatibility when updating the Gradle wrapper.",
+      "matchManagers": [
+        "gradle-wrapper"
+      ],
+      "prBodyNotes": [
+        "Verify that the target Gradle version is supported by the current Kobweb and Kotlin versions in [Kobweb COMPATIBILITY.md](https://github.com/varabyte/kobweb/blob/main/COMPATIBILITY.md)."
+      ]
+    },
+    {
+      "description": "Remind to review Leaflet release notes and verify /map behavior before merging.",
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "leaflet"
+      ],
+      "prBodyNotes": [
+        "**Leaflet Verification Recommended:** Review the [Leaflet releases](https://github.com/Leaflet/Leaflet/releases) for breaking changes (especially across `2.0.0-beta.*` releases) and verify `/map` (including `Leaflet.CountrySelect.js` and self-hosted `dist/leaflet-global.js` / `dist/leaflet.css`) before merging."
+      ]
+    },
+    {
+      "description": "Track only 5e-database-v* tags from the 5e-bits/5e-srd-api monorepo.",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchPackageNames": [
+        "5e-bits/5e-srd-api"
+      ],
+      "extractVersion": "^5e-database-v(?<version>.*)$",
+      "versioning": "semver"
+    }
+  ]
+}
