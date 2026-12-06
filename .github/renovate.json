@@ -20,6 +20,16 @@
   ],
   "packageRules": [
     {
+      "description": "Ignore local build-logic plugins declared without versions in libs.versions.toml.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "/^com\\.veldekar\\./"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Group Kobweb, Kotlin, and Compose updates together and require Dependency Dashboard approval so versions stay aligned with Kobweb's COMPATIBILITY.md.",
       "matchManagers": [
         "gradle"
