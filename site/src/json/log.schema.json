@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Log Schema",
+  "description": "Schema for Veldekar D&D session logs (site/src/json/log.json)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "The real-world ISO-8601 date of the session (e.g., 2023-01-14)"
+      },
+      "ogTitle": {
+        "type": "string",
+        "description": "Optional hand-curated session title for OpenGraph metadata and homepage session cards (overrides log-ai.json title)"
+      },
+      "ogDescription": {
+        "type": "string",
+        "description": "Optional hand-curated session summary for OpenGraph metadata and homepage session cards (overrides log-ai.json description)"
+      },
+      "ogImage": {
+        "type": "string",
+        "description": "Optional asset path relative to site/src/jsMain/resources/public/ for the OpenGraph preview image and homepage session card thumbnail (overrides log-ai.json image)"
+      },
+      "aiHint": {
+        "type": "string",
+        "description": "Optional hint for AI agents to understand the context of the session log"
+      },
+      "days": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "pattern": "^(Newgrowth|Shimmer) \\d+$",
+              "description": "The in-world Veldekar date (e.g., Newgrowth 8, Shimmer 5)"
+            },
+            "text": {
+              "type": "string",
+              "description": "The Markdown log entry text detailing the events of the in-world day"
+            },
+            "cardImage": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "description": "Asset path relative to site/src/jsMain/resources/public/ rendered beside the day header"
+                }
+              },
+              "required": ["src"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["date", "text"],
+          "additionalProperties": false
+        }
+      },
+      "images": {
+        "type": "array",
+        "description": "Media items rendered inline at the bottom of the session page",
+        "items": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": "string",
+              "description": "Inline image path relative to site/src/jsMain/resources/public/"
+            },
+            "linkImage": {
+              "type": "string",
+              "description": "Optional full-resolution image target when clicking the inline image (defaults to image)"
+            },
+            "video": {
+              "type": "string",
+              "description": "Optional video path relative to site/src/jsMain/resources/public/ or YouTube embed URL"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalImages": {
+        "type": "array",
+        "description": "Optional extra labeled image links shown alongside 'Full Sized Image' in the homepage session card image context menu",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "description": "Display label for the additional image link"
+            },
+            "image": {
+              "type": "string",
+              "description": "Asset path relative to site/src/jsMain/resources/public/"
+            }
+          },
+          "required": ["label", "image"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["date", "days"],
+    "additionalProperties": false
+  }
+}

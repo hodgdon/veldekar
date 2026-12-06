@@ -1,0 +1,654 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:svg="http://www.w3.org/2000/svg"
+  id="svg1"
+  width="152.48003mm"
+  height="246.84666mm"
+  viewBox="0 0 576.30248 932.96378"
+  version="1.1"
+  xml:space="preserve"
+>
+  <defs id="defs1"/>
+  <g
+    id="layer8"
+    transform="translate(-75.743839,-83.602889)"
+  >
+    <path
+      id="path2"
+      style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-opacity:1"
+      d="m 162.01409,100.72099 c -46.76191,12.31072 -37.44505,83.50868 -47.04082,128.56139 -14.996383,70.40893 -20.799443,145.43624 -29.81797,216.85735 -9.972321,78.97457 -14.886582,160.60777 0,238.80508 20.10079,105.58686 39.57871,226.90368 118.47694,299.89475 12.32183,11.39929 31.62961,17.88644 48.13126,14.80961 C 364.50374,978.62803 455.84871,880.41505 522.03901,786.76093 589.29362,691.60091 638.98443,572.59793 634.28255,455.68858 628.89224,321.66175 608.02208,98.627806 473.90776,96.262513 362.89152,94.304587 272.28707,71.690123 162.01409,100.72099 Z"
+    />
+  </g>
+  <g
+    id="layer2"
+    transform="translate(-75.743839,-83.602889)"
+  >
+    <path
+      id="path1"
+      style="fill:#0179f2;fill-opacity:1;stroke:#000000;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 163.70268,86.888348 c 0,0 8.74092,1.173728 13.06682,2.01605 2.8745,0.559712 8.55102,2.01605 8.55102,2.01605 0,0 -3.11447,4.628562 -1.71376,6.289996 0.90257,1.070578 2.95034,-1.070364 4.18144,-0.40316 3.59942,1.950729 2.79112,7.992056 5.6867,10.886326 1.71235,1.71157 6.43933,3.36 6.43933,3.36 l 1.92353,4.86527 7.56828,1.47842 0.41827,7.49947 3.80512,9.00475 c 0,0 4.84869,-0.63925 6.61167,0.70391 2.8811,2.19501 3.97746,10.11182 3.97746,10.11182 0,0 12.92655,-1.87433 17.90116,1.45655 1.50616,1.00849 2.4722,4.84339 2.4722,4.84339 0,0 5.04851,-2.34077 7.74062,-2.30661 5.61571,0.0713 16.01957,5.2197 16.01957,5.2197 l 2.09588,5.97234 7.74063,7.47761 2.47219,10.86445 3.22483,7.10129 4.35378,7.4776 -1.66728,5.97234 6.98799,7.47761 c 0,0 5.98445,0.38572 8.49325,1.83286 3.64923,2.10496 8.49325,9.35919 8.49325,9.35919 0,0 7.19732,2.50638 10.68451,4.03322 2.74938,1.20379 5.92733,1.91159 8.05029,4.03321 1.85811,1.85694 1.71792,5.14616 3.5345,7.04375 2.62127,2.73816 7.18314,1.45315 9.93188,5.53848 2.03181,3.01979 -0.42653,6.01388 0.86859,8.58034 1.2446,2.46632 5.06764,3.02262 6.13703,5.56981 0.86501,2.06039 -0.26034,6.69876 -0.26034,6.69876 l 2.37386,6.69876 -2.90195,7.42287 0.8612,5.91762 -2.14932,9.30445 3.11911,14.9492 -0.64406,16.45446 c 0,0 2.38129,18.941 2.36647,28.49658 -0.01,6.40309 -1.52158,12.6868 -1.39669,19.08868 0.0859,4.40526 1.99016,13.06761 1.99016,13.06761 l 0.11597,12.3435 4.25544,11.21455 5.3844,22.50404 8.32306,27.79175 5.31253,15.37332 1.92569,16.87858 4.55991,14.62069 -3.71906,17.25489 c 0,0 2.31316,-0.3431 1.17306,6.34174 -1.55957,9.14438 -18.01906,31.55491 -18.01906,31.55491 l -4.848,2.57857 -11.24538,18.38384 -1.83747,7.47069 -10.86905,14.62068 -4.47169,11.23384 -11.998,24.78122 -12.37433,28.54439 -7.85853,20.64174 -6.35326,10.85752 -2.34846,15.41769 -3.10108,6.3861 -9.87478,11.27821 c 0,0 1.68692,5.88987 2.16733,8.26768 0.7094,3.51118 1.41471,9.39662 1.41471,9.39662 l -5.35899,13.15979 -7.99319,18.80453 -1.21951,9.39663 -1.59583,11.27821 -6.48793,27.08349 c 0,0 -3.83834,15.45076 -6.48793,22.944 -1.72696,4.88397 -4.746,9.29168 -6.11162,14.28874 -1.59964,5.85336 -2.34846,18.0519 -2.34846,18.0519 l -0.84319,22.56769 c 0,0 -5.20457,23.2182 -6.86425,34.98612 -1.56843,11.12088 -6.41068,19.58254 -7.9932,29.7177 -0.89454,5.72907 -0.81779,17.37622 -0.81779,17.37622 l -3.07568,20.38675 h 8.81476 c 0,0 8.81587,-12.8298 11.61889,-20.01772 2.71625,-6.96542 5.40073,-14.44367 4.8452,-21.8993 -0.34139,-4.58165 -4.93902,-12.86772 -4.93902,-12.86772 l 0.70572,-20.01772 4.8452,-25.28614 3.71625,-11.36245 6.35047,-32.81247 4.46888,-17.00719 2.5873,-15.87824 5.97415,-21.52299 0.70573,-7.9756 5.59783,-11.73877 4.46888,-14.37298 -0.79954,-4.96507 7.1031,-18.88878 c 0,0 0.42245,-7.47002 1.10549,-11.1378 1.16257,-6.24277 5.06854,-18.36366 5.06854,-18.36366 l 0.55275,-13.09522 7.10153,-15.17252 c 0,0 4.90305,-6.26691 5.6205,-10.03232 0.85252,-4.47425 2.60997,-9.27968 2.60997,-9.27968 l 15.38049,-18.93568 2.96205,-5.38831 28.92786,-22.69884 7.10153,-4.25935 7.85417,-11.40936 16.90998,-14.92443 1.85734,-7.3981 c 0,0 9.99288,-12.36225 9.38889,-20.75302 -0.604,-8.39077 -1.14798,-21.12934 -1.14798,-21.12934 l -1.9006,-12.85038 -2.27692,-14.35565 -2.27692,-12.47407 -1.14797,-7.58196 -1.90061,-8.71091 -2.27692,-13.60301 -3.02955,-12.85038 -4.91114,-16.98987 -4.91113,-16.98986 -2.65324,-12.85039 -2.65323,-12.85038 -0.019,-9.83986 c 0,0 3.15913,-9.01851 4.49676,-13.60302 1.56403,-5.36045 4.1517,-10.65335 4.12046,-16.23722 -0.0356,-6.35352 -2.61061,-12.58516 -4.89485,-18.42163 -2.29555,-5.86538 -8.658,-16.16374 -8.658,-16.16374 l -0.005,-13.13536 c 0,0 -6.69708,-4.88082 -6.77916,-8.24325 -0.0651,-2.66594 0.68618,-8.01952 1.45371,-12.70661 0.76754,-4.68709 1.17502,-8.33138 1.17502,-8.33138 0,0 -0.96065,-5.85333 -0.7581,-8.61957 0.29483,-4.02645 2.71042,-7.64901 3.38137,-11.63009 0.8121,-4.8186 0.74716,-14.64062 0.74716,-14.64062 l 1.12348,-10.87746 2.58682,-3.94478 4.84472,-3.94478 2.16312,-5.63166 5.07886,-5.9949 3.38405,-8.22664 6.76808,-6.66905 7.89704,-9.67959 8.64967,-10.43221 -3.40926,-2.96831 0.3539,-5.60253 c 0,0 4.38112,-4.26833 7.50391,-6.73147 2.33839,-1.84443 8.63286,-6.35515 8.63286,-6.35515 l 1.48285,-5.60252 9.38549,-9.742 2.23548,-4.47357 c 0,0 4.46997,-1.53547 5.99865,-3.34463 1.05515,-1.24875 0.77879,-2.24546 1.48285,-3.72094 1.67583,-3.512 5.55919,-5.15784 7.88023,-8.61306 1.9157,-2.85182 4.86969,-9.36567 4.86969,-9.36567 0,0 1.94064,-5.63506 3.36443,-8.23674 1.98057,-3.61907 5.75148,-5.88531 7.12759,-10.11831 1.0823,-3.329233 0.73022,-10.870951 0.73022,-10.870951 l 3.74075,-6.355154 z"
+    />
+  </g>
+  <g
+    id="layer3"
+    transform="translate(-75.743839,-83.602889)"
+  >
+    <g
+      id="g6"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-opacity:1"
+    >
+      <rect
+        id="rect1"
+        width="13.213096"
+        height="12.654796"
+        style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="251.42102"
+        y="120.59276"
+      />
+      <rect
+        id="rect2"
+        width="2.9775989"
+        height="19.912693"
+        style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="260.53992"
+        y="133.24756"
+      />
+    </g>
+    <path
+      id="path6"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 270.77542,160.60424 28.47329,-24.75129 13.02699,14.1436 11.9104,-8.9328 4.8386,6.6996 -13.7714,13.21309 -17.30729,-18.79609 -22.70419,22.33199 z"
+    />
+    <path
+      id="path7"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 280.26651,181.44744 8.5606,-8.7467 2.9776,5.0247 -1.4888,-1.861 -6.6996,9.1189 z"
+    />
+    <path
+      id="path8"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 286.96611,202.10453 10.2355,-13.58529 1.6749,1.67489 1.6749,-2.97759 1.4888,0.7444 -2.6054,2.60539 1.861,1.1166 -1.1166,1.1166 -2.0471,-1.4888 -8.3745,15.2602 z"
+    />
+    <path
+      id="path9"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 309.6703,216.24814 8.7467,-11.91041 -5.0247,-4.0942 10.2355,-9.6772 11.35209,6.1413 -8.00229,15.4463 -6.3274,-4.4664 -6.3274,11.3521 z"
+    />
+    <path
+      id="path10"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 373.13038,230.39173 -8.3745,-11.5382 -6.32739,5.7691 -3.722,-6.3274 11.53819,-6.1413 8.7467,13.5853 z"
+    />
+    <path
+      id="path11"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 382.43538,213.08444 -16.0046,-19.91271 5.7691,-7.63009 3.9081,3.53589 -3.5359,4.8386 6.5135,6.1413 -1.861,-2.0471 4.6525,-3.9081 2.4193,4.0942 -6.8857,8.3745 2.9776,-3.9081 5.7691,5.7691 z"
+    />
+    <path
+      id="path12"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 396.76507,197.26593 -6.32739,-14.32969 2.23319,0.1861 0.3722,-2.2332 6.3274,13.39919 z"
+    />
+    <path
+      id="path13"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 407.18667,173.81734 -6.5135,-11.7243 -11.91039,8.1884 3.722,-3.1637 -4.0942,-6.6996 17.12119,-8.56059 1.4888,0.1861 0.5583,6.6996 -1.4888,-2.0471 -3.722,3.1637 8.1884,11.16599 z"
+    />
+  </g>
+  <g
+    id="layer4"
+    transform="translate(-75.743839,-83.602889)"
+  >
+    <path
+      id="path14"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 267.39593,119.1874 v 10.03875 h 3.28541 l 1.46018,-9.85623 -2.19027,-6.93587 z"
+    />
+    <path
+      id="path15"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 329.81873,142.18527 3.28541,3.65046 6.75335,-10.58633 z"
+    />
+    <path
+      id="path16"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 367.966,123.38542 2.92036,6.3883 14.05426,-9.30866 -2.55532,-3.10289 -2.00775,1.82523 -1.27766,-1.64271 z"
+    />
+    <path
+      id="path17"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 377.82223,152.58907 -0.73009,6.02325 4.19802,10.95137 3.83298,-2.73784 -5.11064,-11.86398 z"
+    />
+    <path
+      id="path18"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 410.31129,146.01825 v 6.75334 l 2.3728,3.46794 4.38055,-2.19028 -2.92037,-4.74559 z"
+    />
+    <path
+      id="path19"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 325.80323,187.26841 7.84848,6.20577 2.55532,0.18252 -0.54757,-4.19802 -6.20577,-5.47569 -3.10289,0.7301 z"
+    />
+    <path
+      id="path20"
+      style="fill:#483131;fill-opacity:0.815686;stroke:#402f1d;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 315.947,186.17327 -5.47569,8.21352 0.73009,3.65046 8.03101,-9.30866 z"
+    />
+  </g>
+  <g
+    id="layer5"
+    transform="translate(-75.743839,-83.602889)"
+  >
+    <rect
+      id="rect21"
+      width="23.686186"
+      height="22.945992"
+      style="fill:none;fill-opacity:0.815686;stroke:#000000;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      x="598.07617"
+      y="444.11597"
+    />
+    <path
+      id="path21"
+      style="fill:none;fill-opacity:0.815686;stroke:#000000;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 392.49688,585.12449 32.1046,0.48278 -1.20694,-16.173 11.82801,0.24139 -0.72416,-11.82801 -9.89691,0.72417 -1.68971,-14.00051 h -24.62158 c 0,0 1.28069,13.98347 1.68972,21.24214 0.43237,7.67277 -7.48303,19.31104 -7.48303,19.31104 z"
+    />
+    <path
+      id="path42"
+      style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 246.73021,963.80791 27.07618,-1.95512 0.39227,22.75182 -31.98115,0.78142 c 0,0 3.97743,-8.07416 4.71039,-12.54336 0.53448,-3.25899 -0.19769,-9.03476 -0.19769,-9.03476 z"
+    />
+  </g>
+  <g
+    id="layer6"
+    transform="translate(-75.743839,-83.602889)"
+  >
+    <path
+      id="path22"
+      style="fill:#01b000;fill-opacity:1;stroke:#000000;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+      d="m 349.74154,853.16693 c 4.35895,-3.53818 9.74498,-5.62083 14.87989,-7.89061 6.31587,-2.79179 12.62265,-6.34548 19.49668,-7.00277 4.26913,-0.40821 8.82563,0.16488 12.7132,1.97565 7.48998,3.48872 12.99417,10.30001 18.67421,16.30069 4.0725,4.30239 7.76294,9.00687 10.93523,14.01011 4.27632,6.7445 7.49136,14.1174 10.79467,21.38812 1.39312,3.0663 2.21149,7.14003 3.66613,10.2182 1.45464,3.07816 3.54553,5.16074 3.93231,8.50639 0.29984,2.5936 -0.19404,5.33392 -1.21156,7.73835 -1.37386,3.24646 -4.07921,5.76161 -6.36106,8.44863 -2.0975,2.46995 -4.46223,4.70004 -6.71619,7.02808 -2.2826,2.35763 -4.19564,5.16024 -6.89376,7.02808 -4.44828,3.07944 -9.63133,5.11867 -14.84631,6.55885 -5.10514,1.40984 -10.48838,1.53974 -15.76888,1.94766 -5.59751,0.4324 -11.78926,2.99015 -16.8343,0.5271 -5.25096,-2.56357 -7.67079,-8.95682 -10.34401,-14.15282 -3.12857,-6.08108 -3.94971,-13.10977 -6.4375,-19.47989 -3.20397,-8.20395 -8.89803,-15.49095 -10.90597,-24.0664 -0.88812,-3.79298 0.25375,-7.84 -0.40347,-11.67972 -0.54195,-3.16633 -2.35024,-6.02696 -2.88943,-9.19376 -0.68862,-4.0444 -1.73661,-8.42124 -0.40347,-12.3012 0.83308,-2.42461 2.93306,-4.29301 4.92359,-5.90874 z"
+    />
+  </g>
+  <g
+    id="layer7"
+    transform="translate(-75.743839,-83.602889)"
+  >
+    <g id="g42">
+      <text
+        id="text42"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="406.06558"
+        xml:space="preserve"
+        y="686.112"
+      >
+        <tspan
+          id="tspan42"
+          x="406.06558"
+          y="686.112"
+        >20</tspan>
+      </text>
+      <rect
+        id="rect22"
+        width="76.9944"
+        height="64.964027"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="375.34769"
+        y="652.04633"
+      />
+    </g>
+    <g id="g41">
+      <title id="title50">South Park</title>
+      <text
+        id="text41"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="362.5101"
+        xml:space="preserve"
+        y="874.85132"
+      >
+        <tspan
+          id="tspan41"
+          x="362.5101"
+          y="874.85132"
+        >19</tspan>
+      </text>
+      <rect
+        id="rect40"
+        width="163.6131"
+        height="138.3493"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="309.18063"
+        y="818.06549"
+      />
+    </g>
+    <g
+      id="g40"
+      style="display:none"
+    >
+      <text
+        id="text40"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;display:inline;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="628.82782"
+        xml:space="preserve"
+        y="740.30762"
+      >
+        <tspan
+          id="tspan40"
+          x="628.82782"
+          y="740.30762"
+        >18</tspan>
+      </text>
+      <rect
+        id="rect20"
+        width="81.806549"
+        height="78.197433"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="600.31573"
+        y="696.55872"
+      />
+    </g>
+    <g id="g39">
+      <title id="title49">Bastion</title>
+      <text
+        id="text39"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="229.49834"
+        xml:space="preserve"
+        y="465.33606"
+      >
+        <tspan
+          id="tspan39"
+          x="229.49834"
+          y="465.33606"
+        >17</tspan>
+      </text>
+      <rect
+        id="rect19"
+        width="66.167061"
+        height="62.557949"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="208.12549"
+        y="425.87527"
+      />
+    </g>
+    <g id="g38">
+      <title id="title48">Lord Fox Estate</title>
+      <text
+        id="text38"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="248.66518"
+        xml:space="preserve"
+        y="980.6189"
+      >
+        <tspan
+          id="tspan38"
+          x="248.66518"
+          y="980.6189"
+        >16</tspan>
+      </text>
+      <rect
+        id="rect18"
+        width="79.400475"
+        height="85.415665"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="218.95282"
+        y="931.151"
+      />
+    </g>
+    <g id="g37">
+      <title id="title47">Powerglow guild</title>
+      <text
+        id="text37"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="598.34576"
+        xml:space="preserve"
+        y="460.36664"
+      >
+        <tspan
+          id="tspan37"
+          x="598.34576"
+          y="460.36664"
+        >15</tspan>
+      </text>
+      <rect
+        id="rect17"
+        width="87.821739"
+        height="80.603516"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="564.22461"
+        y="416.25098"
+      />
+    </g>
+    <g id="g36">
+      <text
+        id="text36"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="399.17197"
+        xml:space="preserve"
+        y="572.87299"
+      >
+        <tspan
+          id="tspan36"
+          x="399.17197"
+          y="572.87299"
+        >14</tspan>
+      </text>
+      <rect
+        id="rect16"
+        width="61.354912"
+        height="72.182251"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="384.97198"
+        y="529.33649"
+      />
+    </g>
+    <g id="g35">
+      <text
+        id="text35"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="467.27737"
+        xml:space="preserve"
+        y="779.57855"
+      >
+        <tspan
+          id="tspan35"
+          x="467.27737"
+          y="779.57855"
+        >13</tspan>
+      </text>
+      <rect
+        id="rect15"
+        width="78.197433"
+        height="64.964027"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="436.70261"
+        y="743.47717"
+      />
+    </g>
+    <g id="g34">
+      <text
+        id="text34"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="340.35077"
+        xml:space="preserve"
+        y="549.95978"
+      >
+        <tspan
+          id="tspan34"
+          x="340.35077"
+          y="549.95978"
+        >12</tspan>
+      </text>
+      <rect
+        id="rect14"
+        width="66.167061"
+        height="62.557949"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="315.19583"
+        y="517.30609"
+      />
+    </g>
+    <g id="g33">
+      <title id="title46">Temple of Entor</title>
+      <text
+        id="text33"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="101.23788"
+        xml:space="preserve"
+        y="679.43604"
+      >
+        <tspan
+          id="tspan33"
+          x="101.23788"
+          y="679.43604"
+        >11</tspan>
+      </text>
+      <rect
+        id="rect13"
+        width="67.370102"
+        height="70.97921"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="80.603516"
+        y="637.60986"
+      />
+    </g>
+    <g id="g32">
+      <title id="title45">Bridge over Jodas River</title>
+      <text
+        id="text32"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="232.39148"
+        xml:space="preserve"
+        y="832.98944"
+      >
+        <tspan
+          id="tspan32"
+          x="232.39148"
+          y="832.98944"
+        >10</tspan>
+      </text>
+      <rect
+        id="rect12"
+        width="61.354912"
+        height="54.136688"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="211.7346"
+        y="800.01996"
+      />
+    </g>
+    <g id="g31">
+      <title id="title44">Leaping Ram Inn</title>
+      <text
+        id="text31"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="546.16071"
+        xml:space="preserve"
+        y="639.26294"
+      >
+        <tspan
+          id="tspan31"
+          x="546.16071"
+          y="639.26294"
+        >9</tspan>
+      </text>
+      <rect
+        id="rect11"
+        width="63.760986"
+        height="64.964027"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="518.50916"
+        y="602.7218"
+      />
+    </g>
+    <g id="g30">
+      <text
+        id="text30"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="314.28336"
+        xml:space="preserve"
+        y="679.85168"
+      >
+        <tspan
+          id="tspan30"
+          x="314.28336"
+          y="679.85168"
+        >8</tspan>
+      </text>
+      <rect
+        id="rect10"
+        width="63.760986"
+        height="67.370102"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="289.93204"
+        y="638.81293"
+      />
+    </g>
+    <g id="g29">
+      <text
+        id="text29"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="102.70811"
+        xml:space="preserve"
+        y="447.03818"
+      >
+        <tspan
+          id="tspan29"
+          x="102.70811"
+          y="447.03818"
+        >7</tspan>
+      </text>
+      <rect
+        id="rect9"
+        width="51.730614"
+        height="52.933651"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="81.806549"
+        y="413.84491"
+      />
+    </g>
+    <g id="g28">
+      <text
+        id="text28"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="339.87827"
+        xml:space="preserve"
+        y="380.19925"
+      >
+        <tspan
+          id="tspan28"
+          x="339.87827"
+          y="380.19925"
+        >6</tspan>
+      </text>
+      <rect
+        id="rect8"
+        width="54.136688"
+        height="50.527576"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="313.9928"
+        y="350.08392"
+      />
+    </g>
+    <g id="g27">
+      <text
+        id="text27"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="436.57925"
+        xml:space="preserve"
+        y="331.74445"
+      >
+        <tspan
+          id="tspan27"
+          x="436.57925"
+          y="331.74445"
+        >5</tspan>
+      </text>
+      <rect
+        id="rect7"
+        width="48.121498"
+        height="46.918461"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="416.25098"
+        y="300.75937"
+      />
+    </g>
+    <g id="g26">
+      <text
+        id="text26"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="173.42339"
+        xml:space="preserve"
+        y="111.55412"
+      >
+        <tspan
+          id="tspan26"
+          x="173.42339"
+          y="111.55412"
+        >4</tspan>
+      </text>
+      <rect
+        id="rect6"
+        width="46.918461"
+        height="39.700237"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="156.39487"
+        y="85.415665"
+      />
+    </g>
+    <g id="g25">
+      <title id="title43">Severed Serpent Inn</title>
+      <text
+        id="text23"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="336.15176"
+        xml:space="preserve"
+        y="268.42633"
+      >
+        <tspan
+          id="tspan23"
+          x="336.15176"
+          y="268.42633"
+        >3</tspan>
+      </text>
+      <rect
+        id="rect5"
+        width="57.7458"
+        height="50.527576"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="310.38367"
+        y="235.79535"
+      />
+    </g>
+    <g id="g24">
+      <text
+        id="text22"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="154.17012"
+        xml:space="preserve"
+        y="250.71411"
+      >
+        <tspan
+          id="tspan22"
+          style="font-size:18.6667px;line-height:0.85;letter-spacing:-1.5px"
+          x="154.17012"
+          y="250.71411"
+        >2</tspan>
+      </text>
+      <rect
+        id="rect4"
+        width="69.776176"
+        height="66.167061"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="126.31894"
+        y="216.54675"
+      />
+    </g>
+    <g
+      id="g23"
+      onmouseover=""
+    >
+      <title id="title42">Wharf-Side Wicket Inn</title>
+      <text
+        id="text24"
+        style="font-weight:bold;font-size:18.6667px;line-height:0.85;font-family:Copperplate;-inkscape-font-specification:'Copperplate Bold';letter-spacing:-1.5px;word-spacing:0px;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.51181;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+        x="400.12744"
+        xml:space="preserve"
+        y="204.15285"
+      >
+        <tspan
+          id="tspan24"
+          x="400.12744"
+          y="204.15285"
+        >1</tspan>
+      </text>
+      <rect
+        id="rect3"
+        width="61.354912"
+        height="57.7458"
+        style="fill:none;stroke:none;stroke-width:1.51181;stroke-linecap:round"
+        x="372.94162"
+        y="169.62828"
+      />
+    </g>
+  </g>
+</svg>

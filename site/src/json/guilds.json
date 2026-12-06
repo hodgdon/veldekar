@@ -1,0 +1,127 @@
+[
+  {
+    "guildType": "magic",
+    "magicType": "abjurors",
+    "name": "The Invisible Shield",
+    "headquarters": "Viben, Ninesh, Veldekar"
+  },
+  {
+    "guildType": "magic",
+    "magicType": "conjurors",
+    "name": "The Pentacle",
+    "headquarters": "Bondōvriar, Free City, Veldekar"
+  },
+  {
+    "guildType": "magic",
+    "magicType": "diviners",
+    "name": "Eyesight",
+    "headquarters": "Dorvid, Dorvidian Empire, Western Veldekar"
+  },
+  {
+    "guildType": "magic",
+    "magicType": "enchanters",
+    "name": "Ringfinger",
+    "headquarters": "Imbolli, Dolor, Veldekar"
+  },
+  {
+    "guildType": "magic",
+    "magicType": "illusionists",
+    "name": "The Naked Eye",
+    "headquarters": "Squapindorton, Kalarfinigolastigan, Veldekar"
+  },
+  {
+    "guildType": "magic",
+    "magicType": "invokers",
+    "name": "Powerglow",
+    "headquarters": "Furro, Zeffa, Zeffa"
+  },
+  {
+    "guildType": "magic",
+    "magicType": "mages",
+    "name": "Red Hand",
+    "headquarters": "Malus, Malusian Empire, Eastern Veldekar"
+  },
+  {
+    "guildType": "magic",
+    "magicType": "mages",
+    "name": "Shadowstar",
+    "headquarters": "Freeburg, Free City, Central Veldekar"
+  },
+  {
+    "guildType": "magic",
+    "magicType": "mages",
+    "name": "The Yellow Fang",
+    "headquarters": "Neldor, Ostvel, North-central Veldekar"
+  },
+  {
+    "guildType": "magic",
+    "magicType": "necromancers",
+    "name": "The White Hand",
+    "headquarters": "Malus, Malusian Empire, Veldekar"
+  },
+  {
+    "guildType": "magic",
+    "magicType": "transmuters",
+    "name": "The Feather",
+    "headquarters": "Kalladaga, Bardifroth, Veldekar"
+  },
+  {
+    "guildType": "fighter",
+    "name": "The Fist",
+    "headquarters": "Galborian, Free City"
+  },
+  {
+    "guildType": "fighter",
+    "name": "Guardians Galore",
+    "headquarters": "Churlton, Bloran"
+  },
+  {
+    "guildType": "fighter",
+    "name": "Dedelon's Veterans",
+    "headquarters": "Linimer, Brayorival"
+  },
+  {
+    "guildType": "fighter",
+    "name": "The Roving Peers",
+    "headquarters": "None"
+  },
+  {
+    "guildType": "thief",
+    "magicType": "assassins",
+    "name": "Black Mask",
+    "headquarters": "Adom, Nirten Province, Veldekar"
+  },
+  {
+    "guildType": "thief",
+    "magicType": "scouts_spies",
+    "name": "The Silver Fox",
+    "headquarters": "Toadbottom, Corrigan Province, Veldekar"
+  },
+  {
+    "guildType": "thief",
+    "magicType": "thieves",
+    "name": "The Gloved Hand",
+    "headquarters": "Dorvid, Dorvidian Empire, Western Veldekar"
+  },
+  {
+    "guildType": "thief",
+    "magicType": "thieves",
+    "name": "The Brass Bolt",
+    "headquarters": "Alvar, Kastan, Eastern Veldekar"
+  },
+  {
+    "guildType": "trade",
+    "name": "The Silver Star",
+    "headquarters": "Inan, Gaidin, Southeast Veldekar"
+  },
+  {
+    "guildType": "trade",
+    "name": "Bidder's Glory",
+    "headquarters": "Freeburg, Free City, Western Veldekar"
+  },
+  {
+    "guildType": "trade",
+    "name": "The Green Gryphon",
+    "headquarters": "Doro, Brayorival, Northeast Veldekar"
+  }
+]

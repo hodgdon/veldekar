@@ -1,0 +1,32 @@
+{
+  "siteUrl": "https://veldekar.com",
+  "entryPoints": [
+    "index.html"
+  ],
+  "keepRules": [
+    {
+      "pattern": "CNAME",
+      "reason": "GitHub Pages custom domain configuration (veldekar.com)",
+      "category": "hosting",
+      "followLinks": false
+    },
+    {
+      "pattern": ".nojekyll",
+      "reason": "Disable Jekyll processing on GitHub Pages",
+      "category": "hosting",
+      "followLinks": false
+    },
+    {
+      "pattern": "robots.txt",
+      "reason": "Crawler directives pointing to sitemap.xml",
+      "category": "seo",
+      "followLinks": true
+    },
+    {
+      "pattern": "llms.txt",
+      "reason": "LLM discovery index referencing public Markdown exports",
+      "category": "llm",
+      "followLinks": true
+    }
+  ]
+}

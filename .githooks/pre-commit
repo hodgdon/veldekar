@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+set -eu
+
+staged_svgs=$(git diff --cached --name-only --diff-filter=ACMR -- '*.svg')
+if [ -z "$staged_svgs" ]; then
+  exit 0
+fi
+
+exec python3 scripts/check_svgs.py --staged --auto-format

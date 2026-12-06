@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:svg="http://www.w3.org/2000/svg"
+  id="svg1"
+  width="758.83704"
+  height="542.42926"
+  viewBox="0 0 758.83704 542.42926"
+  version="1.1"
+  xml:space="preserve"
+>
+  <style>svg { background: rgb(128,0,0); }</style>
+  <defs id="defs1"/>
+  <g
+    id="layer2"
+    transform="translate(-220.70708,-34.843433)"
+  >
+    <path
+      id="rect1"
+      style="mix-blend-mode:normal;fill:#ffd700;fill-opacity:1;stroke:none;stroke-width:5;stroke-dasharray:none;stroke-opacity:1"
+      d="m 336.36364,513.63637 c 181.60494,-30.21508 353.61983,-26.2083 526.13639,1.13636 L 863.63639,575 C 731.05343,558.63924 602.74996,540.56669 337.5,577.27273 Z"
+    />
+    <path
+      id="rect2"
+      style="mix-blend-mode:normal;fill:#ffd700;fill-opacity:1;stroke:none;stroke-width:5"
+      d="m 259.09089,204.54546 -24.00568,-21.02273 46.44886,10.79546 C 421.82874,323.12908 512.62642,251.79994 583.52271,100 l -6.96023,-29.545453 49.85795,-2.272726 -16.19317,36.363629 -39.48864,143.46591 36.64772,71.87501 -43.74999,139.20455 c -80.58883,3.49526 -156.50676,14.4359 -228.40909,26.13637 -20.45549,-91.91951 -46.60364,-185.73657 -76.13637,-280.68183 z"
+    />
+    <path
+      id="rect3"
+      style="mix-blend-mode:normal;fill:#ffd700;fill-opacity:1;stroke:none;stroke-width:5"
+      d="m 605.68185,244.31819 17.32954,-91.47727 c 86.82226,155.61235 188.94158,132.03059 296.875,40.34091 l 5.53977,-34.94319 44.17614,21.875 -25.2841,27.84091 C 913.92503,298.20228 887.21881,389.67899 865.90911,482.95454 789.89228,469.49194 703.41349,459.76575 585.2273,461.36363 l 59.09091,-143.74999 z"
+    />
+    <ellipse
+      id="path3"
+      cx="255.73921"
+      cy="169.88635"
+      rx="35.032139"
+      ry="34.406567"
+      style="mix-blend-mode:normal;fill:#ffd700;fill-opacity:1;stroke:none;stroke-width:5.50505;stroke-dasharray:none;stroke-opacity:1"
+    />
+    <ellipse
+      id="path3-6"
+      cx="600.2392"
+      cy="69.25"
+      rx="35.032139"
+      ry="34.406567"
+      style="mix-blend-mode:normal;fill:#ffd700;fill-opacity:1;stroke:none;stroke-width:5.50505;stroke-dasharray:none;stroke-opacity:1"
+    />
+    <ellipse
+      id="path3-6-4"
+      cx="944.51196"
+      cy="169.56818"
+      rx="35.032139"
+      ry="34.406567"
+      style="mix-blend-mode:normal;fill:#ffd700;fill-opacity:1;stroke:none;stroke-width:5.50505;stroke-dasharray:none;stroke-opacity:1"
+    />
+  </g>
+</svg>

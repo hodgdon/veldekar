@@ -1,0 +1,130 @@
+[
+  {
+    "index": "animate-objects",
+    "image": "ai/animate-objects.webp"
+  },
+  {
+    "index": "awaken",
+    "image": "ai/awaken.webp"
+  },
+  {
+    "index": "bless",
+    "image": "ai/bless.webp"
+  },
+  {
+    "index": "calm-emotions",
+    "image": "ai/calm-emotions.webp"
+  },
+  {
+    "index": "chain-lightning",
+    "image": "ai/chain-lightning.webp"
+  },
+  {
+    "index": "command",
+    "image": "ai/command.webp"
+  },
+  {
+    "index": "comprehend-languages",
+    "image": "ai/comprehend-languages.webp"
+  },
+  {
+    "index": "cone-of-cold",
+    "image": "ai/cone-of-cold.webp"
+  },
+  {
+    "index": "conjure-woodland-beings",
+    "image": "ai/conjure-woodland-beings.webp"
+  },
+  {
+    "index": "counterspell",
+    "image": "ai/counterspell.webp"
+  },
+  {
+    "index": "create-food-and-water",
+    "image": "ai/create-food-and-water.webp"
+  },
+  {
+    "index": "darkness",
+    "image": "ai/darkness.webp"
+  },
+  {
+    "index": "detect-magic",
+    "image": "ai/detect-magic.webp"
+  },
+  {
+    "index": "flame-strike",
+    "image": "ai/flame-strike.webp"
+  },
+  {
+    "index": "haste",
+    "image": "ai/haste.webp"
+  },
+  {
+    "index": "heat-metal",
+    "image": "ai/heat-metal.webp"
+  },
+  {
+    "index": "hold-person",
+    "image": "ai/hold-person.webp"
+  },
+  {
+    "index": "ice-storm",
+    "image": "ai/ice-storm.webp"
+  },
+  {
+    "index": "magnificent-mansion",
+    "image": "ai/magnificent-mansion.webp"
+  },
+  {
+    "index": "mass-cure-wounds",
+    "image": "ai/mass-cure-wounds.webp"
+  },
+  {
+    "index": "mirror-image",
+    "image": "ai/mirror-image.webp"
+  },
+  {
+    "index": "prestidigitation",
+    "image": "ai/prestidigitation.webp"
+  },
+  {
+    "index": "scorching-ray",
+    "image": "ai/scorching-ray.webp"
+  },
+  {
+    "index": "scrying",
+    "image": "ai/scrying.webp"
+  },
+  {
+    "index": "sending",
+    "image": "ai/sending.webp"
+  },
+  {
+    "index": "shield",
+    "image": "ai/shield.webp"
+  },
+  {
+    "index": "speak-with-animals",
+    "image": "ai/speak-with-animals.webp"
+  },
+  {
+    "index": "speak-with-dead",
+    "image": "ai/speak-with-dead.webp"
+  },
+  {
+    "index": "teleportation-circle",
+    "image": "ai/teleportation-circle.webp"
+  },
+  {
+    "index": "tiny-hut",
+    "image": "ai/tiny-hut.webp"
+  },
+  {
+    "index": "wall-of-fire",
+    "image": "ai/wall-of-fire.webp"
+  },
+  {
+    "index": "wind-walk",
+    "image": "ai/wind-walk.webp"
+  }
+]

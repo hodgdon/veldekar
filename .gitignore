@@ -1,0 +1,33 @@
+# General ignores
+.DS_Store
+build
+out
+kotlin-js-store
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+java_pid*.hprof
+
+# IntelliJ ignores
+*.iml
+/*.ipr
+**/.idea/copilot.*.xml
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/gradle.xml
+/.idea/artifacts
+/.idea/compiler.xml
+/.idea/jarRepositories.xml
+/.idea/modules
+/.idea/libraries-with-intellij-classes.xml
+
+# Gradle ignores
+.gradle
+
+# Kotlin ignores
+.kotlin
+
+# Smaller 1200x630 WEBPs checked in elsewhere
+/images/ai
