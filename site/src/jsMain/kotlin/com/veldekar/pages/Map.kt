@@ -742,7 +742,7 @@ private fun initializeMap() {
                         var props = feature.properties || {};
                         var iconType = props.icon;
                         var customIcon = iconType ? createWaypointIcon(iconType) : null;
-                        var label = props.name || props.layer || props.popup || 'Map waypoint';
+                        var label = props.name || props.popup || props.layer || 'Map waypoint';
                         var opts = { title: label, alt: label };
                         if (customIcon) {
                             opts.icon = customIcon;
@@ -754,7 +754,7 @@ private fun initializeMap() {
                         if (props.popup) {
                             layer.bindPopup(props.popup, { autoClose: false });
                         }
-                        var label = props.name || props.layer || props.popup;
+                        var label = props.name || props.popup || props.layer;
                         if (label && layer.on) {
                             layer.on('add', function() {
                                 var el = layer.getElement && layer.getElement();

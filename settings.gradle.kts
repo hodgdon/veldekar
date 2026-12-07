@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "veldekar"
 
-include(":site")
+include(":site", ":e2e")

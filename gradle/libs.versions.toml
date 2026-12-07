@@ -16,6 +16,7 @@ kotlinx-serialization = "1.13.0"
 leaflet = "2.0.0-beta.6" # renovate: datasource=npm depName=leaflet
 letsplot = "4.10.0" # Retained: >=4.11 requires migrating lets-plot-image-export to platf-awt
 letsplot-export = "4.6.2" # Paired with letsplot 4.10.0; 4.8.2 breaks PlotImageExport.buildImageFromRawSpecs
+playwright = "1.61.0" # Must match Kobweb's :site:kobwebBrowserCacheId
 srd-database = "7.10.2" # renovate: datasource=github-tags depName=5e-bits/5e-srd-api
 twelvemonkeys = "3.15.3"
 
@@ -35,6 +36,7 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 letsplot-image-export = { module = "org.jetbrains.lets-plot:lets-plot-image-export", version.ref = "letsplot-export" }
 letsplot-kotlin = { module = "org.jetbrains.lets-plot:lets-plot-kotlin", version.ref = "letsplot" }
+playwright = { module = "com.microsoft.playwright:playwright", version.ref = "playwright" }
 twelvemonkeys-imageio-core = { module = "com.twelvemonkeys.imageio:imageio-core", version.ref = "twelvemonkeys" }
 twelvemonkeys-imageio-webp = { module = "com.twelvemonkeys.imageio:imageio-webp", version.ref = "twelvemonkeys" }
 
@@ -44,6 +46,7 @@ compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 kobweb-application = { id = "com.varabyte.kobweb.application", version.ref = "kobweb" }
 kobwebx-markdown = { id = "com.varabyte.kobwebx.markdown", version.ref = "kobweb" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 veldekar-cachebusting = { id = "com.veldekar.cache-busting" }
 veldekar-kmp = { id = "com.veldekar.kmp" }

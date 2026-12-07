@@ -40,6 +40,12 @@ Prefer targeted Gradle tasks during iteration. A full `:site:build` compiles the
 # Full production build (codegen, resources, tests, JS compile, webpack)
 ./gradlew :site:build
 
+# Playwright browser E2E tests for the interactive map (uses productionExecutable by default)
+./gradlew :e2e:test
+
+# Playwright E2E tests against an already-exported static site directory
+./gradlew :e2e:test -PsiteDir=site/.kobweb/site
+
 # Check for dependency updates
 ./gradlew :site:dependencyUpdates
 ```
@@ -227,5 +233,6 @@ fun MyPage() { ... }
 ### Tests & Code Style
 
 - Unit tests live in `build-logic/src/test/kotlin/` (there are no frontend JS tests).
+- Playwright browser E2E tests for `/map` live in `e2e/src/test/kotlin/com/veldekar/e2e/` (`:e2e:test`).
 - Kotlin style is enforced by Detekt (`detekt.yml` and `:site:detektAll`). Note that `detekt { autoCorrect = true }` is enabled in `site/build.gradle.kts`, so `:site:detektAll` auto-formats matching Kotlin files in-place. Avoid star (`*`) imports in Kotlin files.
 - **Commit Messages (`.agents/rules/git-commits.md`)**: Commit subjects and PR titles must start with an official [Gitmoji](https://gitmoji.dev/) Unicode emoji, enforced locally by `.githooks/commit-msg` (`scripts/check_commit_msg.py`).

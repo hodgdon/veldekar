@@ -151,6 +151,9 @@ jobs:
 
           du -sh "$EXPORT_DIR"
 
+      - name: Run Playwright map E2E tests
+        run: ./gradlew :e2e:test -PsiteDir=site/.kobweb/site
+
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
