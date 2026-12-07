@@ -25,8 +25,6 @@ class ValidateAssetNamesTaskTest {
         val root = Files.createTempDirectory("asset-names-valid").toFile()
         try {
             File(root, ".DS_Store").writeText("")
-            File(root, "CNAME").writeText("veldekar.com\n")
-            File(root, ".nojekyll").writeText("")
             File(root, "robots.txt").writeText("")
             File(root, "leaflet").mkdirs()
             File(root, "leaflet/Leaflet.CountrySelect.js").writeText("")

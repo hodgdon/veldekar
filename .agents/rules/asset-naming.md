@@ -15,6 +15,6 @@ All published web assets under `site/src/jsMain/resources/public/`, `site/src/sv
    - Omit `_inkscape` / `-inkscape` unless both a plain SVG and an Inkscape SVG coexist (`sundered-shield.svg` and `sundered-shield-inkscape.svg`).
    - When renaming or adding files in `images/`, keep all `xlink:href` and `inkscape:export-filename` references lowercase `kebab-case` and in sync.
 5. **Exceptions:**
-   - Standard root hosting/crawler files (`CNAME`, `.nojekyll`, `robots.txt`), third-party `leaflet/Leaflet.CountrySelect.js`, and build-generated `worldTiles/` / `zoneTiles/`.
+   - Standard root crawler file (`robots.txt`), third-party `leaflet/Leaflet.CountrySelect.js`, and build-generated `worldTiles/` / `zoneTiles/`.
 6. **Verification:**
    - Run `./gradlew :site:validateAssetNames` (also wired into `:site:validateLogAssets`, `:site:jsProcessResources`, `:site:check`, and `:site:build`) whenever adding or renaming assets.

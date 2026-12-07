@@ -258,8 +258,6 @@ abstract class ValidateAssetNamesTask : DefaultTask() {
 
     companion object {
         val DEFAULT_IGNORED_PUBLIC_PATHS: Set<String> = setOf(
-            "CNAME",
-            ".nojekyll",
             "robots.txt",
             "leaflet/Leaflet.CountrySelect.js",
         )

@@ -56,16 +56,6 @@ To build the static HTML, JavaScript bundle, and generated indexing files (`site
 
 Production deployments are handled automatically by GitHub Actions (`.github/workflows/build.yml`) on pushes to `main` when the repository variable `ENABLE_PAGES_DEPLOY` is set to `true`.
 
-To sync a local static export (`site/.kobweb/site/`) into a local `veldekar-site` GitHub Pages checkout manually:
-
-```bash
-# Safe dry-run preview (shows what would change without modifying anything)
-./scripts/publish-site.sh
-
-# Sync exported files into the target checkout (does not commit or push)
-./scripts/publish-site.sh --apply
-```
-
 > **Note on Image Updates:** Static assets are configured with long cache expirations. When modifying or replacing an image, give it a new filename or query version (e.g. `images/foo-v2.webp`) rather than overwriting in place, so browser and Discord caches re-fetch immediately.
 
 ## Asset Naming Conventions
@@ -78,7 +68,7 @@ All published web assets (`site/src/jsMain/resources/public/`, `site/src/svg/`, 
 - **Build-generated 520px thumbnails:** `smallImagePath()` appends `-small` automatically (e.g., `ai/2023-01-14-small.webp`, `images/mushroom-cloud-small.webp`). Avoid using `-small` on `ogImage` crops so the build does not emit `*-small-small.webp`.
 - **No export/process jargon in published filenames:** avoid `-optimized`, `-plain`, `-crop`, `-resize`, `-transparent`, or `%` / `percent` suffixes.
 - **Source SVGs in `images/`:** omit `_inkscape` / `-inkscape` unless both a plain SVG and an Inkscape SVG coexist (`sundered-shield.svg` and `sundered-shield-inkscape.svg`), and keep all `xlink:href` and `inkscape:export-filename` links lowercase kebab-case.
-- **Intentional exceptions:** standard root hosting/crawler files (`CNAME`, `.nojekyll`, `robots.txt`), third-party `leaflet/Leaflet.CountrySelect.js`, and build-generated `worldTiles/` / `zoneTiles/`.
+- **Intentional exceptions:** standard root crawler file (`robots.txt`), third-party `leaflet/Leaflet.CountrySelect.js`, and build-generated `worldTiles/` / `zoneTiles/`.
 
 ## World Map Vector & Preview Generation
 

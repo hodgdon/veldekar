@@ -128,8 +128,6 @@ jobs:
         run: |
           EXPORT_DIR="site/.kobweb/site"
           test -s "$EXPORT_DIR/index.html"
-          test -e "$EXPORT_DIR/.nojekyll"
-          test "$(tr -d ' \t\r\n' < "$EXPORT_DIR/CNAME")" = "veldekar.com"
           test -s "$EXPORT_DIR/images/countries-preview.webp"
           test -s "$EXPORT_DIR/images/session-chart-preview.webp"
           test -s "$EXPORT_DIR/images/session-heatmap-preview.webp"

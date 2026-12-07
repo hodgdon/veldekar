@@ -89,7 +89,6 @@ class ProvenanceResolver(
         private val EXPORT_ARTIFACTS = setOf(
             "veldekar.js",
             "veldekar.js.map",
-            ".nojekyll",
         )
     }
 }
