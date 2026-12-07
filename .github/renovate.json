@@ -2,7 +2,8 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    ":semanticCommitsDisabled"
+    ":semanticCommitsDisabled",
+    ":disableRateLimiting"
   ],
   "platformCommit": "disabled",
   "commitMessagePrefix": "⬆️",
@@ -58,7 +59,7 @@
       "enabled": false
     },
     {
-      "description": "Group Kobweb, Kotlin, and Compose updates together and require Dependency Dashboard approval so versions stay aligned with Kobweb's COMPATIBILITY.md.",
+      "description": "Group Kobweb, Kotlin, and Compose updates together so versions stay aligned with Kobweb's COMPATIBILITY.md.",
       "matchManagers": [
         "gradle"
       ],
@@ -69,7 +70,6 @@
         "/^androidx\\.compose\\.runtime[:.]/"
       ],
       "groupName": "Kobweb ecosystem (Kobweb, Kotlin, Compose)",
-      "dependencyDashboardApproval": true,
       "prBodyNotes": [
         "**Kobweb Compatibility Check Required:** Verify that Kobweb, Kotlin, Compose HTML, and Compose Runtime versions align with [Kobweb COMPATIBILITY.md](https://github.com/varabyte/kobweb/blob/main/COMPATIBILITY.md) before merging."
       ]
@@ -143,7 +143,7 @@
       "enabled": false
     },
     {
-      "description": "Separate Ubuntu runner OS bumps from GitHub Actions updates and require Dependency Dashboard approval.",
+      "description": "Separate Ubuntu runner OS bumps from GitHub Actions updates.",
       "matchManagers": [
         "github-actions"
       ],
@@ -151,8 +151,7 @@
         "ubuntu"
       ],
       "groupName": "GitHub Actions runners",
-      "commitMessagePrefix": "👷",
-      "dependencyDashboardApproval": true
+      "commitMessagePrefix": "👷"
     },
     {
       "description": "Remind to check Kobweb compatibility when updating the Gradle wrapper.",
