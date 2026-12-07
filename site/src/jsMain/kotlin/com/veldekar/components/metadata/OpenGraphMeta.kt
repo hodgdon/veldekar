@@ -66,8 +66,8 @@ fun updateOpenGraphMetadata(
     updateMetaName("description", description ?: "Veldekar")
     updateMetaName("ai-hint", aiHint)
 
-    updateMeta("twitter:title", title)
-    updateMeta("twitter:description", description)
+    updateMetaName("twitter:title", title)
+    updateMetaName("twitter:description", description)
 
     val effectiveImage = if (!image.isNullOrBlank()) image else DEFAULT_OG_IMAGE
     val effectiveWidth = if (!image.isNullOrBlank()) imageWidth else DEFAULT_OG_IMAGE_WIDTH
@@ -83,6 +83,7 @@ fun updateOpenGraphMetadata(
     updateMeta("og:image:alt", effectiveAlt)
 
     // Twitter tags often help Discord decide to show a large image card
-    updateMeta("twitter:card", "summary_large_image")
-    updateMeta("twitter:image", absoluteImageUrl)
+    updateMetaName("twitter:card", "summary_large_image")
+    updateMetaName("twitter:image", absoluteImageUrl)
+    updateMetaName("twitter:image:alt", effectiveAlt)
 }
