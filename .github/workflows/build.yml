@@ -24,14 +24,14 @@ jobs:
 
     steps:
       - name: Checkout repository (without bulk LFS download)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         env:
           GIT_DEFAULT_HASH: sha256
         with:
           lfs: false
 
       - name: Cache Git LFS objects
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .git/lfs
           key: ${{ runner.os }}-git-lfs-${{ hashFiles('site/src/**') }}
@@ -55,7 +55,7 @@ jobs:
 
       - name: Cache ImageMagick 7
         id: imagemagick-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.local/imagemagick
           key: ${{ runner.os }}-imagemagick-7.1.2-37
@@ -77,14 +77,14 @@ jobs:
           svgo --version
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Query Playwright browser cache ID
         id: browser-cache-id
         run: echo "value=$(./gradlew -q :site:kobwebBrowserCacheId)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ steps.browser-cache-id.outputs.value }}
@@ -101,7 +101,7 @@ jobs:
 
       - name: Cache Kobweb CLI
         id: kobweb-cli-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: kobweb-cli
           key: ${{ runner.os }}-kobweb-cli-${{ steps.kobweb-cli-version.outputs.version }}
@@ -160,7 +160,7 @@ jobs:
 
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site/.kobweb/site
 
@@ -174,4 +174,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
