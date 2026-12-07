@@ -259,6 +259,81 @@ private fun initializeMap() {
             static transformation = new L.Transformation(1, 0, 1, 0);
         }
 
+        // Leaflet 2.0.0-beta.6 ImageOverlay._reset()/_animateZoom() assume negative-Y projection where
+        // getNorthWest() maps to min.y; normalize bounds for positive-Y CRSPixel.
+        function resetPixelOverlay() {
+            var image = this._image;
+            var clip = this._clip;
+            var map = this._map;
+            var p1 = map.latLngToLayerPoint(this._bounds.getNorthWest());
+            var p2 = map.latLngToLayerPoint(this._bounds.getSouthEast());
+            var snap = function(pt) {
+                return map._snapLayerPoint ? map._snapLayerPoint(pt) : pt.round();
+            };
+            var bounds = new L.Bounds(snap(p1), snap(p2));
+            var min = bounds.min;
+            var max = bounds.max;
+            var size = map.getSize();
+            var padding = this.options.padding != null ? this.options.padding : 0.5;
+            var viewMin = map.containerPointToLayerPoint(size.multiplyBy(-padding)).round();
+            var viewMax = viewMin.add(size.multiplyBy(1 + 2 * padding)).round();
+            var clipMin = new L.Point(Math.max(min.x, viewMin.x), Math.max(min.y, viewMin.y));
+            var clipMax = new L.Point(Math.min(max.x, viewMax.x), Math.min(max.y, viewMax.y));
+
+            L.DomUtil.setPosition(clip, clipMin);
+            clip.style.width = Math.max(0, clipMax.x - clipMin.x) + 'px';
+            clip.style.height = Math.max(0, clipMax.y - clipMin.y) + 'px';
+
+            L.DomUtil.setPosition(image, min.subtract(clipMin), true);
+            image.style.width = (max.x - min.x) + 'px';
+            image.style.height = (max.y - min.y) + 'px';
+        }
+
+        function animateZoomPixelOverlay(e) {
+            var scale = this._map.getZoomScale(e.zoom);
+            var p1 = this._map._latLngToNewLayerPoint(this._bounds.getNorthWest(), e.zoom, e.center);
+            var p2 = this._map._latLngToNewLayerPoint(this._bounds.getSouthEast(), e.zoom, e.center);
+            var offset = new L.Bounds(p1, p2).min;
+
+            L.DomUtil.setTransform(
+                this._clip,
+                offset.subtract(L.DomUtil.getPosition(this._image).multiplyBy(scale)),
+                scale
+            );
+        }
+
+        class PixelImageOverlay extends L.ImageOverlay {
+            _reset() {
+                if (!this._clip) {
+                    return super._reset();
+                }
+                resetPixelOverlay.call(this);
+            }
+
+            _animateZoom(e) {
+                if (!this._clip) {
+                    return super._animateZoom(e);
+                }
+                animateZoomPixelOverlay.call(this, e);
+            }
+        }
+
+        class PixelSVGOverlay extends L.SVGOverlay {
+            _reset() {
+                if (!this._clip) {
+                    return super._reset();
+                }
+                resetPixelOverlay.call(this);
+            }
+
+            _animateZoom(e) {
+                if (!this._clip) {
+                    return super._animateZoom(e);
+                }
+                animateZoomPixelOverlay.call(this, e);
+            }
+        }
+
         var map = new L.LeafletMap('map', {
             crs: CRSPixel,
             center: [2300, 1700],
@@ -280,19 +355,19 @@ private fun initializeMap() {
         var outlineSvgRoot = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         outlineSvgRoot.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         outlineSvgRoot.setAttribute('viewBox', '0 0 7200 4861');
-        var worldOutlineLayer = new L.SVGOverlay(outlineSvgRoot, veldekarBounds);
+        var worldOutlineLayer = new PixelSVGOverlay(outlineSvgRoot, veldekarBounds);
 
         var landCoverSvgRoot = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         landCoverSvgRoot.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         landCoverSvgRoot.setAttribute('viewBox', '0 0 7200 4861');
         landCoverSvgRoot.style.pointerEvents = 'none';
-        var worldLandCoverLayer = new L.SVGOverlay(landCoverSvgRoot, veldekarBounds);
+        var worldLandCoverLayer = new PixelSVGOverlay(landCoverSvgRoot, veldekarBounds);
 
         var labelsSvgRoot = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         labelsSvgRoot.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         labelsSvgRoot.setAttribute('viewBox', '0 0 7200 4861');
         labelsSvgRoot.style.pointerEvents = 'none';
-        var worldLabelsLayer = new L.SVGOverlay(labelsSvgRoot, veldekarBounds);
+        var worldLabelsLayer = new PixelSVGOverlay(labelsSvgRoot, veldekarBounds);
 
         var worldVectorGroup = new L.LayerGroup([worldOutlineLayer, worldLandCoverLayer, worldLabelsLayer]);
         worldVectorGroup.addTo(map);
@@ -434,16 +509,16 @@ private fun initializeMap() {
         updateWorldVectorVisibility();
 
         var d5YbrallanBounds = [[3785,5341],[4026,5582]]
-        var d5YbrallanImage = new L.ImageOverlay(basePath + '/local-maps/d5-ybrallan-area.webp', d5YbrallanBounds)
+        var d5YbrallanImage = new PixelImageOverlay(basePath + '/local-maps/d5-ybrallan-area.webp', d5YbrallanBounds)
 
         var zedjZoneMapBounds = [[3149,5092],[3398,5341]]
-        var zedjZoneMapImage = new L.ImageOverlay(basePath + '/local-maps/zedj-area-map.webp', zedjZoneMapBounds)
+        var zedjZoneMapImage = new PixelImageOverlay(basePath + '/local-maps/zedj-area-map.webp', zedjZoneMapBounds)
 
         var vorsDesertZoneMapBounds = [[2864,5695],[3113,5944]]
-        var vorsDesertZoneMapImage = new L.ImageOverlay(basePath + '/local-maps/southwestern-vors-desert.webp', vorsDesertZoneMapBounds)
+        var vorsDesertZoneMapImage = new PixelImageOverlay(basePath + '/local-maps/southwestern-vors-desert.webp', vorsDesertZoneMapBounds)
 
         var seshissZoneMapBounds = [[1078,3714],[1302,3938]]
-        var seshissZoneMapImage = new L.ImageOverlay(basePath + '/local-maps/seshiss-area-map.webp', seshissZoneMapBounds)
+        var seshissZoneMapImage = new PixelImageOverlay(basePath + '/local-maps/seshiss-area-map.webp', seshissZoneMapBounds)
 
         var freeburgModalBackdrop = null;
         var freeburgModalBody = null;
