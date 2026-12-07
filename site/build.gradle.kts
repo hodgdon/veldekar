@@ -36,6 +36,7 @@ kobweb {
             faviconPath.set("favicon.svg")
             head.add {
                 meta(name = "color-scheme", content = "light dark")
+                meta(name = "theme-color", content = "#3C83EF")
                 script {
                     unsafe {
                         // Sync Silk's root color-mode class before first paint so dark-mode
