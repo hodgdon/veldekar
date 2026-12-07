@@ -58,24 +58,24 @@
       "groupName": "Lets-Plot"
     },
     {
-      "description": "Hold lets-plot-kotlin below 4.11.0 until ChartDataGenerator migrates lets-plot-image-export to platf-awt.",
+      "description": "Disable lets-plot-kotlin updates until ChartDataGenerator migrates lets-plot-image-export to platf-awt.",
       "matchManagers": [
         "gradle"
       ],
       "matchPackageNames": [
         "org.jetbrains.lets-plot:lets-plot-kotlin"
       ],
-      "allowedVersions": "<4.11.0"
+      "enabled": false
     },
     {
-      "description": "Hold lets-plot-image-export below 4.7.0 while paired with lets-plot-kotlin 4.10.x (4.8.2 breaks PlotImageExport.buildImageFromRawSpecs).",
+      "description": "Disable lets-plot-image-export updates while paired with lets-plot-kotlin 4.10.x (4.8.2 breaks PlotImageExport.buildImageFromRawSpecs).",
       "matchManagers": [
         "gradle"
       ],
       "matchPackageNames": [
         "org.jetbrains.lets-plot:lets-plot-image-export"
       ],
-      "allowedVersions": "<4.7.0"
+      "enabled": false
     },
     {
       "description": "Ignore kotlinx-datetime compatibility shim releases (e.g. 0.8.0-0.6.x-compat) and non-stable versions.",
