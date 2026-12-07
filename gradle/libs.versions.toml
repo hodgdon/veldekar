@@ -13,7 +13,7 @@ kotlin = "2.4.10"
 kotlinpoet = "2.4.0"
 kotlinx-datetime = "0.8.0"
 kotlinx-serialization = "1.13.0"
-leaflet = "2.0.0-beta.5" # renovate: datasource=npm depName=leaflet
+leaflet = "2.0.0-beta.6" # renovate: datasource=npm depName=leaflet
 letsplot = "4.10.0" # Retained: >=4.11 requires migrating lets-plot-image-export to platf-awt
 letsplot-export = "4.6.2" # Paired with letsplot 4.10.0; 4.8.2 breaks PlotImageExport.buildImageFromRawSpecs
 srd-database = "7.10.2" # renovate: datasource=github-tags depName=5e-bits/5e-srd-api
