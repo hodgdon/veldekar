@@ -255,6 +255,7 @@ private fun initializeMap() {
             window.__veldekarMapCleanup();
         }
         var basePath = '$basePath';
+        var isDisposed = false;
         class CRSPixel extends L.SimpleCRS {
             static transformation = new L.Transformation(1, 0, 1, 0);
         }
@@ -373,6 +374,7 @@ private fun initializeMap() {
         worldVectorGroup.addTo(map);
 
         function updateMapBackground() {
+            if (isDisposed) return;
             var mapEl = document.getElementById('map');
             if (mapEl) {
                 mapEl.style.background = map.hasLayer(worldVectorGroup) ? '#c2e0ff' : '';
@@ -383,6 +385,7 @@ private fun initializeMap() {
             fetch(url)
                 .then(function(r) { return r.text(); })
                 .then(function(svgText) {
+                    if (isDisposed) return;
                     var parser = new DOMParser();
                     var svgDoc = parser.parseFromString(svgText, 'image/svg+xml');
                     Array.from(svgDoc.documentElement.childNodes).forEach(function(node) {
@@ -474,6 +477,7 @@ private fun initializeMap() {
         }
 
         function updateWorldVectorVisibility() {
+            if (isDisposed) return;
             var zoneVisible = map.hasLayer(zoneTileLayer) && map.getZoom() >= 0;
             var opacity = zoneVisible ? 0 : 1;
             worldOutlineLayer.setOpacity(opacity);
@@ -484,7 +488,7 @@ private fun initializeMap() {
             if (freeburgLabel) {
                 freeburgLabel.style.pointerEvents = (map.hasLayer(worldVectorGroup) && !zoneVisible) ? 'all' : 'none';
             }
-            if (layerControl) {
+            if (layerControl && layerControl._map) {
                 layerControl._checkDisabledLayers();
             }
         }
@@ -599,6 +603,7 @@ private fun initializeMap() {
             fetch(basePath + '/local-maps/freeburg.svg')
                 .then(function(r) { return r.text(); })
                 .then(function(svgText) {
+                    if (isDisposed) return;
                     var parser = new DOMParser();
                     var svgDoc = parser.parseFromString(svgText, 'image/svg+xml');
                     var svgEl = document.importNode(svgDoc.documentElement, true);
@@ -634,6 +639,7 @@ private fun initializeMap() {
                     freeburgSvgLoading = false;
                 })
                 .catch(function() {
+                    if (isDisposed) return;
                     freeburgModalBody.innerHTML = '<div class="freeburg-modal-loading">Unable to load Freeburg map.</div>';
                     freeburgSvgLoading = false;
                 });
@@ -939,8 +945,8 @@ private fun initializeMap() {
             }
 
             _checkDisabledLayers() {
-                super._checkDisabledLayers();
                 if (!this._map) return;
+                super._checkDisabledLayers();
                 this._layerControlInputs.forEach(function(layer, input) {
                     var label = input.closest('label');
                     if (label) {
@@ -1307,6 +1313,9 @@ private fun initializeMap() {
         }
 
         window.__veldekarMapCleanup = function() {
+            if (isDisposed) return;
+            isDisposed = true;
+            layerControl = null;
             cancelHighlightTimers();
             if (onFreeburgKeyDown) {
                 document.removeEventListener('keydown', onFreeburgKeyDown);
@@ -1323,6 +1332,7 @@ private fun initializeMap() {
             if (freeburgModalBackdrop) {
                 freeburgModalBackdrop.remove();
                 freeburgModalBackdrop = null;
+                freeburgModalBody = null;
             }
             map.remove();
         };
