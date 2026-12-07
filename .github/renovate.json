@@ -71,8 +71,48 @@
       ],
       "groupName": "Kobweb ecosystem (Kobweb, Kotlin, Compose)",
       "prBodyNotes": [
-        "**Kobweb Compatibility Check Required:** Verify that Kobweb, Kotlin, Compose HTML, and Compose Runtime versions align with [Kobweb COMPATIBILITY.md](https://github.com/varabyte/kobweb/blob/main/COMPATIBILITY.md) before merging."
+        "**Kobweb Compatibility Check Required:** Verify that Kobweb, Kotlin, Compose HTML, and Compose Runtime versions align with [Kobweb COMPATIBILITY.md](https://github.com/varabyte/kobweb/blob/main/COMPATIBILITY.md) (and update the `allowedVersions` caps in `.github/renovate.json` plus `playwright` if `:site:kobwebBrowserCacheId` changed) before merging."
       ]
+    },
+    {
+      "description": "Cap Kotlin to <= 2.4.10 per Kobweb 0.25.1 COMPATIBILITY.md.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "/^org\\.jetbrains\\.kotlin[:.]/"
+      ],
+      "allowedVersions": "(,2.4.10]"
+    },
+    {
+      "description": "Cap Compose HTML to <= 1.11.1 per Kobweb 0.25.1 COMPATIBILITY.md.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "/^org\\.jetbrains\\.compose[:.]/"
+      ],
+      "allowedVersions": "(,1.11.1]"
+    },
+    {
+      "description": "Cap Compose Runtime to <= 1.12.0 per Kobweb 0.25.1 COMPATIBILITY.md.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "/^androidx\\.compose\\.runtime[:.]/"
+      ],
+      "allowedVersions": "(,1.12.0]"
+    },
+    {
+      "description": "Cap Playwright to <= 1.61.0 to match Kobweb 0.25.1's :site:kobwebBrowserCacheId browser binary.",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "com.microsoft.playwright:playwright"
+      ],
+      "allowedVersions": "(,1.61.0]"
     },
     {
       "description": "Group lets-plot-kotlin and lets-plot-image-export together since their versions must stay paired.",
@@ -188,6 +228,18 @@
       ],
       "extractVersion": "^5e-database-v(?<version>.*)$",
       "versioning": "semver"
+    },
+    {
+      "description": "Track varabyte/kobweb-cli GitHub releases for the pinned CI export CLI.",
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "varabyte/kobweb-cli"
+      ],
+      "extractVersion": "^v(?<version>.*)$",
+      "versioning": "semver",
+      "commitMessagePrefix": "👷"
     }
   ]
 }

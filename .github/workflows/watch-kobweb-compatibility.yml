@@ -1,0 +1,93 @@
+name: Watch Kobweb Compatibility
+
+on:
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: watch-kobweb-compatibility
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Check upstream COMPATIBILITY.md for updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE_SHA: 'fccf8bbabb9aa79a38c4cb5b18712f7d9892d4b6'
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+
+          COMMIT_JSON="$(gh api 'repos/varabyte/kobweb/commits?path=COMPATIBILITY.md&per_page=1')"
+          LATEST_SHA="$(printf '%s' "$COMMIT_JSON" | jq -r '.[0].sha // empty')"
+          COMMIT_DATE="$(printf '%s' "$COMMIT_JSON" | jq -r '.[0].commit.committer.date // empty')"
+          COMMIT_MSG="$(printf '%s' "$COMMIT_JSON" | jq -r '(.[0].commit.message // "") | split("\n")[0]')"
+          COMMIT_URL="$(printf '%s' "$COMMIT_JSON" | jq -r '.[0].html_url // empty')"
+
+          if [[ ! "$LATEST_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Unexpected commit SHA from GitHub API: '$LATEST_SHA'" >&2
+            exit 1
+          fi
+
+          if [[ "$LATEST_SHA" == "$BASELINE_SHA" ]]; then
+            echo "Kobweb COMPATIBILITY.md is unchanged at baseline $BASELINE_SHA."
+            exit 0
+          fi
+
+          MARKER="kobweb-compat-sha:${LATEST_SHA}"
+          EXISTING_ISSUE="$(
+            gh issue list --state all --label dependencies --limit 100 --json number,body \
+              | jq -r --arg marker "$MARKER" '[.[] | select((.body // "") | contains($marker))][0].number // empty'
+          )"
+
+          if [[ -n "$EXISTING_ISSUE" ]]; then
+            echo "Notification issue #$EXISTING_ISSUE already exists for $LATEST_SHA."
+            exit 0
+          fi
+
+          COMPAT_RAW="$(curl -fsSL "https://raw.githubusercontent.com/varabyte/kobweb/${LATEST_SHA}/COMPATIBILITY.md")"
+          COMPAT_TOP="$(printf '%s\n' "$COMPAT_RAW" | grep -E '^\|' | head -n 7 || true)"
+          CURRENT_PINS="$(grep -E '^(kobweb|kotlin|compose-html|compose-runtime|playwright) =' gradle/libs.versions.toml || true)"
+          SHORT_SHA="${LATEST_SHA:0:7}"
+
+          BODY_FILE="$(mktemp)"
+          trap 'rm -f "$BODY_FILE"' EXIT
+
+          {
+            printf '<!-- %s -->\n\n' "$MARKER"
+            printf 'Upstream [`varabyte/kobweb/COMPATIBILITY.md`](https://github.com/varabyte/kobweb/blob/main/COMPATIBILITY.md) has been updated on `main`.\n\n'
+            printf -- '- **Commit:** [`%s`](%s)\n' "$SHORT_SHA" "$COMMIT_URL"
+            printf -- '- **Date:** `%s`\n' "$COMMIT_DATE"
+            printf -- '- **Message:** `%s`\n\n' "$COMMIT_MSG"
+            printf '### Top of `COMPATIBILITY.md`\n\n'
+            printf '%s\n\n' "$COMPAT_TOP"
+            printf '### Current `gradle/libs.versions.toml` pins\n\n'
+            printf '```toml\n%s\n```\n\n' "$CURRENT_PINS"
+            printf '### Checklist\n\n'
+            printf -- '- [ ] Review [Kobweb `COMPATIBILITY.md`](https://github.com/varabyte/kobweb/blob/main/COMPATIBILITY.md) and commit diff.\n'
+            printf -- '- [ ] Update `allowedVersions` caps in `.github/renovate.json` and versions in `gradle/libs.versions.toml` if applicable.\n'
+            printf -- '- [ ] Check `:site:kobwebBrowserCacheId` and update `playwright` (plus its Renovate cap) if the browser binary changed.\n'
+            printf -- '- [ ] Optionally update `BASELINE_SHA` in `.github/workflows/watch-kobweb-compatibility.yml` to `%s`.\n' "$LATEST_SHA"
+          } > "$BODY_FILE"
+
+          gh issue create \
+            --title "🔔 Kobweb COMPATIBILITY.md updated (${SHORT_SHA})" \
+            --label dependencies \
+            --assignee "$REPO_OWNER" \
+            --body-file "$BODY_FILE"

@@ -89,10 +89,14 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ steps.browser-cache-id.outputs.value }}
 
-      - name: Resolve latest Kobweb CLI version
+      - name: Read pinned Kobweb CLI version
         id: kobweb-cli-version
         run: |
-          VERSION="$(curl -fsSL https://raw.githubusercontent.com/varabyte/data/refs/heads/main/kobweb/cli-version.txt | xargs)"
+          VERSION="$(sed -nE 's/^kobweb-cli = "([^"]+)".*/\1/p' gradle/libs.versions.toml)"
+          if [[ -z "$VERSION" ]]; then
+            echo "Failed to read kobweb-cli version from gradle/libs.versions.toml" >&2
+            exit 1
+          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Cache Kobweb CLI

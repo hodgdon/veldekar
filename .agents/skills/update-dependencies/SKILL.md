@@ -16,7 +16,7 @@ This skill guides you through safely updating the project's dependencies, with a
      ```
      *(Run from the repository root and wait for this task to finish before proceeding.)*
      Note that `ben-manes` (`dependencyUpdates`) only checks Maven and Gradle repositories—not npm packages.
-   - **npm dependencies pinned in `gradle/libs.versions.toml`:** Check any entry annotated with `# renovate: datasource=npm depName=...` (such as `leaflet`):
+   - **Non-Maven dependencies pinned in `gradle/libs.versions.toml`:** Check any entry annotated with `# renovate: datasource=... depName=...` (such as `leaflet`, `srd-database`, and `kobweb-cli`):
      ```bash
      npm view leaflet dist-tags
      ```
@@ -30,12 +30,14 @@ This skill guides you through safely updating the project's dependencies, with a
      - Fetch and inspect the compatibility document at:
        `https://github.com/varabyte/kobweb/blob/main/COMPATIBILITY.md`
      - Carefully review the compatibility table for the target Kobweb version. You must strictly align versions for Kotlin, Compose HTML / Multiplatform, and any other listed ecosystem libraries to match what is supported by the Kobweb version.
+     - When bumping Kobweb, Kotlin, Compose HTML, or Compose Runtime, also update the matching `allowedVersions` caps in `.github/renovate.json`, and verify `playwright` (and its Renovate cap) still matches `./gradlew -q :site:kobwebBrowserCacheId`.
    - **Check Leaflet Release Notes:** Before updating `leaflet`, inspect `https://github.com/Leaflet/Leaflet/releases` for breaking changes (especially across `2.0.0-beta.*` releases) affecting `site/src/jsMain/kotlin/com/veldekar/pages/Map.kt`, `site/src/jsMain/resources/public/leaflet/Leaflet.CountrySelect.js`, and the self-hosted `dist/leaflet-global.js` / `dist/leaflet.css` bundle entries.
 
 4. **Apply Updates:**
-   Update the versions in `gradle/libs.versions.toml`.
+   Update the versions in `gradle/libs.versions.toml` (and matching `allowedVersions` caps in `.github/renovate.json` when Kobweb ecosystem or `playwright` versions change).
    - Only update to versions that are confirmed compatible based on the Kobweb compatibility matrix and Leaflet release notes.
    - Make precise edits to `gradle/libs.versions.toml`.
+   - Updating `kobweb-cli` in `gradle/libs.versions.toml` automatically updates the Kobweb CLI version downloaded by `.github/workflows/build.yml`.
    - Updating `leaflet` in `gradle/libs.versions.toml` automatically updates the Kotlin/JS `npm("leaflet", ...)` dependency, the self-hosted `/leaflet/leaflet.css` and `/leaflet/leaflet-global.js` assets copied by `:site:copyLeafletAssets`, the generated `LeafletConfig` object (`:site:generateLeafletConfig`), and the `/map` preload tags injected by `CacheBustingPlugin`.
 
 5. **Update Gradle Wrapper (If Applicable):**
