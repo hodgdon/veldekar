@@ -133,14 +133,18 @@
       "commitMessagePrefix": "👷"
     },
     {
-      "description": "Keep CI JDK pinned to Java 21 to match local development and build-logic target.",
+      "description": "Separate CI JDK LTS bumps from routine GitHub Actions updates and remind to check build compatibility.",
       "matchManagers": [
         "github-actions"
       ],
       "matchPackageNames": [
         "java-jdk"
       ],
-      "enabled": false
+      "groupName": "GitHub Actions JDK",
+      "commitMessagePrefix": "👷",
+      "prBodyNotes": [
+        "Verify that the target JDK LTS version is supported by the current Gradle, Kotlin, Kobweb, and Detekt versions, and consider aligning `build-logic/build.gradle.kts` and the `Set up JDK` step name in `.github/workflows/build.yml`."
+      ]
     },
     {
       "description": "Separate Ubuntu runner OS bumps from GitHub Actions updates.",
