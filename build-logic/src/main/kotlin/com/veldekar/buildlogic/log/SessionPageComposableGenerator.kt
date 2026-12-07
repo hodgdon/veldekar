@@ -82,7 +82,8 @@ class SessionPageComposableGenerator {
                             add("ogImageHeight = %L,\n", it.height)
                         }
                         val metadata = imagesMetadata.find { it.image == ogImage || ogImage in it.altImages }
-                        metadata?.description?.let { add("ogImageAlt = %S,\n", it) }
+                        val ogImageAlt = metadata?.description ?: "Illustration for Veldekar session: $title"
+                        add("ogImageAlt = %S,\n", ogImageAlt)
                     }
                     unindent()
                     add(") {\n")
