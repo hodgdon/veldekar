@@ -31,4 +31,5 @@ All commit subjects and Pull Request titles in Veldekar follow **[Gitmoji](https
    - `🎉` initial commit, `🚚` move/rename files (`kebab-case` renames), `👷` CI workflows (`.github/workflows/`), `💥` breaking/major changes, `🔒️` security fixes, `📌` pin dependencies, `⬇️` downgrade/rollback dependencies, `⚡️` performance/LCP/tile optimization, `✅` unit tests, `♿️` accessibility.
 6. **Pull Requests & Renovate:**
    - Merge PRs using **Squash and merge** with the PR title (starting with a gitmoji) as the squashed commit subject.
+   - For PR descriptions, comments, and reviews authored by an AI agent, also follow [`.agents/rules/github-posts.md`](github-posts.md) (agent self-identification + work-safe joke).
    - Renovate (`.github/renovate.json`) automatically prefixes PR titles and commits: `⬆️` for standard updates, `💥` for major updates, `👷` for GitHub Actions/runners, `🔒️` for vulnerability alerts, `📌` for pins, and `⬇️` for rollbacks.
