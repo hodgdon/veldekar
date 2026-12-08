@@ -28,6 +28,14 @@
     "description": "A pink 8-pointed star on a black background with the text 'The Key of Karzak'."
   },
   {
+    "image": "images/annette-laughing-caper-dino-razorwrath.webp",
+    "description": "A hand-drawn illustration of Annette Dazzlecraft laughing and pointing at Caper transformed into a horned Tyrannosaurus rex, with the black rune-inscribed greatsword Razorwrath lying on the ground between them."
+  },
+  {
+    "image": "images/aroc.webp",
+    "description": "A hand-drawn parody of the Iraqi Information Minister speaking into microphones with hands raised in denial, while a giant Roc flies on the left and three teddy bears pilot flying saucers on the right."
+  },
+  {
     "image": "images/banshir-to-seshiss.webp",
     "description": "A hand-drawn map on grid paper showing a path from Banshir to Seshiss, with symbols representing land cover features in a marsh."
   },
@@ -133,6 +141,10 @@
     "description": "A hand-drawn illustration of the Friends of the Forest's Freeburg Bastion with its yellow tower and surrounding wall."
   },
   {
+    "image": "images/goram-santa-hat.webp",
+    "description": "A hand-drawn holiday scene showing Goram in armor wearing a Santa hat, standing between a potted Venus flytrap, a decorated Christmas tree, and a baby tree creature peeking out of a red sack of gifts."
+  },
+  {
     "image": "images/got-any-grapes.webp",
     "description": "A cartoon illustration showing a fairy (Tuesday) talking to a muscular man at a lemonade stand. This is a reference to the meme \"Duck Song\""
   },
@@ -156,6 +168,11 @@
     "description": "A hand-drawn family portrait of a regal man and two elegantly dressed women. The heroes found this drawing in the attic of Lord Fox's family estate, and it is meant to represent an elder Lord Fox's sister wives."
   },
   {
+    "image": "images/meat-o-vision.webp",
+    "description": "A hand-drawn cartoon of a wide-eyed, drooling Bigglesworth staring hungrily at Annette Dazzlecraft imagined as a roast turkey wearing glasses and a tool belt on a platter, saying 'Bigglesworth... why are you looking at me like that?'",
+    "ocrText": "Bigglesworth... why are you looking at me like that?"
+  },
+  {
     "image": "images/mushroom-cloud.webp",
     "description": "A hand-drawn illustration of a large mushroom cloud in shades of yellow, orange, and red caused by the D&D 5e spell \"Fireball.\""
   },
@@ -169,6 +186,24 @@
       "images/quokka-in-handcuffs-preview.webp"
     ],
     "description": "A hand-drawn illustration of a quokka wearing blue handcuffs. This is Ludwig Voss after Tuesday used Polymorph to turn him into a quokka and turned him over to the Barrowmen."
+  },
+  {
+    "image": "images/raccoon.webp",
+    "description": "A split illustration parodying Super Mario Bros. on the left with Tuesday as a fairy meeting Toad under a 'Tuesday 1337 / Circles x9001 / Ladikor 1-4' HUD, and a happy raccoon riding a minecart past a torch on the right.",
+    "ocrText": "Tuesday 1337 Circles x9001 Ladikor 1-4"
+  },
+  {
+    "image": "images/razorwrath-ghosted.webp",
+    "description": "A composite illustration showing Bigglesworth disguised under a ghost sheet on the left, a smartphone chat log in the center where Razorwrath pleads after being left on read, and the black rune-inscribed greatsword Razorwrath on the right."
+  },
+  {
+    "image": "images/reticularus-is-a-lich.webp",
+    "description": "A framed hand-drawn painting of a blue dragon-headed flask wrapped in blue chains beside a pile of gold coins and gems, with a giant sign and arrow pointing to it reading 'Reticularus's Phylactery'.",
+    "ocrText": "Reticularus's Phylactery"
+  },
+  {
+    "image": "images/robber-d20.webp",
+    "description": "A hand-drawn illustration of a masked burglar in a red-and-white striped sweater reaching to steal a green 20-sided die resting atop a skull-carved pedestal surrounded by gold coins and gems."
   },
   {
     "image": "images/sailfish-surprise.webp",
@@ -185,6 +220,19 @@
     "description": "A hand-drawn illustration of two '90s troll dolls flying a 'Spirit' biplane with a fairy trash talking them. This is a reference to Spirit Airlines, a failed company, and the troll dolls are meant to represent Spirit Trolls."
   },
   {
+    "image": "images/subway.webp",
+    "description": "A transit diagram for the Ladikor Underground Rail Network showing the Red, Blue, and Green lines, with service disruptions along the North Line including a Unicorn Attack, Missing Map Texture, Bearforce Airshow, a Diablo Error 37 DRM Roadblock, and a ship blocking the Strait of Hormuz.",
+    "ocrText": "LADIKOR UNDERGROUND RAIL NETWORK SUBWAY TRANSIT DIAGRAM Unicorn Attack Missing Map Texture Bearforce Airshow The servers are busy at this time. Please try again later. (Error 37) DRM Roadblock Strait of Hormuz Jargul Kalrak Akilar Vwālen Basrak Dwarvenpass Mōdmir Hirak Lorūt Ketvar Donchōr Vygard Krovan Ventag Miedrak Nekital North Line (Red) South Line (Blue) East Line (Green) Transfer Hub"
+  },
+  {
+    "image": "images/the-five-tabaxi-brothers.webp",
+    "altImages": [
+      "images/the-five-tabaxi-brothers-preview.webp"
+    ],
+    "description": "A hand-drawn book-cover illustration showing five identical grey tabby Tabaxi brothers in robes—the center one holding a blue sword—under the title 'The Five Tabaxi Brothers by Annette Dazzlecraft and the Friends of the Forest'.",
+    "ocrText": "THE FIVE TABAXI BROTHERS BY ANNETTE DAZZLECRAFT AND THE FRIENDS OF THE FOREST"
+  },
+  {
     "image": "images/too-much-gold.webp",
     "altImages": [
       "images/too-much-gold-preview.webp"
@@ -194,6 +242,11 @@
   {
     "image": "images/umbraxus-mop.webp",
     "description": "A hand-drawn illustration of a green dragon wearing overalls and mopping a floor next to a caution sign. This is a reference to the name \"Umbraxus,\" which was supposed to strike fear into the hearts of the heroes but sounded more like an industrial cleaning product."
+  },
+  {
+    "image": "images/wing-buffet.webp",
+    "description": "A hand-drawn illustration of Falorn casting healing magic behind an eager Bigglesworth reaching toward a buffet of chicken wings sitting inside a chained bear trap with a scorpion nearby and a thermometer dial pointing to 'DANGER'.",
+    "ocrText": "DANGER"
   },
   {
     "image": "images/workshop-happy.gif",

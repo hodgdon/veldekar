@@ -2,9 +2,9 @@ package com.veldekar.buildlogic.srd
 
 import com.sun.net.httpserver.HttpServer
 import org.gradle.api.GradleException
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.net.InetSocketAddress
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -27,7 +27,7 @@ class DownloadSrdDataTaskTest {
     }
 
     @Test
-    fun `downloadAll fetches both SRD JSON files from pinned tag`() {
+    fun `downloadAll fetches both SRD JSON files from pinned tag`(@TempDir tempDir: File) {
         val spellsPayload = """[{"index":"fireball","name":"Fireball"}]"""
         val abilitiesPayload = """[{"index":"str","name":"STR","full_name":"Strength"}]"""
         val requestedPaths = mutableListOf<String>()
@@ -50,7 +50,6 @@ class DownloadSrdDataTaskTest {
         }
         server.start()
 
-        val tempDir = Files.createTempDirectory("srd-download-test").toFile()
         try {
             val baseUrl = "http://127.0.0.1:${server.address.port}"
             val spellsDest = File(tempDir, "5e-SRD-Spells.json")
@@ -74,19 +73,17 @@ class DownloadSrdDataTaskTest {
             )
         } finally {
             server.stop(0)
-            tempDir.deleteRecursively()
         }
     }
 
     @Test
-    fun `downloadAll fails clearly on 404 without leaving partial files`() {
+    fun `downloadAll fails clearly on 404 without leaving partial files`(@TempDir tempDir: File) {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/") { exchange ->
             exchange.sendResponseHeaders(404, -1)
         }
         server.start()
 
-        val tempDir = Files.createTempDirectory("srd-download-404-test").toFile()
         try {
             val baseUrl = "http://127.0.0.1:${server.address.port}"
             val spellsDest = File(tempDir, "5e-SRD-Spells.json")
@@ -106,24 +103,18 @@ class DownloadSrdDataTaskTest {
             assertFalse(File(tempDir, "5e-SRD-Spells.json.tmp").exists())
         } finally {
             server.stop(0)
-            tempDir.deleteRecursively()
         }
     }
 
     @Test
-    fun `downloadAll rejects blank version`() {
-        val tempDir = Files.createTempDirectory("srd-download-blank-test").toFile()
-        try {
-            assertFailsWith<GradleException> {
-                SrdDataDownloader().downloadAll(
-                    baseUrl = "http://127.0.0.1:1",
-                    version = "   ",
-                    spellsDestination = File(tempDir, "spells.json"),
-                    abilityScoresDestination = File(tempDir, "abilities.json"),
-                )
-            }
-        } finally {
-            tempDir.deleteRecursively()
+    fun `downloadAll rejects blank version`(@TempDir tempDir: File) {
+        assertFailsWith<GradleException> {
+            SrdDataDownloader().downloadAll(
+                baseUrl = "http://127.0.0.1:1",
+                version = "   ",
+                spellsDestination = File(tempDir, "spells.json"),
+                abilityScoresDestination = File(tempDir, "abilities.json"),
+            )
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.veldekar.buildlogic.places
 
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -95,12 +96,12 @@ class CountryDataGeneratorTest {
         return file
     }
 
-    private fun createPopulatedFlagsDir(): File {
-        val dir = Files.createTempDirectory("flags-test").toFile()
-        File(dir, "Asil.svg").writeText("<svg width=\"800\" height=\"378\"/>")
-        File(dir, "Bondovriar.svg").writeText("<svg width=\"780\" height=\"361\"/>")
-        return dir
-    }
+    private fun populateFlagsDir(parentDir: File): File =
+        File(parentDir, "flags").apply {
+            mkdirs()
+            File(this, "Asil.svg").writeText("<svg width=\"800\" height=\"378\"/>")
+            File(this, "Bondovriar.svg").writeText("<svg width=\"780\" height=\"361\"/>")
+        }
 
     private fun sampleDimensions(): Map<String, Pair<Int, Int>> = mapOf(
         "flags/Asil.svg" to (800 to 378),
@@ -108,11 +109,11 @@ class CountryDataGeneratorTest {
     )
 
     @Test
-    fun generatesCountryDataWhenAllFlagsExist() {
+    fun generatesCountryDataWhenAllFlagsExist(@TempDir tempDir: File) {
         val geoJsonFile = createSampleGeoJsonFile(includeCity = true)
-        val flagsDir = createPopulatedFlagsDir()
-        val outputDir = Files.createTempDirectory("country-out").toFile()
         try {
+            val flagsDir = populateFlagsDir(tempDir)
+            val outputDir = File(tempDir, "out").apply { mkdirs() }
             val generator = CountryDataGenerator()
             generator.generate(geoJsonFile, flagsDir, sampleDimensions(), outputDir)
 
@@ -135,16 +136,14 @@ class CountryDataGeneratorTest {
             assertEquals(2, Regex("""CountryInfo\(""").findAll(content).count())
         } finally {
             geoJsonFile.delete()
-            flagsDir.deleteRecursively()
-            outputDir.deleteRecursively()
         }
     }
 
     @Test
-    fun failsWhenCountryFlagSvgIsMissing() {
+    fun failsWhenCountryFlagSvgIsMissing(@TempDir tempDir: File) {
         val geoJsonFile = createSampleGeoJsonFile()
-        val flagsDir = createPopulatedFlagsDir()
         try {
+            val flagsDir = populateFlagsDir(tempDir)
             File(flagsDir, "Asil.svg").delete()
             val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
             val error = assertFailsWith<IllegalStateException> {
@@ -153,15 +152,14 @@ class CountryDataGeneratorTest {
             assertTrue(error.message.orEmpty().contains("Asil.svg"))
         } finally {
             geoJsonFile.delete()
-            flagsDir.deleteRecursively()
         }
     }
 
     @Test
-    fun failsWhenUnmappedSvgExistsInFlagsDir() {
+    fun failsWhenUnmappedSvgExistsInFlagsDir(@TempDir tempDir: File) {
         val geoJsonFile = createSampleGeoJsonFile()
-        val flagsDir = createPopulatedFlagsDir()
         try {
+            val flagsDir = populateFlagsDir(tempDir)
             File(flagsDir, "Atlantis.svg").writeText("<svg/>")
             val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
             val error = assertFailsWith<IllegalStateException> {
@@ -170,15 +168,14 @@ class CountryDataGeneratorTest {
             assertTrue(error.message.orEmpty().contains("Atlantis.svg"))
         } finally {
             geoJsonFile.delete()
-            flagsDir.deleteRecursively()
         }
     }
 
     @Test
-    fun failsWhenFlagDimensionsAreMissing() {
+    fun failsWhenFlagDimensionsAreMissing(@TempDir tempDir: File) {
         val geoJsonFile = createSampleGeoJsonFile()
-        val flagsDir = createPopulatedFlagsDir()
         try {
+            val flagsDir = populateFlagsDir(tempDir)
             val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
             val partialDimensions = mapOf("flags/Asil.svg" to (800 to 378))
             val error = assertFailsWith<IllegalStateException> {
@@ -187,7 +184,6 @@ class CountryDataGeneratorTest {
             assertTrue(error.message.orEmpty().contains("Bondovriar.svg"))
         } finally {
             geoJsonFile.delete()
-            flagsDir.deleteRecursively()
         }
     }
 

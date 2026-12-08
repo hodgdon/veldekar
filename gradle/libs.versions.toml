@@ -26,6 +26,8 @@ compose-html-core = { module = "org.jetbrains.compose.html:html-core", version.r
 compose-runtime = { module = "androidx.compose.runtime:runtime", version.ref = "compose-runtime" }
 jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 kobweb-core = { module = "com.varabyte.kobweb:kobweb-core", version.ref = "kobweb" }
 kobweb-gradle-application = { module = "com.varabyte.kobweb.gradle:application", version.ref = "kobweb" }
 kobweb-silk = { module = "com.varabyte.kobweb:kobweb-silk", version.ref = "kobweb" }

@@ -1,6 +1,7 @@
 package com.veldekar.buildlogic.convention
 
-import java.nio.file.Files
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import java.security.MessageDigest
 import java.util.HexFormat
 import kotlin.test.Test
@@ -31,29 +32,24 @@ class CacheBustingPluginTest {
     }
 
     @Test
-    fun testComputeSha256PrefixIsDeterministicAndSensitiveToChanges() {
-        val tempDir = Files.createTempDirectory("cache-busting-test")
-        try {
-            val fileA = tempDir.resolve("a.js").toFile().apply { writeText("console.log('one');") }
-            val fileB = tempDir.resolve("b.js").toFile().apply { writeText("console.log('two');") }
+    fun testComputeSha256PrefixIsDeterministicAndSensitiveToChanges(@TempDir tempDir: File) {
+        val fileA = tempDir.resolve("a.js").apply { writeText("console.log('one');") }
+        val fileB = tempDir.resolve("b.js").apply { writeText("console.log('two');") }
 
-            val expectedA = HexFormat.of().formatHex(
-                MessageDigest.getInstance("SHA-256").digest("console.log('one');".toByteArray()),
-                0,
-                4
-            )
+        val expectedA = HexFormat.of().formatHex(
+            MessageDigest.getInstance("SHA-256").digest("console.log('one');".toByteArray()),
+            0,
+            4
+        )
 
-            val hashA1 = AddCacheBustingTask.computeSha256Prefix(fileA)
-            val hashA2 = AddCacheBustingTask.computeSha256Prefix(fileA)
-            val hashB = AddCacheBustingTask.computeSha256Prefix(fileB)
+        val hashA1 = AddCacheBustingTask.computeSha256Prefix(fileA)
+        val hashA2 = AddCacheBustingTask.computeSha256Prefix(fileA)
+        val hashB = AddCacheBustingTask.computeSha256Prefix(fileB)
 
-            assertEquals(expectedA, hashA1)
-            assertEquals(hashA1, hashA2)
-            assertEquals(8, hashA1.length)
-            assertNotEquals(hashA1, hashB)
-        } finally {
-            tempDir.toFile().deleteRecursively()
-        }
+        assertEquals(expectedA, hashA1)
+        assertEquals(hashA1, hashA2)
+        assertEquals(8, hashA1.length)
+        assertNotEquals(hashA1, hashB)
     }
 
     @Test

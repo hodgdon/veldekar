@@ -1,7 +1,7 @@
 package com.veldekar.buildlogic.audit
 
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -10,10 +10,8 @@ import kotlin.test.assertTrue
 class ReferenceExtractorTest {
 
     @Test
-    fun `extracts html, js, markdown, robots, and sitemap references`() {
-        val dir = Files.createTempDirectory("site-extract-test").toFile()
-        try {
-            File(dir, "index.html").writeText(
+    fun `extracts html, js, markdown, robots, and sitemap references`(@TempDir dir: File) {
+        File(dir, "index.html").writeText(
                 """
                 <!doctype html>
                 <html>
@@ -143,10 +141,7 @@ class ReferenceExtractorTest {
             assertTrue(edges.any { it.from == "guide.md" && it.target == "index.html" && it.edgeKind == "md:link" })
             assertTrue(edges.any { it.from == "guide.md" && it.target == "images/hero.webp" && it.edgeKind == "md:image" })
 
-            assertFalse(edges.any { it.from == "index.html" && it.target == "index.html" })
-            assertEquals(listOf(DanglingReference("session-1.html", "/broken-page", "html:a-href")), result.dangling)
-        } finally {
-            dir.deleteRecursively()
-        }
+        assertFalse(edges.any { it.from == "index.html" && it.target == "index.html" })
+        assertEquals(listOf(DanglingReference("session-1.html", "/broken-page", "html:a-href")), result.dangling)
     }
 }

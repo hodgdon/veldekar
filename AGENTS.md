@@ -37,6 +37,12 @@ Prefer targeted Gradle tasks during iteration. A full `:site:build` compiles the
 # R8-style keep-chain query for a specific exported file, glob, or substring
 ./gradlew :site:whyKeep -Ptarget=images/remaining-shards-small.webp
 
+# Audit OpenGraph/Twitter/Discord tags across exported HTML (site/.kobweb/site) & generate preview gallery
+./gradlew :site:auditOpenGraph
+
+# Crawl live sitemap.xml as Discordbot/2.0, verify pages/images, & generate live preview gallery
+./gradlew :site:auditOpenGraphLive
+
 # Full production build (codegen, resources, tests, JS compile, webpack)
 ./gradlew :site:build
 
@@ -221,7 +227,7 @@ fun MyPage() { ... }
 | `com.veldekar.tile-generation` | `TileGenerationPlugin` | World & zone map tile generation |
 | `com.veldekar.cache-busting` | `CacheBustingPlugin` | Appends `?v=<sha256-prefix>` to `/veldekar.js` in exported HTML |
 | `com.veldekar.site-indexing` | `SiteIndexingPlugin` | Generates `sitemap.xml` and `llms.txt` as `jsMain` public resources |
-| `com.veldekar.site-audit` | `SiteAuditPlugin` | Static-site reachability report (`analyzeSiteReachability`) and R8-style `whyKeep` queries |
+| `com.veldekar.site-audit` | `SiteAuditPlugin` | Static-site reachability report (`analyzeSiteReachability`), `whyKeep` queries, and OpenGraph/Discord preview audits (`auditOpenGraph`, `auditOpenGraphLive`) |
 
 ### Asset Naming Conventions & Validation
 

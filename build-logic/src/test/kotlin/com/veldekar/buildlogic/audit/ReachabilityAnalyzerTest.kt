@@ -1,7 +1,7 @@
 package com.veldekar.buildlogic.audit
 
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -9,10 +9,10 @@ import kotlin.test.assertTrue
 class ReachabilityAnalyzerTest {
 
     @Test
-    fun `prioritizes HTML chains over JS bundle, respects keep rules, and flags opportunities`() {
-        val repoRoot = Files.createTempDirectory("site-audit-test").toFile()
-        try {
-            val exportDir = File(repoRoot, "site/.kobweb/site").apply { mkdirs() }
+    fun `prioritizes HTML chains over JS bundle, respects keep rules, and flags opportunities`(
+        @TempDir repoRoot: File,
+    ) {
+        val exportDir = File(repoRoot, "site/.kobweb/site").apply { mkdirs() }
             val publicDir = File(repoRoot, "site/src/jsMain/resources/public").apply { mkdirs() }
             val jsonDir = File(repoRoot, "site/src/json").apply { mkdirs() }
 
@@ -132,11 +132,8 @@ class ReachabilityAnalyzerTest {
             assertTrue(sharedExplanation.contains("REACHABLE_HTML"))
             assertTrue(sharedExplanation.contains("session-1.html --[html:img-src]--> images/shared-small.webp"))
 
-            val unusedExplanation = formatter.formatWhyKeep(report, "images/unused.webp")
-            assertTrue(unusedExplanation.contains("NOT KEPT by any entry point or keep rule"))
-            assertTrue(unusedExplanation.contains("site/src/json/images.json"))
-        } finally {
-            repoRoot.deleteRecursively()
-        }
+        val unusedExplanation = formatter.formatWhyKeep(report, "images/unused.webp")
+        assertTrue(unusedExplanation.contains("NOT KEPT by any entry point or keep rule"))
+        assertTrue(unusedExplanation.contains("site/src/json/images.json"))
     }
 }

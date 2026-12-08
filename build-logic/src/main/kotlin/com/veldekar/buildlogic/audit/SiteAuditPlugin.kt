@@ -193,5 +193,34 @@ class SiteAuditPlugin : Plugin<Project> {
             fullReportFile.set(analyzeTask.flatMap { task -> task.fullReportFile })
             target.set(project.providers.gradleProperty("target"))
         }
+
+        val siteUrlProvider = project.providers.gradleProperty("siteUrl")
+            .orElse("https://veldekar.com")
+        val failOnErrorsProvider = project.providers.gradleProperty("failOnErrors")
+            .map { value -> value.equals("true", ignoreCase = true) }
+            .orElse(false)
+
+        project.tasks.register<AuditOpenGraphStaticTask>("auditOpenGraph") {
+            exportDir.convention(project.layout.projectDirectory.dir(".kobweb/site"))
+            siteUrl.convention(siteUrlProvider)
+            failOnErrors.convention(failOnErrorsProvider)
+            reportJsonFile.convention(project.layout.buildDirectory.file("reports/opengraph/static/report.json"))
+            galleryHtmlFile.convention(project.layout.buildDirectory.file("reports/opengraph/static/index.html"))
+        }
+
+        project.tasks.register<AuditOpenGraphLiveTask>("auditOpenGraphLive") {
+            siteUrl.convention(siteUrlProvider)
+            maxPages.convention(
+                project.providers.gradleProperty("maxPages").map { value -> value.toInt() }
+            )
+            concurrency.convention(
+                project.providers.gradleProperty("concurrency")
+                    .map { value -> value.toInt() }
+                    .orElse(OpenGraphAuditor.DEFAULT_CONCURRENCY)
+            )
+            failOnErrors.convention(failOnErrorsProvider)
+            reportJsonFile.convention(project.layout.buildDirectory.file("reports/opengraph/live/report.json"))
+            galleryHtmlFile.convention(project.layout.buildDirectory.file("reports/opengraph/live/index.html"))
+        }
     }
 }

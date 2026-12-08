@@ -4,7 +4,10 @@ import com.veldekar.buildlogic.calendar.VeldekarDate
 import com.veldekar.buildlogic.image.ImageDimension
 import com.veldekar.buildlogic.image.smallImagePath
 import kotlinx.datetime.LocalDate
-import java.nio.file.Files
+import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -12,16 +15,19 @@ import kotlin.test.assertTrue
 
 class SessionListComposableGeneratorTest {
 
-    @Test
-    fun `smallImagePath appends -small before extension`() {
-        assertEquals("", smallImagePath(""))
-        assertEquals("images/raccoon-small.webp", smallImagePath("images/raccoon.webp"))
-        assertEquals("ai/2025-05-10-small.webp", smallImagePath("ai/2025-05-10.webp"))
-        assertEquals("images/remaining-shards-small-small.webp", smallImagePath("images/remaining-shards-small.webp"))
+    @ParameterizedTest
+    @CsvSource(
+        "'', ''",
+        "images/raccoon.webp, images/raccoon-small.webp",
+        "ai/2025-05-10.webp, ai/2025-05-10-small.webp",
+        "images/remaining-shards-small.webp, images/remaining-shards-small-small.webp",
+    )
+    fun `smallImagePath appends -small before extension`(input: String, expected: String) {
+        assertEquals(expected, smallImagePath(input))
     }
 
     @Test
-    fun `generate uses smallImagePath dimensions and altImages description`() {
+    fun `generate uses smallImagePath dimensions and altImages description`(@TempDir tempDir: File) {
         val session = JsonLog.DndSession(
             date = LocalDate(2024, 9, 20),
             days = listOf(
@@ -46,32 +52,27 @@ class SessionListComposableGeneratorTest {
             "images/remaining-shards-small-small.webp" to ImageDimension(520, 388)
         )
 
-        val tempDir = Files.createTempDirectory("session-list-test").toFile()
-        try {
-            SessionListComposableGenerator().generate(
-                jsonLog = JsonLog(listOf(session)),
-                imagesMetadata = imagesMetadata,
-                outputDir = tempDir,
-                imageDimensions = dimensions
-            )
+        SessionListComposableGenerator().generate(
+            jsonLog = JsonLog(listOf(session)),
+            imagesMetadata = imagesMetadata,
+            outputDir = tempDir,
+            imageDimensions = dimensions
+        )
 
-            val generatedFile = tempDir.resolve("com/veldekar/components/log/SessionListDataGenerated.kt")
-            assertTrue(generatedFile.exists())
-            val content = generatedFile.readText()
+        val generatedFile = tempDir.resolve("com/veldekar/components/log/SessionListDataGenerated.kt")
+        assertTrue(generatedFile.exists())
+        val content = generatedFile.readText()
 
-            assertTrue(content.contains("imageUrl = \"images/remaining-shards-small-small.webp\""))
-            assertTrue(content.contains("fullImageUrl = \"images/remaining-shards-small.webp\""))
-            assertFalse(content.contains("additionalImages ="))
-            assertTrue(content.contains("description = \"A hand-drawn map of Veldekar identifying the remaining shards.\""))
-            assertTrue(content.contains("imageWidth = 520"))
-            assertTrue(content.contains("imageHeight = 388"))
-        } finally {
-            tempDir.deleteRecursively()
-        }
+        assertTrue(content.contains("imageUrl = \"images/remaining-shards-small-small.webp\""))
+        assertTrue(content.contains("fullImageUrl = \"images/remaining-shards-small.webp\""))
+        assertFalse(content.contains("additionalImages ="))
+        assertTrue(content.contains("description = \"A hand-drawn map of Veldekar identifying the remaining shards.\""))
+        assertTrue(content.contains("imageWidth = 520"))
+        assertTrue(content.contains("imageHeight = 388"))
     }
 
     @Test
-    fun `generate includes fullImageUrl and additionalImages when present`() {
+    fun `generate includes fullImageUrl and additionalImages when present`(@TempDir tempDir: File) {
         val session = JsonLog.DndSession(
             date = LocalDate(2026, 8, 1),
             days = listOf(
@@ -91,28 +92,23 @@ class SessionListComposableGeneratorTest {
             )
         )
 
-        val tempDir = Files.createTempDirectory("session-list-additional-test").toFile()
-        try {
-            SessionListComposableGenerator().generate(
-                jsonLog = JsonLog(listOf(session)),
-                imagesMetadata = emptyList(),
-                outputDir = tempDir,
-            )
+        SessionListComposableGenerator().generate(
+            jsonLog = JsonLog(listOf(session)),
+            imagesMetadata = emptyList(),
+            outputDir = tempDir,
+        )
 
-            val generatedFile = tempDir.resolve("com/veldekar/components/log/SessionListDataGenerated.kt")
-            assertTrue(generatedFile.exists())
-            val content = generatedFile.readText()
+        val generatedFile = tempDir.resolve("com/veldekar/components/log/SessionListDataGenerated.kt")
+        assertTrue(generatedFile.exists())
+        val content = generatedFile.readText()
 
-            assertTrue(content.contains("imageUrl = \"images/razorwrath-ghosted-small.webp\""))
-            assertTrue(content.contains("fullImageUrl = \"images/razorwrath-ghosted.webp\""))
-            assertTrue(content.contains("additionalImages = listOf("))
-            assertTrue(
-                content.contains(
-                    "SessionImageLink(label = \"Razorwrath Chat\", url = \"images/razorwrath-chat.webp\")"
-                )
+        assertTrue(content.contains("imageUrl = \"images/razorwrath-ghosted-small.webp\""))
+        assertTrue(content.contains("fullImageUrl = \"images/razorwrath-ghosted.webp\""))
+        assertTrue(content.contains("additionalImages = listOf("))
+        assertTrue(
+            content.contains(
+                "SessionImageLink(label = \"Razorwrath Chat\", url = \"images/razorwrath-chat.webp\")"
             )
-        } finally {
-            tempDir.deleteRecursively()
-        }
+        )
     }
 }

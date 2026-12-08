@@ -4,6 +4,8 @@ import com.veldekar.buildlogic.calendar.RealWorldSeason.FALL
 import com.veldekar.buildlogic.calendar.RealWorldSeason.SPRING
 import com.veldekar.buildlogic.calendar.RealWorldSeason.SUMMER
 import com.veldekar.buildlogic.calendar.RealWorldSeason.WINTER
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -18,20 +20,18 @@ class SeasonYearTest {
         assertTrue(WINTER of 2024 < FALL of 2024)
     }
 
-    @Test
-    fun testPlus() {
+    @ParameterizedTest
+    @CsvSource(
+        "0, WINTER, 2024",
+        "1, SPRING, 2024",
+        "2, SUMMER, 2024",
+        "3, FALL, 2024",
+        "4, WINTER, 2025",
+        "5, SPRING, 2025",
+    )
+    fun testPlus(offset: Int, expectedSeason: RealWorldSeason, expectedYear: Int) {
         val winter2024: SeasonYear = WINTER of 2024
-        assertEquals(SPRING of 2024, winter2024 + 1)
-        assertEquals(SUMMER of 2024, winter2024 + 2)
-        assertEquals(FALL of 2024, winter2024 + 3)
-        assertEquals(WINTER of 2025, winter2024 + 4)
-        assertEquals(SPRING of 2025, winter2024 + 5)
-    }
-
-    @Test
-    fun testPlus0() {
-        val winter2024: SeasonYear = WINTER of 2024
-        assertEquals(winter2024, winter2024 + 0)
+        assertEquals(expectedSeason of expectedYear, winter2024 + offset)
     }
 
     @Test

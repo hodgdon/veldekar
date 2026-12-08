@@ -21,7 +21,7 @@ kotlin {
 dependencies {
     testImplementation(kotlin("test-junit5"))
     testImplementation(libs.playwright)
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 val siteDirProp = providers.gradleProperty("siteDir")
