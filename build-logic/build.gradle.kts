@@ -39,7 +39,8 @@ dependencies {
 
     testCompileOnly(libs.jetbrains.annotations)
     testImplementation(kotlin("test-junit5"))
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(libs.junit.jupiter.params)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 tasks.test {
