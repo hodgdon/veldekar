@@ -2,6 +2,8 @@ package com.veldekar.buildlogic.audit
 
 import com.sun.net.httpserver.HttpServer
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -117,11 +119,19 @@ class OpenGraphAuditTest {
         assertEquals(OpenGraphSeverity.NOTICE, byCode["LONG_OG_DESCRIPTION"]?.severity)
     }
 
-    @Test
-    fun `urlsMatchCanonical treats root trailing slash as equivalent while checking subpaths strictly`() {
-        assertTrue(parser.urlsMatchCanonical("https://veldekar.com/", "https://veldekar.com", "https://veldekar.com"))
-        assertTrue(parser.urlsMatchCanonical("https://veldekar.com", "https://veldekar.com/", "https://veldekar.com"))
-        assertFalse(parser.urlsMatchCanonical("https://veldekar.com/map.html", "https://veldekar.com/map", "https://veldekar.com"))
+    @ParameterizedTest
+    @CsvSource(
+        "https://veldekar.com/, https://veldekar.com, true",
+        "https://veldekar.com, https://veldekar.com/, true",
+        "https://veldekar.com/map, https://veldekar.com/map, true",
+        "https://veldekar.com/map.html, https://veldekar.com/map, false",
+    )
+    fun `urlsMatchCanonical treats root trailing slash as equivalent while checking subpaths strictly`(
+        actual: String,
+        expected: String,
+        shouldMatch: Boolean,
+    ) {
+        assertEquals(shouldMatch, parser.urlsMatchCanonical(actual, expected, "https://veldekar.com"))
     }
 
     @Test

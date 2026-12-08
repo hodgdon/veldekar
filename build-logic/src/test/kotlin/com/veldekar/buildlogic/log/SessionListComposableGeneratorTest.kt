@@ -5,6 +5,8 @@ import com.veldekar.buildlogic.image.ImageDimension
 import com.veldekar.buildlogic.image.smallImagePath
 import kotlinx.datetime.LocalDate
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,12 +15,15 @@ import kotlin.test.assertTrue
 
 class SessionListComposableGeneratorTest {
 
-    @Test
-    fun `smallImagePath appends -small before extension`() {
-        assertEquals("", smallImagePath(""))
-        assertEquals("images/raccoon-small.webp", smallImagePath("images/raccoon.webp"))
-        assertEquals("ai/2025-05-10-small.webp", smallImagePath("ai/2025-05-10.webp"))
-        assertEquals("images/remaining-shards-small-small.webp", smallImagePath("images/remaining-shards-small.webp"))
+    @ParameterizedTest
+    @CsvSource(
+        "'', ''",
+        "images/raccoon.webp, images/raccoon-small.webp",
+        "ai/2025-05-10.webp, ai/2025-05-10-small.webp",
+        "images/remaining-shards-small.webp, images/remaining-shards-small-small.webp",
+    )
+    fun `smallImagePath appends -small before extension`(input: String, expected: String) {
+        assertEquals(expected, smallImagePath(input))
     }
 
     @Test

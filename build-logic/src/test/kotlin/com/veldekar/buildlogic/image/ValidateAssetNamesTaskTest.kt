@@ -1,6 +1,8 @@
 package com.veldekar.buildlogic.image
 
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,16 +10,22 @@ import kotlin.test.assertTrue
 
 class ValidateAssetNamesTaskTest {
 
-    @Test
-    fun `suggestKebabCaseName converts camelCase underscores uppercase extensions and diacritics`() {
-        assertEquals("workshop-happy.gif", suggestKebabCaseName("workshopHappy.gif"))
-        assertEquals("remaining-shards.webp", suggestKebabCaseName("RemainingShards.webp"))
-        assertEquals("footseller-note.webp", suggestKebabCaseName("Footseller_Note.webp"))
-        assertEquals("meat-o-vision.webp", suggestKebabCaseName("meatOVision.webp"))
-        assertEquals("robber-d20.webp", suggestKebabCaseName("robberD20.webp"))
-        assertEquals("mushroom-cloud.png", suggestKebabCaseName("mushroomCloud.PNG"))
-        assertEquals("bondovriar.jpg", suggestKebabCaseName("Bondōvriar.jpg"))
-        assertEquals("d5-ybrallan-area.webp", suggestKebabCaseName("D5_Ybrallan_Area.webp"))
+    @ParameterizedTest
+    @CsvSource(
+        "workshopHappy.gif, workshop-happy.gif",
+        "RemainingShards.webp, remaining-shards.webp",
+        "Footseller_Note.webp, footseller-note.webp",
+        "meatOVision.webp, meat-o-vision.webp",
+        "robberD20.webp, robber-d20.webp",
+        "mushroomCloud.PNG, mushroom-cloud.png",
+        "Bondōvriar.jpg, bondovriar.jpg",
+        "D5_Ybrallan_Area.webp, d5-ybrallan-area.webp",
+    )
+    fun `suggestKebabCaseName converts camelCase underscores uppercase extensions and diacritics`(
+        input: String,
+        expected: String,
+    ) {
+        assertEquals(expected, suggestKebabCaseName(input))
     }
 
     @Test

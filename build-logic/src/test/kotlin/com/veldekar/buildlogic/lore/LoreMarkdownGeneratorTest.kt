@@ -1,6 +1,8 @@
 package com.veldekar.buildlogic.lore
 
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,8 +20,18 @@ class LoreMarkdownGeneratorTest {
             ?: error("Could not locate site/src/json from ${File(".").absolutePath}")
     }
 
-    @Test
-    fun formatsGuildHeadquartersWithCityAndCountryLinks() {
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "Viben, Ninesh, Veldekar | [Viben](/map?city=Viben), [Ninesh](/map?country=Ninesh), Veldekar",
+            "Dorvid, Dorvidian Empire, Western Veldekar | [Dorvid](/map?city=Dorvid), [Dorvidian Empire](/map?country=Dorvidian%20Empire), Western Veldekar",
+            "Bondōvriar, Free City, Veldekar | [Bondōvriar](/map?country=Bond%C5%8Dvriar), Free City, Veldekar",
+            "Squapindorton, Kalarfinigolastigan, Veldekar | Squapindorton, [Kalarfinigolastigan](/map?country=Kalarfinigolastigan), Veldekar",
+            "None | None",
+        ],
+    )
+    fun formatsGuildHeadquartersWithCityAndCountryLinks(input: String, expected: String) {
         val knownCities = setOf("Viben", "Dorvid", "Bondōvriar", "Freeburg")
         val knownCountries = setOf(
             "Ninesh",
@@ -29,26 +41,7 @@ class LoreMarkdownGeneratorTest {
         )
         val freeCities = setOf("Freeburg", "Bondōvriar")
 
-        assertEquals(
-            "[Viben](/map?city=Viben), [Ninesh](/map?country=Ninesh), Veldekar",
-            formatGuildHeadquarters("Viben, Ninesh, Veldekar", knownCities, knownCountries, freeCities),
-        )
-        assertEquals(
-            "[Dorvid](/map?city=Dorvid), [Dorvidian Empire](/map?country=Dorvidian%20Empire), Western Veldekar",
-            formatGuildHeadquarters("Dorvid, Dorvidian Empire, Western Veldekar", knownCities, knownCountries, freeCities),
-        )
-        assertEquals(
-            "[Bondōvriar](/map?country=Bond%C5%8Dvriar), Free City, Veldekar",
-            formatGuildHeadquarters("Bondōvriar, Free City, Veldekar", knownCities, knownCountries, freeCities),
-        )
-        assertEquals(
-            "Squapindorton, [Kalarfinigolastigan](/map?country=Kalarfinigolastigan), Veldekar",
-            formatGuildHeadquarters("Squapindorton, Kalarfinigolastigan, Veldekar", knownCities, knownCountries, freeCities),
-        )
-        assertEquals(
-            "None",
-            formatGuildHeadquarters("None", knownCities, knownCountries, freeCities),
-        )
+        assertEquals(expected, formatGuildHeadquarters(input, knownCities, knownCountries, freeCities))
     }
 
     @Test
