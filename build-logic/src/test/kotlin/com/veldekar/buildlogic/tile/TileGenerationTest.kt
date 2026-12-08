@@ -1,7 +1,7 @@
 package com.veldekar.buildlogic.tile
 
+import com.veldekar.buildlogic.withTempDir
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -141,8 +141,7 @@ class TileGenerationTest {
 
     @Test
     fun `isGitLfsPointer detects LFS pointer files and ignores WebP binaries`() {
-        val tempDir = Files.createTempDirectory("lfs-pointer-test").toFile()
-        try {
+        withTempDir("lfs-pointer-test") { tempDir ->
             val pointerFile = File(tempDir, "pointer.webp").apply {
                 writeText(
                     "version https://git-lfs.github.com/spec/v1\n" +
@@ -156,8 +155,6 @@ class TileGenerationTest {
 
             assertTrue(isGitLfsPointer(pointerFile))
             assertFalse(isGitLfsPointer(webpFile))
-        } finally {
-            tempDir.deleteRecursively()
         }
     }
 }

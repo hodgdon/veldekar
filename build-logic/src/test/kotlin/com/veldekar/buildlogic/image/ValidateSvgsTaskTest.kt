@@ -1,7 +1,7 @@
 package com.veldekar.buildlogic.image
 
+import com.veldekar.buildlogic.withTempDir
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -79,8 +79,7 @@ class ValidateSvgsTaskTest {
 
     @Test
     fun `validateSvgTrees rejects raw SVGs placed directly under publicResourcesDir`() {
-        val root = Files.createTempDirectory("validate-svgs-tree").toFile()
-        try {
+        withTempDir("validate-svgs-tree") { root ->
             val svgSourceDir = File(root, "svg").apply { mkdirs() }
             val publicDir = File(root, "public").apply { mkdirs() }
             val imagesDir = File(root, "images").apply { mkdirs() }
@@ -98,8 +97,6 @@ class ValidateSvgsTaskTest {
             assertEquals(2, checkedCount)
             assertEquals(1, violations.size)
             assertEquals("site/src/jsMain/resources/public/stray.svg", violations.first().path)
-        } finally {
-            root.deleteRecursively()
         }
     }
 }

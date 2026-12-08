@@ -1,10 +1,10 @@
 package com.veldekar.buildlogic.srd
 
 import com.sun.net.httpserver.HttpServer
+import com.veldekar.buildlogic.withTempDir
 import org.gradle.api.GradleException
 import java.io.File
 import java.net.InetSocketAddress
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -50,31 +50,31 @@ class DownloadSrdDataTaskTest {
         }
         server.start()
 
-        val tempDir = Files.createTempDirectory("srd-download-test").toFile()
-        try {
-            val baseUrl = "http://127.0.0.1:${server.address.port}"
-            val spellsDest = File(tempDir, "5e-SRD-Spells.json")
-            val abilitiesDest = File(tempDir, "5e-SRD-Ability-Scores.json")
+        withTempDir("srd-download-test") { tempDir ->
+            try {
+                val baseUrl = "http://127.0.0.1:${server.address.port}"
+                val spellsDest = File(tempDir, "5e-SRD-Spells.json")
+                val abilitiesDest = File(tempDir, "5e-SRD-Ability-Scores.json")
 
-            SrdDataDownloader().downloadAll(
-                baseUrl = baseUrl,
-                version = "7.9.1",
-                spellsDestination = spellsDest,
-                abilityScoresDestination = abilitiesDest,
-            )
+                SrdDataDownloader().downloadAll(
+                    baseUrl = baseUrl,
+                    version = "7.9.1",
+                    spellsDestination = spellsDest,
+                    abilityScoresDestination = abilitiesDest,
+                )
 
-            assertEquals(spellsPayload, spellsDest.readText())
-            assertEquals(abilitiesPayload, abilitiesDest.readText())
-            assertEquals(
-                listOf(
-                    "/5e-database-v7.9.1/packages/5e-database/src/2014/en/5e-SRD-Spells.json",
-                    "/5e-database-v7.9.1/packages/5e-database/src/2014/en/5e-SRD-Ability-Scores.json",
-                ),
-                requestedPaths,
-            )
-        } finally {
-            server.stop(0)
-            tempDir.deleteRecursively()
+                assertEquals(spellsPayload, spellsDest.readText())
+                assertEquals(abilitiesPayload, abilitiesDest.readText())
+                assertEquals(
+                    listOf(
+                        "/5e-database-v7.9.1/packages/5e-database/src/2014/en/5e-SRD-Spells.json",
+                        "/5e-database-v7.9.1/packages/5e-database/src/2014/en/5e-SRD-Ability-Scores.json",
+                    ),
+                    requestedPaths,
+                )
+            } finally {
+                server.stop(0)
+            }
         }
     }
 
@@ -86,34 +86,33 @@ class DownloadSrdDataTaskTest {
         }
         server.start()
 
-        val tempDir = Files.createTempDirectory("srd-download-404-test").toFile()
-        try {
-            val baseUrl = "http://127.0.0.1:${server.address.port}"
-            val spellsDest = File(tempDir, "5e-SRD-Spells.json")
-            val abilitiesDest = File(tempDir, "5e-SRD-Ability-Scores.json")
+        withTempDir("srd-download-404-test") { tempDir ->
+            try {
+                val baseUrl = "http://127.0.0.1:${server.address.port}"
+                val spellsDest = File(tempDir, "5e-SRD-Spells.json")
+                val abilitiesDest = File(tempDir, "5e-SRD-Ability-Scores.json")
 
-            val error = assertFailsWith<GradleException> {
-                SrdDataDownloader().downloadAll(
-                    baseUrl = baseUrl,
-                    version = "99.0.0",
-                    spellsDestination = spellsDest,
-                    abilityScoresDestination = abilitiesDest,
-                )
+                val error = assertFailsWith<GradleException> {
+                    SrdDataDownloader().downloadAll(
+                        baseUrl = baseUrl,
+                        version = "99.0.0",
+                        spellsDestination = spellsDest,
+                        abilityScoresDestination = abilitiesDest,
+                    )
+                }
+
+                assertTrue(error.message.orEmpty().contains("HTTP 404"))
+                assertFalse(spellsDest.exists())
+                assertFalse(File(tempDir, "5e-SRD-Spells.json.tmp").exists())
+            } finally {
+                server.stop(0)
             }
-
-            assertTrue(error.message.orEmpty().contains("HTTP 404"))
-            assertFalse(spellsDest.exists())
-            assertFalse(File(tempDir, "5e-SRD-Spells.json.tmp").exists())
-        } finally {
-            server.stop(0)
-            tempDir.deleteRecursively()
         }
     }
 
     @Test
     fun `downloadAll rejects blank version`() {
-        val tempDir = Files.createTempDirectory("srd-download-blank-test").toFile()
-        try {
+        withTempDir("srd-download-blank-test") { tempDir ->
             assertFailsWith<GradleException> {
                 SrdDataDownloader().downloadAll(
                     baseUrl = "http://127.0.0.1:1",
@@ -122,8 +121,6 @@ class DownloadSrdDataTaskTest {
                     abilityScoresDestination = File(tempDir, "abilities.json"),
                 )
             }
-        } finally {
-            tempDir.deleteRecursively()
         }
     }
 }

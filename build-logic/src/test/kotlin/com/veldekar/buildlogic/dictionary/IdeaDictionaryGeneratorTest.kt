@@ -1,6 +1,6 @@
 package com.veldekar.buildlogic.dictionary
 
-import java.nio.file.Files
+import com.veldekar.buildlogic.withTempDir
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -157,12 +157,11 @@ class IdeaDictionaryGeneratorTest {
 
     @Test
     fun testGenerateWritesDictionaryFileWithTrailingNewline() {
-        val tempDir = Files.createTempDirectory("idea-dict-test")
-        try {
-            val csvFile = tempDir.resolve("canonical_spellings.csv").toFile().apply {
+        withTempDir("idea-dict-test") { tempDir ->
+            val csvFile = tempDir.resolve("canonical_spellings.csv").apply {
                 writeText("canonical_spelling,category,misspellings,also_known_as,notes\nVwālen,ladikor_city,Wālen,,\n")
             }
-            val geoFile = tempDir.resolve("veldekar.geojson").toFile().apply {
+            val geoFile = tempDir.resolve("veldekar.geojson").apply {
                 writeText(
                     """
                     {
@@ -178,13 +177,13 @@ class IdeaDictionaryGeneratorTest {
                     """.trimIndent()
                 )
             }
-            val godsFile = tempDir.resolve("gods.json").toFile().apply {
+            val godsFile = tempDir.resolve("gods.json").apply {
                 writeText("""[{"alignment":"good","name":"Idril","title":"Goddess"}]""")
             }
-            val guildsFile = tempDir.resolve("guilds.json").toFile().apply {
+            val guildsFile = tempDir.resolve("guilds.json").apply {
                 writeText("""[{"guildType":"trade","name":"Silver Star","headquarters":"Inan"}]""")
             }
-            val outputFile = tempDir.resolve("nested/veldekar.dic").toFile()
+            val outputFile = tempDir.resolve("nested/veldekar.dic")
 
             IdeaDictionaryGenerator.generate(csvFile, geoFile, godsFile, guildsFile, outputFile)
 
@@ -196,8 +195,6 @@ class IdeaDictionaryGeneratorTest {
             assertContains(lines, "idril")
             assertContains(lines, "inan")
             assertFalse("wālen" in lines)
-        } finally {
-            tempDir.toFile().deleteRecursively()
         }
     }
 }

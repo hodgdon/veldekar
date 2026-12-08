@@ -3,8 +3,8 @@ package com.veldekar.buildlogic.log
 import com.veldekar.buildlogic.calendar.VeldekarDate
 import com.veldekar.buildlogic.image.ImageDimension
 import com.veldekar.buildlogic.image.smallImagePath
+import com.veldekar.buildlogic.withTempDir
 import kotlinx.datetime.LocalDate
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -46,8 +46,7 @@ class SessionListComposableGeneratorTest {
             "images/remaining-shards-small-small.webp" to ImageDimension(520, 388)
         )
 
-        val tempDir = Files.createTempDirectory("session-list-test").toFile()
-        try {
+        withTempDir("session-list-test") { tempDir ->
             SessionListComposableGenerator().generate(
                 jsonLog = JsonLog(listOf(session)),
                 imagesMetadata = imagesMetadata,
@@ -65,8 +64,6 @@ class SessionListComposableGeneratorTest {
             assertTrue(content.contains("description = \"A hand-drawn map of Veldekar identifying the remaining shards.\""))
             assertTrue(content.contains("imageWidth = 520"))
             assertTrue(content.contains("imageHeight = 388"))
-        } finally {
-            tempDir.deleteRecursively()
         }
     }
 
@@ -91,8 +88,7 @@ class SessionListComposableGeneratorTest {
             )
         )
 
-        val tempDir = Files.createTempDirectory("session-list-additional-test").toFile()
-        try {
+        withTempDir("session-list-additional-test") { tempDir ->
             SessionListComposableGenerator().generate(
                 jsonLog = JsonLog(listOf(session)),
                 imagesMetadata = emptyList(),
@@ -111,8 +107,6 @@ class SessionListComposableGeneratorTest {
                     "SessionImageLink(label = \"Razorwrath Chat\", url = \"images/razorwrath-chat.webp\")"
                 )
             )
-        } finally {
-            tempDir.deleteRecursively()
         }
     }
 }

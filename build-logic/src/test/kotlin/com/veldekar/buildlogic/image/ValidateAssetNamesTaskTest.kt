@@ -1,7 +1,7 @@
 package com.veldekar.buildlogic.image
 
+import com.veldekar.buildlogic.withTempDir
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -22,8 +22,7 @@ class ValidateAssetNamesTaskTest {
 
     @Test
     fun `validateAssetTree accepts valid kebab-case files ignored paths and DS_Store`() {
-        val root = Files.createTempDirectory("asset-names-valid").toFile()
-        try {
+        withTempDir("asset-names-valid") { root ->
             File(root, ".DS_Store").writeText("")
             File(root, "robots.txt").writeText("")
             File(root, "leaflet").mkdirs()
@@ -46,15 +45,12 @@ class ValidateAssetNamesTaskTest {
             )
 
             assertTrue(violations.isEmpty(), "Expected no violations, got: $violations")
-        } finally {
-            root.deleteRecursively()
         }
     }
 
     @Test
     fun `validateAssetTree rejects camelCase PascalCase underscores uppercase extensions non-ASCII and jargon`() {
-        val root = Files.createTempDirectory("asset-names-invalid").toFile()
-        try {
+        withTempDir("asset-names-invalid") { root ->
             File(root, "images").mkdirs()
             File(root, "images/badCamel.webp").writeText("")
             File(root, "images/BadPascal.webp").writeText("")
@@ -86,15 +82,12 @@ class ValidateAssetNamesTaskTest {
                 ),
                 paths,
             )
-        } finally {
-            root.deleteRecursively()
         }
     }
 
     @Test
     fun `validateAssetTree allows source images without export jargon check when forbidExportJargon is false`() {
-        val root = Files.createTempDirectory("asset-names-source").toFile()
-        try {
+        withTempDir("asset-names-source") { root ->
             File(root, "sundered-shield-inkscape.svg").writeText("")
             File(root, "bearforce-small.png").writeText("")
 
@@ -104,15 +97,12 @@ class ValidateAssetNamesTaskTest {
                 forbidExportJargon = false,
             )
             assertTrue(violations.isEmpty(), "Expected no violations, got: $violations")
-        } finally {
-            root.deleteRecursively()
         }
     }
 
     @Test
     fun `validateSvgSourceTree checks site src svg with export jargon forbidden`() {
-        val root = Files.createTempDirectory("asset-names-svg-src").toFile()
-        try {
+        withTempDir("asset-names-svg-src") { root ->
             File(root, "flags").mkdirs()
             File(root, "flags/jori-vaduk.svg").writeText("")
             File(root, "bad-optimized.svg").writeText("")
@@ -120,15 +110,12 @@ class ValidateAssetNamesTaskTest {
             val violations = validateSvgSourceTree(root)
             assertEquals(1, violations.size)
             assertEquals("site/src/svg/bad-optimized.svg", violations.first().path)
-        } finally {
-            root.deleteRecursively()
         }
     }
 
     @Test
     fun `validateTilesSourceTree checks site src tiles with export jargon forbidden`() {
-        val root = Files.createTempDirectory("asset-names-tiles-src").toFile()
-        try {
+        withTempDir("asset-names-tiles-src") { root ->
             File(root, "zone-tiles").mkdirs()
             File(root, "world-tiles.webp").writeText("")
             File(root, "zone-tiles/a1.jpg").writeText("")
@@ -143,8 +130,6 @@ class ValidateAssetNamesTaskTest {
                 ),
                 violations.map { it.path }.toSet(),
             )
-        } finally {
-            root.deleteRecursively()
         }
     }
 }

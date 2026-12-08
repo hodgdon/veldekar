@@ -1,7 +1,7 @@
 package com.veldekar.buildlogic.lore
 
+import com.veldekar.buildlogic.withTempDir
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -54,9 +54,8 @@ class LoreMarkdownGeneratorTest {
     @Test
     fun generatesSplitHistoryGodsAndGuildsMarkdownFiles() {
         val jsonDir = locateSiteJsonDir()
-        val outputDir = Files.createTempDirectory("lore-split").toFile()
-        val staleAboutFile = File(outputDir, "About.md").apply { writeText("stale") }
-        try {
+        withTempDir("lore-split") { outputDir ->
+            val staleAboutFile = File(outputDir, "About.md").apply { writeText("stale") }
             generateLoreMarkdown(
                 historyFile = File(jsonDir, "history.json"),
                 godsFile = File(jsonDir, "gods.json"),
@@ -106,17 +105,14 @@ class LoreMarkdownGeneratorTest {
                     "[Toadbottom](/map?city=Toadbottom), [Corrigan Province](/map?country=Corrigan%20Province), Veldekar"
                 )
             )
-        } finally {
-            outputDir.deleteRecursively()
         }
     }
 
     @Test
     fun generatesPublicHistoryGodsAndGuildsMarkdownWithoutFrontmatter() {
         val jsonDir = locateSiteJsonDir()
-        val outputDir = Files.createTempDirectory("lore-public").toFile()
-        val staleFile = File(outputDir, "stale.md").apply { writeText("stale") }
-        try {
+        withTempDir("lore-public") { outputDir ->
+            val staleFile = File(outputDir, "stale.md").apply { writeText("stale") }
             generatePublicLoreMarkdown(
                 historyFile = File(jsonDir, "history.json"),
                 godsFile = File(jsonDir, "gods.json"),
@@ -152,8 +148,6 @@ class LoreMarkdownGeneratorTest {
             assertFalse(guildsContent.startsWith("---"))
             assertTrue(guildsContent.contains("## Magic Guilds"))
             assertTrue(guildsContent.contains("[Viben](/map?city=Viben), [Ninesh](/map?country=Ninesh), Veldekar"))
-        } finally {
-            outputDir.deleteRecursively()
         }
     }
 }

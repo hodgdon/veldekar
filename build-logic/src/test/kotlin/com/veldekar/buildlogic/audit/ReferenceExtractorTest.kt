@@ -1,7 +1,7 @@
 package com.veldekar.buildlogic.audit
 
+import com.veldekar.buildlogic.withTempDir
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -11,8 +11,7 @@ class ReferenceExtractorTest {
 
     @Test
     fun `extracts html, js, markdown, robots, and sitemap references`() {
-        val dir = Files.createTempDirectory("site-extract-test").toFile()
-        try {
+        withTempDir("site-extract-test") { dir ->
             File(dir, "index.html").writeText(
                 """
                 <!doctype html>
@@ -145,8 +144,6 @@ class ReferenceExtractorTest {
 
             assertFalse(edges.any { it.from == "index.html" && it.target == "index.html" })
             assertEquals(listOf(DanglingReference("session-1.html", "/broken-page", "html:a-href")), result.dangling)
-        } finally {
-            dir.deleteRecursively()
         }
     }
 }

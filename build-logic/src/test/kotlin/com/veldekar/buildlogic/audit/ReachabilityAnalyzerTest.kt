@@ -1,7 +1,7 @@
 package com.veldekar.buildlogic.audit
 
+import com.veldekar.buildlogic.withTempDir
 import java.io.File
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -10,8 +10,7 @@ class ReachabilityAnalyzerTest {
 
     @Test
     fun `prioritizes HTML chains over JS bundle, respects keep rules, and flags opportunities`() {
-        val repoRoot = Files.createTempDirectory("site-audit-test").toFile()
-        try {
+        withTempDir("site-audit-test") { repoRoot ->
             val exportDir = File(repoRoot, "site/.kobweb/site").apply { mkdirs() }
             val publicDir = File(repoRoot, "site/src/jsMain/resources/public").apply { mkdirs() }
             val jsonDir = File(repoRoot, "site/src/json").apply { mkdirs() }
@@ -135,8 +134,6 @@ class ReachabilityAnalyzerTest {
             val unusedExplanation = formatter.formatWhyKeep(report, "images/unused.webp")
             assertTrue(unusedExplanation.contains("NOT KEPT by any entry point or keep rule"))
             assertTrue(unusedExplanation.contains("site/src/json/images.json"))
-        } finally {
-            repoRoot.deleteRecursively()
         }
     }
 }
