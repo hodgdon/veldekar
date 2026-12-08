@@ -38,7 +38,12 @@ dependencies {
     implementation(libs.jsoup)
 
     testCompileOnly(libs.jetbrains.annotations)
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit5"))
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 gradlePlugin {
