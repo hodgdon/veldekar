@@ -1,8 +1,8 @@
 package com.veldekar.buildlogic.log
 
 import com.veldekar.buildlogic.calendar.VeldekarDate
+import com.veldekar.buildlogic.withTempDir
 import kotlinx.datetime.LocalDate
-import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -30,8 +30,7 @@ class SessionPageComposableGeneratorTest {
             )
         )
 
-        val tempDir = Files.createTempDirectory("session-page-alt-matched").toFile()
-        try {
+        withTempDir("session-page-alt-matched") { tempDir ->
             SessionPageComposableGenerator().generate(
                 jsonLog = JsonLog(listOf(session)),
                 imagesMetadata = imagesMetadata,
@@ -42,8 +41,6 @@ class SessionPageComposableGeneratorTest {
             assertTrue(generatedFile.exists())
             val content = generatedFile.readText()
             assertTrue(content.contains("ogImageAlt = \"Five identical grey tabby Tabaxi brothers.\""))
-        } finally {
-            tempDir.deleteRecursively()
         }
     }
 
@@ -62,8 +59,7 @@ class SessionPageComposableGeneratorTest {
             ogImage = "ai/2023-01-14.webp"
         )
 
-        val tempDir = Files.createTempDirectory("session-page-alt-fallback").toFile()
-        try {
+        withTempDir("session-page-alt-fallback") { tempDir ->
             SessionPageComposableGenerator().generate(
                 jsonLog = JsonLog(listOf(session)),
                 imagesMetadata = emptyList(),
@@ -74,8 +70,6 @@ class SessionPageComposableGeneratorTest {
             assertTrue(generatedFile.exists())
             val content = generatedFile.readText()
             assertTrue(content.contains("ogImageAlt = \"Illustration for Veldekar session: Introduction at the Leering Stag\""))
-        } finally {
-            tempDir.deleteRecursively()
         }
     }
 }

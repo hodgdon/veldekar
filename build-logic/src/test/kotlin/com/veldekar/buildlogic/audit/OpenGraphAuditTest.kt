@@ -1,11 +1,11 @@
 package com.veldekar.buildlogic.audit
 
 import com.sun.net.httpserver.HttpServer
+import com.veldekar.buildlogic.withTempDir
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.InetSocketAddress
-import java.nio.file.Files
 import java.util.concurrent.CopyOnWriteArrayList
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -126,8 +126,7 @@ class OpenGraphAuditTest {
 
     @Test
     fun `auditStaticExport computes relative preview paths and flags missing images and dimension mismatches`() {
-        val tempRoot = Files.createTempDirectory("og-static-audit").toFile()
-        try {
+        withTempDir("og-static-audit") { tempRoot ->
             val exportDir = File(tempRoot, "site/.kobweb/site").apply { mkdirs() }
             val reportDir = File(tempRoot, "site/build/reports/opengraph/static").apply { mkdirs() }
             val imagesDir = File(exportDir, "images").apply { mkdirs() }
@@ -192,8 +191,6 @@ class OpenGraphAuditTest {
             val spellPage = report.pages.first { page -> page.route == "/spell-fireball" }
             assertEquals(OpenGraphPageCategory.SPELL, spellPage.category)
             assertTrue(spellPage.issues.any { issue -> issue.code == "IMAGE_UNREACHABLE" })
-        } finally {
-            tempRoot.deleteRecursively()
         }
     }
 
