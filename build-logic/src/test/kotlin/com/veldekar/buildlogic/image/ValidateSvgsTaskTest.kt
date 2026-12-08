@@ -1,6 +1,6 @@
 package com.veldekar.buildlogic.image
 
-import com.veldekar.buildlogic.withTempDir
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -78,25 +78,23 @@ class ValidateSvgsTaskTest {
     }
 
     @Test
-    fun `validateSvgTrees rejects raw SVGs placed directly under publicResourcesDir`() {
-        withTempDir("validate-svgs-tree") { root ->
-            val svgSourceDir = File(root, "svg").apply { mkdirs() }
-            val publicDir = File(root, "public").apply { mkdirs() }
-            val imagesDir = File(root, "images").apply { mkdirs() }
+    fun `validateSvgTrees rejects raw SVGs placed directly under publicResourcesDir`(@TempDir root: File) {
+        val svgSourceDir = File(root, "svg").apply { mkdirs() }
+        val publicDir = File(root, "public").apply { mkdirs() }
+        val imagesDir = File(root, "images").apply { mkdirs() }
 
-            File(svgSourceDir, "favicon.svg").writeText("<svg xmlns=\"http://www.w3.org/2000/svg\"/>")
-            File(publicDir, "stray.svg").writeText("<svg xmlns=\"http://www.w3.org/2000/svg\"/>")
-            File(imagesDir, "master.svg").writeText("<svg xmlns=\"http://www.w3.org/2000/svg\"/>")
+        File(svgSourceDir, "favicon.svg").writeText("<svg xmlns=\"http://www.w3.org/2000/svg\"/>")
+        File(publicDir, "stray.svg").writeText("<svg xmlns=\"http://www.w3.org/2000/svg\"/>")
+        File(imagesDir, "master.svg").writeText("<svg xmlns=\"http://www.w3.org/2000/svg\"/>")
 
-            val (checkedCount, violations) = validateSvgTrees(
-                svgSourceDir = svgSourceDir,
-                publicResourcesDir = publicDir,
-                sourceImagesDir = imagesDir,
-            )
+        val (checkedCount, violations) = validateSvgTrees(
+            svgSourceDir = svgSourceDir,
+            publicResourcesDir = publicDir,
+            sourceImagesDir = imagesDir,
+        )
 
-            assertEquals(2, checkedCount)
-            assertEquals(1, violations.size)
-            assertEquals("site/src/jsMain/resources/public/stray.svg", violations.first().path)
-        }
+        assertEquals(2, checkedCount)
+        assertEquals(1, violations.size)
+        assertEquals("site/src/jsMain/resources/public/stray.svg", violations.first().path)
     }
 }

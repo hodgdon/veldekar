@@ -1,6 +1,7 @@
 package com.veldekar.buildlogic.dictionary
 
-import com.veldekar.buildlogic.withTempDir
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -156,45 +157,43 @@ class IdeaDictionaryGeneratorTest {
     }
 
     @Test
-    fun testGenerateWritesDictionaryFileWithTrailingNewline() {
-        withTempDir("idea-dict-test") { tempDir ->
-            val csvFile = tempDir.resolve("canonical_spellings.csv").apply {
-                writeText("canonical_spelling,category,misspellings,also_known_as,notes\nVwālen,ladikor_city,Wālen,,\n")
-            }
-            val geoFile = tempDir.resolve("veldekar.geojson").apply {
-                writeText(
-                    """
-                    {
-                      "type": "FeatureCollection",
-                      "features": [
-                        {
-                          "type": "Feature",
-                          "properties": {"name": "Corrigan Province"},
-                          "geometry": {"type": "Point", "coordinates": [0, 0]}
-                        }
-                      ]
-                    }
-                    """.trimIndent()
-                )
-            }
-            val godsFile = tempDir.resolve("gods.json").apply {
-                writeText("""[{"alignment":"good","name":"Idril","title":"Goddess"}]""")
-            }
-            val guildsFile = tempDir.resolve("guilds.json").apply {
-                writeText("""[{"guildType":"trade","name":"Silver Star","headquarters":"Inan"}]""")
-            }
-            val outputFile = tempDir.resolve("nested/veldekar.dic")
-
-            IdeaDictionaryGenerator.generate(csvFile, geoFile, godsFile, guildsFile, outputFile)
-
-            assertTrue(outputFile.exists())
-            val lines = outputFile.readText(Charsets.UTF_8).lines().dropLast(1)
-            assertTrue(outputFile.readText(Charsets.UTF_8).endsWith("\n"))
-            assertContains(lines, "vwālen")
-            assertContains(lines, "corrigan")
-            assertContains(lines, "idril")
-            assertContains(lines, "inan")
-            assertFalse("wālen" in lines)
+    fun testGenerateWritesDictionaryFileWithTrailingNewline(@TempDir tempDir: File) {
+        val csvFile = tempDir.resolve("canonical_spellings.csv").apply {
+            writeText("canonical_spelling,category,misspellings,also_known_as,notes\nVwālen,ladikor_city,Wālen,,\n")
         }
+        val geoFile = tempDir.resolve("veldekar.geojson").apply {
+            writeText(
+                """
+                {
+                  "type": "FeatureCollection",
+                  "features": [
+                    {
+                      "type": "Feature",
+                      "properties": {"name": "Corrigan Province"},
+                      "geometry": {"type": "Point", "coordinates": [0, 0]}
+                    }
+                  ]
+                }
+                """.trimIndent()
+            )
+        }
+        val godsFile = tempDir.resolve("gods.json").apply {
+            writeText("""[{"alignment":"good","name":"Idril","title":"Goddess"}]""")
+        }
+        val guildsFile = tempDir.resolve("guilds.json").apply {
+            writeText("""[{"guildType":"trade","name":"Silver Star","headquarters":"Inan"}]""")
+        }
+        val outputFile = tempDir.resolve("nested/veldekar.dic")
+
+        IdeaDictionaryGenerator.generate(csvFile, geoFile, godsFile, guildsFile, outputFile)
+
+        assertTrue(outputFile.exists())
+        val lines = outputFile.readText(Charsets.UTF_8).lines().dropLast(1)
+        assertTrue(outputFile.readText(Charsets.UTF_8).endsWith("\n"))
+        assertContains(lines, "vwālen")
+        assertContains(lines, "corrigan")
+        assertContains(lines, "idril")
+        assertContains(lines, "inan")
+        assertFalse("wālen" in lines)
     }
 }

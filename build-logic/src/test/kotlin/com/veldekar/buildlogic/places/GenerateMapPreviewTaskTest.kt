@@ -1,6 +1,6 @@
 package com.veldekar.buildlogic.places
 
-import com.veldekar.buildlogic.withTempDir
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -8,9 +8,8 @@ import kotlin.test.assertTrue
 class GenerateMapPreviewTaskTest {
 
     @Test
-    fun `buildPreviewSvgXml composites layers in expected order with thickened strokes`() {
-        withTempDir("map-preview-test") { root ->
-            val outlineFile = File(root, "veldekar-outline.svg")
+    fun `buildPreviewSvgXml composites layers in expected order with thickened strokes`(@TempDir root: File) {
+        val outlineFile = File(root, "veldekar-outline.svg")
             val landCoverFile = File(root, "veldekar-land-cover.svg")
 
             outlineFile.writeText(
@@ -69,8 +68,7 @@ class GenerateMapPreviewTaskTest {
             val landFillIdx = previewXml.indexOf("fill=\"#f4ebd0\"")
             val forestIdx = previewXml.indexOf("id=\"forest\"")
             val topCoastlineIdx = previewXml.indexOf("stroke=\"#1a1a1a\"")
-            assertTrue(landFillIdx in 0 until forestIdx, "Continent fill must precede land cover")
-            assertTrue(forestIdx < topCoastlineIdx, "Land cover must precede top coastline stroke")
-        }
+        assertTrue(landFillIdx in 0 until forestIdx, "Continent fill must precede land cover")
+        assertTrue(forestIdx < topCoastlineIdx, "Land cover must precede top coastline stroke")
     }
 }

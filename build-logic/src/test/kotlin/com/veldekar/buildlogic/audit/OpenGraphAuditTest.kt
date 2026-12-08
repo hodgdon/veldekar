@@ -1,7 +1,7 @@
 package com.veldekar.buildlogic.audit
 
 import com.sun.net.httpserver.HttpServer
-import com.veldekar.buildlogic.withTempDir
+import org.junit.jupiter.api.io.TempDir
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -125,73 +125,73 @@ class OpenGraphAuditTest {
     }
 
     @Test
-    fun `auditStaticExport computes relative preview paths and flags missing images and dimension mismatches`() {
-        withTempDir("og-static-audit") { tempRoot ->
-            val exportDir = File(tempRoot, "site/.kobweb/site").apply { mkdirs() }
-            val reportDir = File(tempRoot, "site/build/reports/opengraph/static").apply { mkdirs() }
-            val imagesDir = File(exportDir, "images").apply { mkdirs() }
-            File(imagesDir, "preview.png").writeBytes(createPngBytes(120, 63))
+    fun `auditStaticExport computes relative preview paths and flags missing images and dimension mismatches`(
+        @TempDir tempRoot: File,
+    ) {
+        val exportDir = File(tempRoot, "site/.kobweb/site").apply { mkdirs() }
+        val reportDir = File(tempRoot, "site/build/reports/opengraph/static").apply { mkdirs() }
+        val imagesDir = File(exportDir, "images").apply { mkdirs() }
+        File(imagesDir, "preview.png").writeBytes(createPngBytes(120, 63))
 
-            File(exportDir, "sitemap.xml").writeText(
-                """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-                  <url><loc>https://veldekar.com</loc></url>
-                  <url><loc>https://veldekar.com/map</loc></url>
-                  <url><loc>https://veldekar.com/spell-fireball</loc></url>
-                </urlset>
-                """.trimIndent()
-            )
-            File(exportDir, "index.html").writeText(
-                buildHtmlPage(
-                    HtmlPageSpec(
-                        title = "Veldekar",
-                        ogUrl = "https://veldekar.com/",
-                        ogImage = "https://veldekar.com/images/preview.png",
-                    )
+        File(exportDir, "sitemap.xml").writeText(
+            """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+              <url><loc>https://veldekar.com</loc></url>
+              <url><loc>https://veldekar.com/map</loc></url>
+              <url><loc>https://veldekar.com/spell-fireball</loc></url>
+            </urlset>
+            """.trimIndent()
+        )
+        File(exportDir, "index.html").writeText(
+            buildHtmlPage(
+                HtmlPageSpec(
+                    title = "Veldekar",
+                    ogUrl = "https://veldekar.com/",
+                    ogImage = "https://veldekar.com/images/preview.png",
                 )
             )
-            File(exportDir, "map.html").writeText(
-                buildHtmlPage(
-                    HtmlPageSpec(
-                        title = "Veldekar - Map",
-                        ogUrl = "https://veldekar.com/map",
-                        ogImage = "https://veldekar.com/images/preview.png",
-                        width = 999,
-                        height = 888,
-                    )
+        )
+        File(exportDir, "map.html").writeText(
+            buildHtmlPage(
+                HtmlPageSpec(
+                    title = "Veldekar - Map",
+                    ogUrl = "https://veldekar.com/map",
+                    ogImage = "https://veldekar.com/images/preview.png",
+                    width = 999,
+                    height = 888,
                 )
             )
-            File(exportDir, "spell-fireball.html").writeText(
-                buildHtmlPage(
-                    HtmlPageSpec(
-                        title = "Fireball",
-                        ogUrl = "https://veldekar.com/spell-fireball",
-                        ogImage = "https://veldekar.com/images/does-not-exist.png",
-                    )
+        )
+        File(exportDir, "spell-fireball.html").writeText(
+            buildHtmlPage(
+                HtmlPageSpec(
+                    title = "Fireball",
+                    ogUrl = "https://veldekar.com/spell-fireball",
+                    ogImage = "https://veldekar.com/images/does-not-exist.png",
                 )
             )
+        )
 
-            val report = OpenGraphAuditor().auditStaticExport(
-                exportDir = exportDir,
-                reportDir = reportDir,
-                siteUrl = "https://veldekar.com",
-            )
+        val report = OpenGraphAuditor().auditStaticExport(
+            exportDir = exportDir,
+            reportDir = reportDir,
+            siteUrl = "https://veldekar.com",
+        )
 
-            assertEquals(OpenGraphAuditMode.STATIC, report.mode)
-            assertEquals(3, report.summary.totalPages)
+        assertEquals(OpenGraphAuditMode.STATIC, report.mode)
+        assertEquals(3, report.summary.totalPages)
 
-            val indexPage = report.pages.first { page -> page.route == "/" }
-            assertTrue(indexPage.issues.isEmpty(), "Expected root page clean, got: ${indexPage.issues}")
-            assertEquals("../../../../.kobweb/site/images/preview.png", indexPage.imageAudit?.previewSrc)
+        val indexPage = report.pages.first { page -> page.route == "/" }
+        assertTrue(indexPage.issues.isEmpty(), "Expected root page clean, got: ${indexPage.issues}")
+        assertEquals("../../../../.kobweb/site/images/preview.png", indexPage.imageAudit?.previewSrc)
 
-            val mapPage = report.pages.first { page -> page.route == "/map" }
-            assertTrue(mapPage.issues.any { issue -> issue.code == "IMAGE_DIMENSIONS_MISMATCH" })
+        val mapPage = report.pages.first { page -> page.route == "/map" }
+        assertTrue(mapPage.issues.any { issue -> issue.code == "IMAGE_DIMENSIONS_MISMATCH" })
 
-            val spellPage = report.pages.first { page -> page.route == "/spell-fireball" }
-            assertEquals(OpenGraphPageCategory.SPELL, spellPage.category)
-            assertTrue(spellPage.issues.any { issue -> issue.code == "IMAGE_UNREACHABLE" })
-        }
+        val spellPage = report.pages.first { page -> page.route == "/spell-fireball" }
+        assertEquals(OpenGraphPageCategory.SPELL, spellPage.category)
+        assertTrue(spellPage.issues.any { issue -> issue.code == "IMAGE_UNREACHABLE" })
     }
 
     @Test

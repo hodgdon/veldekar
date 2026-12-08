@@ -1,15 +1,16 @@
 package com.veldekar.buildlogic.log
 
 import com.veldekar.buildlogic.calendar.VeldekarDate
-import com.veldekar.buildlogic.withTempDir
 import kotlinx.datetime.LocalDate
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 class SessionPageComposableGeneratorTest {
 
     @Test
-    fun `generate uses imagesMetadata description as ogImageAlt when matched`() {
+    fun `generate uses imagesMetadata description as ogImageAlt when matched`(@TempDir tempDir: File) {
         val session = JsonLog.DndSession(
             date = LocalDate(2026, 5, 23),
             days = listOf(
@@ -30,22 +31,20 @@ class SessionPageComposableGeneratorTest {
             )
         )
 
-        withTempDir("session-page-alt-matched") { tempDir ->
-            SessionPageComposableGenerator().generate(
-                jsonLog = JsonLog(listOf(session)),
-                imagesMetadata = imagesMetadata,
-                outputDir = tempDir,
-            )
+        SessionPageComposableGenerator().generate(
+            jsonLog = JsonLog(listOf(session)),
+            imagesMetadata = imagesMetadata,
+            outputDir = tempDir,
+        )
 
-            val generatedFile = tempDir.resolve("com/veldekar/pages/log/Log_2026_05_23.kt")
-            assertTrue(generatedFile.exists())
-            val content = generatedFile.readText()
-            assertTrue(content.contains("ogImageAlt = \"Five identical grey tabby Tabaxi brothers.\""))
-        }
+        val generatedFile = tempDir.resolve("com/veldekar/pages/log/Log_2026_05_23.kt")
+        assertTrue(generatedFile.exists())
+        val content = generatedFile.readText()
+        assertTrue(content.contains("ogImageAlt = \"Five identical grey tabby Tabaxi brothers.\""))
     }
 
     @Test
-    fun `generate emits fallback ogImageAlt when ogImage has no imagesMetadata entry`() {
+    fun `generate emits fallback ogImageAlt when ogImage has no imagesMetadata entry`(@TempDir tempDir: File) {
         val session = JsonLog.DndSession(
             date = LocalDate(2023, 1, 14),
             days = listOf(
@@ -59,17 +58,15 @@ class SessionPageComposableGeneratorTest {
             ogImage = "ai/2023-01-14.webp"
         )
 
-        withTempDir("session-page-alt-fallback") { tempDir ->
-            SessionPageComposableGenerator().generate(
-                jsonLog = JsonLog(listOf(session)),
-                imagesMetadata = emptyList(),
-                outputDir = tempDir,
-            )
+        SessionPageComposableGenerator().generate(
+            jsonLog = JsonLog(listOf(session)),
+            imagesMetadata = emptyList(),
+            outputDir = tempDir,
+        )
 
-            val generatedFile = tempDir.resolve("com/veldekar/pages/log/Log_2023_01_14.kt")
-            assertTrue(generatedFile.exists())
-            val content = generatedFile.readText()
-            assertTrue(content.contains("ogImageAlt = \"Illustration for Veldekar session: Introduction at the Leering Stag\""))
-        }
+        val generatedFile = tempDir.resolve("com/veldekar/pages/log/Log_2023_01_14.kt")
+        assertTrue(generatedFile.exists())
+        val content = generatedFile.readText()
+        assertTrue(content.contains("ogImageAlt = \"Illustration for Veldekar session: Introduction at the Leering Stag\""))
     }
 }

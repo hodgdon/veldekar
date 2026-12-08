@@ -1,6 +1,6 @@
 package com.veldekar.buildlogic.places
 
-import com.veldekar.buildlogic.withTempDir
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -96,13 +96,12 @@ class CountryDataGeneratorTest {
         return file
     }
 
-    private fun withPopulatedFlagsDir(block: (File) -> Unit) {
-        withTempDir("flags-test") { dir ->
-            File(dir, "Asil.svg").writeText("<svg width=\"800\" height=\"378\"/>")
-            File(dir, "Bondovriar.svg").writeText("<svg width=\"780\" height=\"361\"/>")
-            block(dir)
+    private fun populateFlagsDir(parentDir: File): File =
+        File(parentDir, "flags").apply {
+            mkdirs()
+            File(this, "Asil.svg").writeText("<svg width=\"800\" height=\"378\"/>")
+            File(this, "Bondovriar.svg").writeText("<svg width=\"780\" height=\"361\"/>")
         }
-    }
 
     private fun sampleDimensions(): Map<String, Pair<Int, Int>> = mapOf(
         "flags/Asil.svg" to (800 to 378),
@@ -110,84 +109,79 @@ class CountryDataGeneratorTest {
     )
 
     @Test
-    fun generatesCountryDataWhenAllFlagsExist() {
+    fun generatesCountryDataWhenAllFlagsExist(@TempDir tempDir: File) {
         val geoJsonFile = createSampleGeoJsonFile(includeCity = true)
         try {
-            withPopulatedFlagsDir { flagsDir ->
-                withTempDir("country-out") { outputDir ->
-                    val generator = CountryDataGenerator()
-                    generator.generate(geoJsonFile, flagsDir, sampleDimensions(), outputDir)
+            val flagsDir = populateFlagsDir(tempDir)
+            val outputDir = File(tempDir, "out").apply { mkdirs() }
+            val generator = CountryDataGenerator()
+            generator.generate(geoJsonFile, flagsDir, sampleDimensions(), outputDir)
 
-                    val generatedFile = File(outputDir, "com/veldekar/data/CountryData.kt")
-                    assertTrue(generatedFile.exists(), "Expected CountryData.kt to be generated")
+            val generatedFile = File(outputDir, "com/veldekar/data/CountryData.kt")
+            assertTrue(generatedFile.exists(), "Expected CountryData.kt to be generated")
 
-                    val content = generatedFile.readText()
-                    assertTrue(content.contains("object CountryData"))
-                    assertTrue(content.contains("name = \"Bondōvriar\""))
-                    assertTrue(content.contains("flagPath = \"/flags/Bondovriar.svg\""))
-                    assertTrue(content.contains("flagWidth = 800"))
-                    assertTrue(content.contains("flagHeight = 378"))
-                    assertTrue(content.contains("capital = \"Eblin\""))
-                    assertTrue(content.contains("notableCities = listOf(\"Dwarward\")"))
-                    assertTrue(content.contains("CountryNote(\"Leader\", \"King Test\")"))
-                    assertTrue(content.contains("CountryNote(\"Population\", \"100k\")"))
-                    assertTrue(content.contains("CountryNote(\"Exports\", \"Iron\")"))
-                    assertTrue(content.contains("CountryNote(\"Eblin Leader\", \"Baron Eblin\")"))
-                    assertTrue(content.contains("CountryNote(\"Dwarward Population\", \"12k\")"))
-                    assertEquals(2, Regex("""CountryInfo\(""").findAll(content).count())
-                }
-            }
+            val content = generatedFile.readText()
+            assertTrue(content.contains("object CountryData"))
+            assertTrue(content.contains("name = \"Bondōvriar\""))
+            assertTrue(content.contains("flagPath = \"/flags/Bondovriar.svg\""))
+            assertTrue(content.contains("flagWidth = 800"))
+            assertTrue(content.contains("flagHeight = 378"))
+            assertTrue(content.contains("capital = \"Eblin\""))
+            assertTrue(content.contains("notableCities = listOf(\"Dwarward\")"))
+            assertTrue(content.contains("CountryNote(\"Leader\", \"King Test\")"))
+            assertTrue(content.contains("CountryNote(\"Population\", \"100k\")"))
+            assertTrue(content.contains("CountryNote(\"Exports\", \"Iron\")"))
+            assertTrue(content.contains("CountryNote(\"Eblin Leader\", \"Baron Eblin\")"))
+            assertTrue(content.contains("CountryNote(\"Dwarward Population\", \"12k\")"))
+            assertEquals(2, Regex("""CountryInfo\(""").findAll(content).count())
         } finally {
             geoJsonFile.delete()
         }
     }
 
     @Test
-    fun failsWhenCountryFlagSvgIsMissing() {
+    fun failsWhenCountryFlagSvgIsMissing(@TempDir tempDir: File) {
         val geoJsonFile = createSampleGeoJsonFile()
         try {
-            withPopulatedFlagsDir { flagsDir ->
-                File(flagsDir, "Asil.svg").delete()
-                val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
-                val error = assertFailsWith<IllegalStateException> {
-                    CountryDataGenerator().validate(featureCollection, flagsDir, sampleDimensions())
-                }
-                assertTrue(error.message.orEmpty().contains("Asil.svg"))
+            val flagsDir = populateFlagsDir(tempDir)
+            File(flagsDir, "Asil.svg").delete()
+            val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
+            val error = assertFailsWith<IllegalStateException> {
+                CountryDataGenerator().validate(featureCollection, flagsDir, sampleDimensions())
             }
+            assertTrue(error.message.orEmpty().contains("Asil.svg"))
         } finally {
             geoJsonFile.delete()
         }
     }
 
     @Test
-    fun failsWhenUnmappedSvgExistsInFlagsDir() {
+    fun failsWhenUnmappedSvgExistsInFlagsDir(@TempDir tempDir: File) {
         val geoJsonFile = createSampleGeoJsonFile()
         try {
-            withPopulatedFlagsDir { flagsDir ->
-                File(flagsDir, "Atlantis.svg").writeText("<svg/>")
-                val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
-                val error = assertFailsWith<IllegalStateException> {
-                    CountryDataGenerator().validate(featureCollection, flagsDir, sampleDimensions())
-                }
-                assertTrue(error.message.orEmpty().contains("Atlantis.svg"))
+            val flagsDir = populateFlagsDir(tempDir)
+            File(flagsDir, "Atlantis.svg").writeText("<svg/>")
+            val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
+            val error = assertFailsWith<IllegalStateException> {
+                CountryDataGenerator().validate(featureCollection, flagsDir, sampleDimensions())
             }
+            assertTrue(error.message.orEmpty().contains("Atlantis.svg"))
         } finally {
             geoJsonFile.delete()
         }
     }
 
     @Test
-    fun failsWhenFlagDimensionsAreMissing() {
+    fun failsWhenFlagDimensionsAreMissing(@TempDir tempDir: File) {
         val geoJsonFile = createSampleGeoJsonFile()
         try {
-            withPopulatedFlagsDir { flagsDir ->
-                val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
-                val partialDimensions = mapOf("flags/Asil.svg" to (800 to 378))
-                val error = assertFailsWith<IllegalStateException> {
-                    CountryDataGenerator().validate(featureCollection, flagsDir, partialDimensions)
-                }
-                assertTrue(error.message.orEmpty().contains("Bondovriar.svg"))
+            val flagsDir = populateFlagsDir(tempDir)
+            val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
+            val partialDimensions = mapOf("flags/Asil.svg" to (800 to 378))
+            val error = assertFailsWith<IllegalStateException> {
+                CountryDataGenerator().validate(featureCollection, flagsDir, partialDimensions)
             }
+            assertTrue(error.message.orEmpty().contains("Bondovriar.svg"))
         } finally {
             geoJsonFile.delete()
         }

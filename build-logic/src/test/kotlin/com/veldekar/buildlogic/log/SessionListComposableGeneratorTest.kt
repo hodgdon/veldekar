@@ -3,8 +3,9 @@ package com.veldekar.buildlogic.log
 import com.veldekar.buildlogic.calendar.VeldekarDate
 import com.veldekar.buildlogic.image.ImageDimension
 import com.veldekar.buildlogic.image.smallImagePath
-import com.veldekar.buildlogic.withTempDir
 import kotlinx.datetime.LocalDate
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -21,7 +22,7 @@ class SessionListComposableGeneratorTest {
     }
 
     @Test
-    fun `generate uses smallImagePath dimensions and altImages description`() {
+    fun `generate uses smallImagePath dimensions and altImages description`(@TempDir tempDir: File) {
         val session = JsonLog.DndSession(
             date = LocalDate(2024, 9, 20),
             days = listOf(
@@ -46,29 +47,27 @@ class SessionListComposableGeneratorTest {
             "images/remaining-shards-small-small.webp" to ImageDimension(520, 388)
         )
 
-        withTempDir("session-list-test") { tempDir ->
-            SessionListComposableGenerator().generate(
-                jsonLog = JsonLog(listOf(session)),
-                imagesMetadata = imagesMetadata,
-                outputDir = tempDir,
-                imageDimensions = dimensions
-            )
+        SessionListComposableGenerator().generate(
+            jsonLog = JsonLog(listOf(session)),
+            imagesMetadata = imagesMetadata,
+            outputDir = tempDir,
+            imageDimensions = dimensions
+        )
 
-            val generatedFile = tempDir.resolve("com/veldekar/components/log/SessionListDataGenerated.kt")
-            assertTrue(generatedFile.exists())
-            val content = generatedFile.readText()
+        val generatedFile = tempDir.resolve("com/veldekar/components/log/SessionListDataGenerated.kt")
+        assertTrue(generatedFile.exists())
+        val content = generatedFile.readText()
 
-            assertTrue(content.contains("imageUrl = \"images/remaining-shards-small-small.webp\""))
-            assertTrue(content.contains("fullImageUrl = \"images/remaining-shards-small.webp\""))
-            assertFalse(content.contains("additionalImages ="))
-            assertTrue(content.contains("description = \"A hand-drawn map of Veldekar identifying the remaining shards.\""))
-            assertTrue(content.contains("imageWidth = 520"))
-            assertTrue(content.contains("imageHeight = 388"))
-        }
+        assertTrue(content.contains("imageUrl = \"images/remaining-shards-small-small.webp\""))
+        assertTrue(content.contains("fullImageUrl = \"images/remaining-shards-small.webp\""))
+        assertFalse(content.contains("additionalImages ="))
+        assertTrue(content.contains("description = \"A hand-drawn map of Veldekar identifying the remaining shards.\""))
+        assertTrue(content.contains("imageWidth = 520"))
+        assertTrue(content.contains("imageHeight = 388"))
     }
 
     @Test
-    fun `generate includes fullImageUrl and additionalImages when present`() {
+    fun `generate includes fullImageUrl and additionalImages when present`(@TempDir tempDir: File) {
         val session = JsonLog.DndSession(
             date = LocalDate(2026, 8, 1),
             days = listOf(
@@ -88,25 +87,23 @@ class SessionListComposableGeneratorTest {
             )
         )
 
-        withTempDir("session-list-additional-test") { tempDir ->
-            SessionListComposableGenerator().generate(
-                jsonLog = JsonLog(listOf(session)),
-                imagesMetadata = emptyList(),
-                outputDir = tempDir,
-            )
+        SessionListComposableGenerator().generate(
+            jsonLog = JsonLog(listOf(session)),
+            imagesMetadata = emptyList(),
+            outputDir = tempDir,
+        )
 
-            val generatedFile = tempDir.resolve("com/veldekar/components/log/SessionListDataGenerated.kt")
-            assertTrue(generatedFile.exists())
-            val content = generatedFile.readText()
+        val generatedFile = tempDir.resolve("com/veldekar/components/log/SessionListDataGenerated.kt")
+        assertTrue(generatedFile.exists())
+        val content = generatedFile.readText()
 
-            assertTrue(content.contains("imageUrl = \"images/razorwrath-ghosted-small.webp\""))
-            assertTrue(content.contains("fullImageUrl = \"images/razorwrath-ghosted.webp\""))
-            assertTrue(content.contains("additionalImages = listOf("))
-            assertTrue(
-                content.contains(
-                    "SessionImageLink(label = \"Razorwrath Chat\", url = \"images/razorwrath-chat.webp\")"
-                )
+        assertTrue(content.contains("imageUrl = \"images/razorwrath-ghosted-small.webp\""))
+        assertTrue(content.contains("fullImageUrl = \"images/razorwrath-ghosted.webp\""))
+        assertTrue(content.contains("additionalImages = listOf("))
+        assertTrue(
+            content.contains(
+                "SessionImageLink(label = \"Razorwrath Chat\", url = \"images/razorwrath-chat.webp\")"
             )
-        }
+        )
     }
 }
