@@ -16,6 +16,8 @@ import kotlin.test.assertTrue
 
 class OpenGraphAuditTest {
 
+    private val parser = OpenGraphParser()
+
     private data class HtmlPageSpec(
         val title: String = "Veldekar - Map",
         val description: String = "Explore the interactive hand-drawn world map of Veldekar.",
@@ -67,8 +69,8 @@ class OpenGraphAuditTest {
     @Test
     fun `parser passes clean page and detects twitter property warning missing alt and notice only long description`() {
         val cleanHtml = buildHtmlPage()
-        val cleanMeta = OpenGraphParser.parseHtmlMetadata(cleanHtml.toByteArray(Charsets.UTF_8))
-        val cleanIssues = OpenGraphParser.evaluateIssues(
+        val cleanMeta = parser.parseHtmlMetadata(cleanHtml.toByteArray(Charsets.UTF_8))
+        val cleanIssues = parser.evaluateIssues(
             target = OpenGraphTarget(
                 route = "/map",
                 canonicalUrl = "https://veldekar.com/map",
@@ -96,8 +98,8 @@ class OpenGraphAuditTest {
                 twitterAttr = "property",
             )
         )
-        val imperfectMeta = OpenGraphParser.parseHtmlMetadata(imperfectHtml.toByteArray(Charsets.UTF_8))
-        val issues = OpenGraphParser.evaluateIssues(
+        val imperfectMeta = parser.parseHtmlMetadata(imperfectHtml.toByteArray(Charsets.UTF_8))
+        val issues = parser.evaluateIssues(
             target = OpenGraphTarget(
                 route = "/map",
                 canonicalUrl = "https://veldekar.com/map",
@@ -117,9 +119,9 @@ class OpenGraphAuditTest {
 
     @Test
     fun `urlsMatchCanonical treats root trailing slash as equivalent while checking subpaths strictly`() {
-        assertTrue(OpenGraphParser.urlsMatchCanonical("https://veldekar.com/", "https://veldekar.com", "https://veldekar.com"))
-        assertTrue(OpenGraphParser.urlsMatchCanonical("https://veldekar.com", "https://veldekar.com/", "https://veldekar.com"))
-        assertFalse(OpenGraphParser.urlsMatchCanonical("https://veldekar.com/map.html", "https://veldekar.com/map", "https://veldekar.com"))
+        assertTrue(parser.urlsMatchCanonical("https://veldekar.com/", "https://veldekar.com", "https://veldekar.com"))
+        assertTrue(parser.urlsMatchCanonical("https://veldekar.com", "https://veldekar.com/", "https://veldekar.com"))
+        assertFalse(parser.urlsMatchCanonical("https://veldekar.com/map.html", "https://veldekar.com/map", "https://veldekar.com"))
     }
 
     @Test

@@ -12,7 +12,9 @@ import java.util.concurrent.Executors
 import javax.imageio.ImageIO
 import kotlin.math.roundToLong
 
-class OpenGraphAuditor {
+class OpenGraphAuditor(
+    private val parser: OpenGraphParser = OpenGraphParser(),
+) {
 
     fun auditStaticExport(
         exportDir: File,
@@ -33,9 +35,9 @@ class OpenGraphAuditor {
             val route = routeFromHtmlPath(relPath)
             val canonicalUrl = if (route == "/") "$normalizedSiteUrl/" else "$normalizedSiteUrl$route"
             val htmlBytes = htmlFile.readBytes()
-            val metadata = OpenGraphParser.parseHtmlMetadata(htmlBytes)
+            val metadata = parser.parseHtmlMetadata(htmlBytes)
             val imageAudit = auditLocalImage(metadata.ogImage, exportDir, reportDir, normalizedSiteUrl)
-            val issues = OpenGraphParser.evaluateIssues(
+            val issues = parser.evaluateIssues(
                 target = OpenGraphTarget(route = route, canonicalUrl = canonicalUrl, siteUrl = normalizedSiteUrl),
                 metadata = metadata,
                 httpTrace = null,
@@ -45,7 +47,7 @@ class OpenGraphAuditor {
                 route = route,
                 canonicalUrl = canonicalUrl,
                 sourceLabel = relPath,
-                category = OpenGraphParser.classifyRoute(route),
+                category = parser.classifyRoute(route),
                 metadata = metadata,
                 httpTrace = null,
                 imageAudit = imageAudit,
@@ -55,7 +57,7 @@ class OpenGraphAuditor {
 
         val sitemapFile = File(exportDir, "sitemap.xml")
         if (sitemapFile.isFile) {
-            val sitemapUrls = OpenGraphParser.parseSitemapUrls(sitemapFile.readText())
+            val sitemapUrls = parser.parseSitemapUrls(sitemapFile.readText())
             for (url in sitemapUrls) {
                 val route = routeFromUrl(url, normalizedSiteUrl)
                 if (route !in pagesByRoute) {
@@ -64,7 +66,7 @@ class OpenGraphAuditor {
                         route = route,
                         canonicalUrl = canonicalUrl,
                         sourceLabel = "sitemap.xml (missing HTML)",
-                        category = OpenGraphParser.classifyRoute(route),
+                        category = parser.classifyRoute(route),
                         metadata = OpenGraphMetadata(),
                         issues = listOf(
                             OpenGraphIssue(
@@ -108,7 +110,7 @@ class OpenGraphAuditor {
             throw IllegalStateException("Failed to fetch sitemap at $sitemapUrl: $detail")
         }
 
-        val allSitemapUrls = OpenGraphParser.parseSitemapUrls(String(sitemapBytes, Charsets.UTF_8))
+        val allSitemapUrls = parser.parseSitemapUrls(String(sitemapBytes, Charsets.UTF_8))
         val targetUrls = if (maxPages != null && maxPages > 0) allSitemapUrls.take(maxPages) else allSitemapUrls
 
         val pool = Executors.newFixedThreadPool(concurrency.coerceIn(1, MAX_CONCURRENCY))
@@ -118,7 +120,7 @@ class OpenGraphAuditor {
                     Callable {
                         val (trace, bytes) = fetchUrlWithTrace(client, url, requestTimeoutSeconds)
                         val metadata = if (bytes.isNotEmpty()) {
-                            OpenGraphParser.parseHtmlMetadata(bytes)
+                            parser.parseHtmlMetadata(bytes)
                         } else {
                             OpenGraphMetadata()
                         }
@@ -143,7 +145,7 @@ class OpenGraphAuditor {
                 val imageAudit = metadata.ogImage?.let { img ->
                     imageResults[img] ?: ImageAuditInfo(declaredUrl = img, previewSrc = img)
                 }
-                val issues = OpenGraphParser.evaluateIssues(
+                val issues = parser.evaluateIssues(
                     target = OpenGraphTarget(route = route, canonicalUrl = canonicalUrl, siteUrl = normalizedSiteUrl),
                     metadata = metadata,
                     httpTrace = trace,
@@ -153,7 +155,7 @@ class OpenGraphAuditor {
                     route = route,
                     canonicalUrl = canonicalUrl,
                     sourceLabel = trace.requestedUrl,
-                    category = OpenGraphParser.classifyRoute(route),
+                    category = parser.classifyRoute(route),
                     metadata = metadata,
                     httpTrace = trace,
                     imageAudit = imageAudit,

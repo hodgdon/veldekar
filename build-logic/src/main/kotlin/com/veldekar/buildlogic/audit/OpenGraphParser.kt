@@ -3,17 +3,7 @@ package com.veldekar.buildlogic.audit
 import org.jsoup.Jsoup
 import org.jsoup.parser.Parser
 
-object OpenGraphParser {
-    const val DISCORD_BOT_USER_AGENT = "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"
-    const val DEFAULT_FALLBACK_IMAGE = "images/veldekar-map-preview.webp"
-    const val MAX_IMAGE_BYTES_ERROR = 8L * 1024 * 1024
-    const val MAX_IMAGE_BYTES_WARN = 2L * 1024 * 1024
-    const val HEAD_OFFSET_ERROR = 512 * 1024
-    const val HEAD_OFFSET_WARN = 64 * 1024
-    const val LONG_DESC_NOTICE_CHARS = 200
-
-    private val HEAD_CLOSE_REGEX = Regex("</head>", RegexOption.IGNORE_CASE)
-    private val SESSION_ROUTE_REGEX = Regex("""^/\d{4}-\d{2}-\d{2}$""")
+class OpenGraphParser {
 
     fun parseSitemapUrls(xml: String): List<String> {
         val doc = Jsoup.parse(xml, "", Parser.xmlParser())
@@ -276,5 +266,18 @@ object OpenGraphParser {
                 "Page uses default fallback map preview image ($DEFAULT_FALLBACK_IMAGE)",
             )
         }
+    }
+
+    companion object {
+        const val DISCORD_BOT_USER_AGENT = "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"
+        const val DEFAULT_FALLBACK_IMAGE = "images/veldekar-map-preview.webp"
+        const val MAX_IMAGE_BYTES_ERROR = 8L * 1024 * 1024
+        const val MAX_IMAGE_BYTES_WARN = 2L * 1024 * 1024
+        const val HEAD_OFFSET_ERROR = 512 * 1024
+        const val HEAD_OFFSET_WARN = 64 * 1024
+        const val LONG_DESC_NOTICE_CHARS = 200
+
+        private val HEAD_CLOSE_REGEX = Regex("</head>", RegexOption.IGNORE_CASE)
+        private val SESSION_ROUTE_REGEX = Regex("""^/\d{4}-\d{2}-\d{2}$""")
     }
 }
