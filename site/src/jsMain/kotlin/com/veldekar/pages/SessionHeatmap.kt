@@ -12,6 +12,7 @@ import com.varabyte.kobweb.core.init.InitRoute
 import com.varabyte.kobweb.core.init.InitRouteContext
 import com.varabyte.kobweb.core.layout.Layout
 import com.varabyte.kobweb.silk.style.toAttrs
+import com.varabyte.kobweb.silk.theme.colors.ColorMode
 import com.veldekar.HeadlineTextStyle
 import com.veldekar.charts.ChartResources
 import com.veldekar.components.layouts.PageLayoutData
@@ -91,12 +92,13 @@ fun HeatmapGrid(data: List<com.veldekar.charts.SessionYearData>) {
 
 @Composable
 fun HeatmapCell(count: Int, maxCount: Int) {
-    // Calculate intensity 0.1 to 1.0 based on count relative to maxCount
+    val colorMode = ColorMode.current
+    // Calculate intensity 0.05 to 1.0 based on count relative to maxCount
     val intensity = if (count == 0) 0.05 else 0.2 + (0.8 * (count.toDouble() / maxCount.toDouble()))
 
     Div(attrs = {
         style {
-            property("background-color", "rgba(59, 130, 246, $intensity)")
+            property("background-color", "rgba(29, 78, 216, $intensity)")
             property("padding", "8px")
             property("text-align", "center")
             property("border-radius", "4px")
@@ -104,7 +106,7 @@ fun HeatmapCell(count: Int, maxCount: Int) {
             property("display", "flex")
             property("align-items", "center")
             property("justify-content", "center")
-            if (intensity > 0.5) property("color", "white") else property("color", "inherit")
+            property("color", if (colorMode.isDark || intensity > 0.8) "white" else "black")
         }
     }) {
         Text(if (count > 0) count.toString() else "-")

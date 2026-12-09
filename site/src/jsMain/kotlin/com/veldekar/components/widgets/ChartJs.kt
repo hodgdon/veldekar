@@ -8,13 +8,17 @@ import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
+import com.varabyte.kobweb.compose.ui.modifiers.position
+import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.silk.theme.colors.ColorMode
 import com.varabyte.kobweb.silk.theme.colors.palette.color
 import com.varabyte.kobweb.silk.theme.colors.palette.toPalette
 import com.veldekar.toSitePalette
 import kotlinx.browser.document
 import kotlinx.browser.window
+import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.dom.Canvas
+import org.w3c.dom.HTMLScriptElement
 import kotlin.random.Random
 
 private val pendingChartJsCallbacks = mutableListOf<() -> Unit>()
@@ -26,7 +30,7 @@ private fun loadChartJsAndRender(renderChart: () -> Unit) {
         "typeof window.Chart !== 'undefined' && typeof window.Chart.registry !== 'undefined' && window.Chart.registry.plugins.get('annotation') != null"
     ) as Boolean
     if (isLoaded) {
-        window.setTimeout(renderChart, 50)
+        window.requestAnimationFrame { renderChart() }
         return
     }
 
@@ -35,22 +39,34 @@ private fun loadChartJsAndRender(renderChart: () -> Unit) {
     if (chartJsLoading) return
     chartJsLoading = true
 
-    val script = document.createElement("script")
-    script.setAttribute("src", "https://cdn.jsdelivr.net/npm/chart.js")
-    script.addEventListener("load", {
-        val pluginScript = document.createElement("script")
-        pluginScript.setAttribute("src", "https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation")
-        pluginScript.addEventListener("load", {
-            val event = org.w3c.dom.events.Event("chartJsLoaded")
-            window.dispatchEvent(event)
-        })
-        document.head?.appendChild(pluginScript)
+    val head = document.head
+    if (head != null && document.querySelector("link[rel='preconnect'][href='https://cdn.jsdelivr.net']") == null) {
+        val preconnect = document.createElement("link")
+        preconnect.setAttribute("rel", "preconnect")
+        preconnect.setAttribute("href", "https://cdn.jsdelivr.net")
+        preconnect.setAttribute("crossorigin", "anonymous")
+        head.appendChild(preconnect)
+    }
+
+    // Download Chart.js and annotation plugin in parallel while executing strictly in order (async = false).
+    val script = document.createElement("script").unsafeCast<HTMLScriptElement>()
+    script.async = false
+    script.src = "https://cdn.jsdelivr.net/npm/chart.js@4.6.3"
+
+    val pluginScript = document.createElement("script").unsafeCast<HTMLScriptElement>()
+    pluginScript.async = false
+    pluginScript.src = "https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0"
+    pluginScript.addEventListener("load", {
+        val event = org.w3c.dom.events.Event("chartJsLoaded")
+        window.dispatchEvent(event)
     })
-    document.head?.appendChild(script)
+
+    head?.appendChild(script)
+    head?.appendChild(pluginScript)
 
     window.addEventListener("chartJsLoaded", {
         pendingChartJsCallbacks.forEach { callback ->
-            window.setTimeout(callback, 50)
+            window.requestAnimationFrame { callback() }
         }
         pendingChartJsCallbacks.clear()
     })
@@ -112,7 +128,10 @@ fun ChartJs(
     }
 
     Box(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .position(Position.Relative)
+            .styleModifier { property("aspect-ratio", "2 / 1") },
         contentAlignment = Alignment.Center
     ) {
         Canvas(

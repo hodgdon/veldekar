@@ -105,6 +105,13 @@ val MarkdownStyle = CssStyle {
         Modifier.margin(bottom = 0.25.cssRem)
     }
 
+    cssRule("a") {
+        Modifier.styleModifier {
+            property("text-decoration-line", "underline")
+            property("text-underline-offset", "2px")
+        }
+    }
+
     cssRule("code") {
         Modifier
             .color(colorMode.toPalette().color.toRgb().copyf(alpha = 0.8f))
@@ -131,7 +138,7 @@ val MarkdownStyle = CssStyle {
 
 val LoreMarkdownStyle = CssStyle {
     base {
-        Modifier.fillMaxSize()
+        Modifier.fillMaxSize().overflow { x(Overflow.Auto) }
     }
 
     cssRule("table") {

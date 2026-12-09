@@ -12,6 +12,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.scrollBehavior
 import com.varabyte.kobweb.compose.ui.modifiers.setVariable
 import com.varabyte.kobweb.compose.ui.modifiers.textAlign
+import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.silk.components.forms.ButtonStyle
 import com.varabyte.kobweb.silk.components.forms.ButtonVars
 import com.varabyte.kobweb.silk.components.layout.HorizontalDividerStyle
@@ -49,6 +50,9 @@ fun initSiteStyles(ctx: InitSilkContext) {
             )
             .fontSize(18.px)
             .lineHeight(1.5)
+            .styleModifier {
+                property("background-color", "var(--silk-surface-background-color)")
+            }
     }
 
     // Silk dividers only extend 90% by default; we want full width dividers in our site

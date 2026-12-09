@@ -81,6 +81,35 @@ class SrdGenerationTest {
     }
 
     @Test
+    fun `normalizes SRD markdown headings to start at h2`() {
+        val srdSpell = SrdSpell(
+            index = "animate-objects",
+            name = "Animate Objects",
+            desc = listOf(
+                "Objects come to life at your command.",
+                "##### Animated Object Statistics",
+                "###### Subtable Note",
+                "| Size | HP |",
+                "|---|---|",
+                "| Tiny | 20 |"
+            ),
+            range = "120 feet",
+            components = listOf(Component.VERBAL, Component.SOMATIC),
+            ritual = false,
+            duration = "Concentration, up to 1 minute",
+            concentration = true,
+            castingTime = "1 action",
+            level = 5
+        )
+
+        val markdown = SrdMarkdownGenerator.generateSpellMarkdown(srdSpell)
+
+        assertTrue(markdown.contains("## Animated Object Statistics"))
+        assertTrue(markdown.contains("### Subtable Note"))
+        assertFalse(markdown.contains("##### Animated Object Statistics"))
+    }
+
+    @Test
     fun `verify composable generation logic`() {
         val spell = Spell("fireball", "Boom!", "images/fireball.png")
         val srdSpell = SrdSpell(

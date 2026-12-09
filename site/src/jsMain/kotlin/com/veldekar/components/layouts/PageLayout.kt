@@ -33,7 +33,6 @@ import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.core.PageContext
 import com.varabyte.kobweb.core.data.getValue
 import com.varabyte.kobweb.core.layout.Layout
-import com.varabyte.kobweb.silk.components.graphics.Image
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint
@@ -45,6 +44,7 @@ import com.varabyte.kobweb.silk.theme.colors.palette.toPalette
 import com.veldekar.components.metadata.updateOpenGraphMetadata
 import com.veldekar.components.sections.Footer
 import com.veldekar.components.sections.NavHeader
+import com.veldekar.components.widgets.LazyImg
 import com.veldekar.toSitePalette
 import kotlinx.browser.document
 import kotlinx.datetime.LocalDate
@@ -141,9 +141,13 @@ val PageModalCardStyle = CssStyle.base {
 // SunderedShield SVG graphic with radial gradient fade-out effect
 @Composable
 private fun SvgSunderedShield(modifier: Modifier) {
-    Image(
+    LazyImg(
         src = "/favicon.svg",
         alt = "",
+        width = 741,
+        height = 746,
+        eager = true,
+        highPriority = true,
         modifier = SunderedShieldStyle.toModifier()
             .then(modifier)
             .width(12.cssRem)

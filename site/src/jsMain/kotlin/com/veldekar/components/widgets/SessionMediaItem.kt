@@ -85,6 +85,7 @@ fun SessionMediaItem(
                     attrs = {
                         attr("src", video)
                         attr("controls", "")
+                        attr("preload", "none")
                     }
                 ) {}
             }

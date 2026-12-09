@@ -188,12 +188,15 @@ fun MapPage() {
     }
 }
 
-private fun preloadResource(href: String, asType: String) {
+private fun preloadResource(href: String, asType: String, crossOrigin: String? = null) {
     val head = document.head ?: return
     val link = document.createElement("link").unsafeCast<org.w3c.dom.HTMLLinkElement>()
     link.rel = "preload"
     link.href = href
     link.setAttribute("as", asType)
+    if (crossOrigin != null) {
+        link.setAttribute("crossorigin", crossOrigin)
+    }
     head.appendChild(link)
 }
 
@@ -206,14 +209,10 @@ private fun loadLeafletAndInitializeMap() {
 
     val head = document.head ?: return
 
-    // Preload countries.js, CountrySelect plugin, and map SVG overlays in parallel with Leaflet
-    val countriesHref = BasePath.prependTo("/leaflet/countries.js")
-    val countrySelectHref = BasePath.prependTo("/leaflet/Leaflet.CountrySelect.js")
-    preloadResource(countriesHref, "script")
-    preloadResource(countrySelectHref, "script")
-    preloadResource(BasePath.prependTo("/veldekar-land-cover.svg"), "image")
-    preloadResource(BasePath.prependTo("/veldekar-outline.svg"), "image")
-    preloadResource(BasePath.prependTo("/veldekar-labels.svg"), "image")
+    // Preload map SVG overlays using fetch + anonymous CORS so they match fetch() in loadSvgIntoRoot().
+    preloadResource(BasePath.prependTo("/veldekar-land-cover.svg"), "fetch", crossOrigin = "anonymous")
+    preloadResource(BasePath.prependTo("/veldekar-outline.svg"), "fetch", crossOrigin = "anonymous")
+    preloadResource(BasePath.prependTo("/veldekar-labels.svg"), "fetch", crossOrigin = "anonymous")
 
     // Load Leaflet CSS
     val leafletCssLink = document.createElement("link").unsafeCast<org.w3c.dom.HTMLLinkElement>()
@@ -221,24 +220,26 @@ private fun loadLeafletAndInitializeMap() {
     leafletCssLink.href = BasePath.prependTo(LeafletConfig.CSS_PATH)
     head.appendChild(leafletCssLink)
 
-    // Execute strictly in order: leaflet-global.js -> countries.js -> Leaflet.CountrySelect.js -> initializeMap()
-    // (countries.js reads/creates L.CountrySelect, so it must execute after window.L is defined.)
+    // Download all three scripts in parallel while executing strictly in insertion order (async = false):
+    // leaflet-global.js -> countries.js -> Leaflet.CountrySelect.js -> initializeMap().
     val leafletScript = document.createElement("script").unsafeCast<org.w3c.dom.HTMLScriptElement>()
+    leafletScript.async = false
     leafletScript.src = BasePath.prependTo(LeafletConfig.JS_PATH)
-    leafletScript.onload = {
-        val countriesScript = document.createElement("script").unsafeCast<org.w3c.dom.HTMLScriptElement>()
-        countriesScript.src = countriesHref
-        countriesScript.onload = {
-            val countrySelectScript = document.createElement("script").unsafeCast<org.w3c.dom.HTMLScriptElement>()
-            countrySelectScript.src = countrySelectHref
-            countrySelectScript.onload = {
-                initializeMap()
-            }
-            head.appendChild(countrySelectScript)
-        }
-        head.appendChild(countriesScript)
+
+    val countriesScript = document.createElement("script").unsafeCast<org.w3c.dom.HTMLScriptElement>()
+    countriesScript.async = false
+    countriesScript.src = BasePath.prependTo("/leaflet/countries.js")
+
+    val countrySelectScript = document.createElement("script").unsafeCast<org.w3c.dom.HTMLScriptElement>()
+    countrySelectScript.async = false
+    countrySelectScript.src = BasePath.prependTo("/leaflet/Leaflet.CountrySelect.js")
+    countrySelectScript.onload = {
+        initializeMap()
     }
+
     head.appendChild(leafletScript)
+    head.appendChild(countriesScript)
+    head.appendChild(countrySelectScript)
 }
 
 @Suppress("LongMethod")
