@@ -24,13 +24,13 @@ object SrdComposableGenerator {
     private val COMPOSABLE = ClassName("androidx.compose.runtime", "Composable")
     private val ROW = ClassName("com.varabyte.kobweb.compose.foundation.layout", "Row")
     private val COLUMN = ClassName("com.varabyte.kobweb.compose.foundation.layout", "Column")
-    private val BOX = ClassName("com.varabyte.kobweb.compose.foundation.layout", "Box")
     private val SPAN_TEXT = ClassName("com.varabyte.kobweb.silk.components.text", "SpanText")
     private val SURFACE = ClassName("com.varabyte.kobweb.silk.components.layout", "Surface")
     private val SIMPLE_GRID = ClassName("com.varabyte.kobweb.silk.components.layout", "SimpleGrid")
     private val NUM_COLUMNS = MemberName("com.varabyte.kobweb.silk.components.layout", "numColumns")
     private val LINE_STYLE = ClassName("org.jetbrains.compose.web.css", "LineStyle")
     private val PX = MemberName("org.jetbrains.compose.web.css", "px")
+    private val PERCENT = MemberName("org.jetbrains.compose.web.css", "percent")
     private val CSS_REM = MemberName("org.jetbrains.compose.web.css", "cssRem")
     private val GAP = MemberName("com.varabyte.kobweb.compose.ui.modifiers", "gap")
     private val FONT_WEIGHT = MemberName("com.varabyte.kobweb.compose.ui.modifiers", "fontWeight")
@@ -95,15 +95,21 @@ object SrdComposableGenerator {
     private val DIV = ClassName("org.jetbrains.compose.web.dom", "Div")
     private val SPELL_HEADER_CONTAINER_STYLE = MemberName("com.veldekar.components.srd", "SpellHeaderContainerStyle")
     private val SPELL_IMAGE_STYLE = MemberName("com.veldekar.components.srd", "SpellImageStyle")
+    private val SPELL_IMAGE_ELEMENT_STYLE = MemberName("com.veldekar.components.srd", "SpellImageElementStyle")
     private val SPELL_METADATA_CARD_STYLE = MemberName("com.veldekar.components.srd", "SpellMetadataCardStyle")
     private val SPELL_POPUP_CARD_STYLE = MemberName("com.veldekar.components.srd", "SpellPopupCardStyle")
     private val SPELL_ITEM_CARD_STYLE = MemberName("com.veldekar.components.srd", "SpellItemCardStyle")
     private val IMAGE_CONTEXT_MENU = MemberName("com.veldekar.components.widgets", "ImageContextMenu")
     private val IMAGE_CONTEXT_MENU_STATE = ClassName("com.veldekar.components.widgets", "ImageContextMenuState")
     private val IMAGE_MENU_ITEM = ClassName("com.veldekar.components.widgets", "ImageMenuItem")
-    private val IMAGE_CONTEXT_MENU_MOD = MemberName("com.veldekar.components.widgets", "imageContextMenu")
+    private val IMAGE_CONTEXT_MENU_TARGET = MemberName("com.veldekar.components.widgets", "ImageContextMenuTarget")
+    private val IMAGE_CONTEXT_MENU_TRIGGER = ClassName("com.veldekar.components.widgets", "ImageContextMenuTrigger")
     private val ON_IMAGE_CONTEXT_MENU_TYPE = LambdaTypeName.get(
-        parameters = arrayOf(Double::class.asTypeName(), Double::class.asTypeName()),
+        parameters = arrayOf(
+            Double::class.asTypeName(),
+            Double::class.asTypeName(),
+            IMAGE_CONTEXT_MENU_TRIGGER,
+        ),
         returnType = UNIT,
     ).copy(nullable = true)
 
@@ -185,6 +191,43 @@ object SrdComposableGenerator {
                             OBJECT_FIT_MOD,
                             OBJECT_FIT,
                             FLEX_SHRINK,
+                        )
+                        .endControlFlow()
+                        .endControlFlow()
+                        .build()
+                )
+                .build()
+        )
+
+        file.addProperty(
+            PropertySpec.builder("SpellImageElementStyle", cssStyleType)
+                .initializer(
+                    CodeBlock.builder()
+                        .beginControlFlow("%M", CSS_STYLE)
+                        .beginControlFlow("base")
+                        .addStatement(
+                            "%T.%M().%M(%M).%M(4.%M).%M(%T.Contain)",
+                            MODIFIER,
+                            FILL_MAX_WIDTH,
+                            HEIGHT,
+                            AUTO,
+                            BORDER_RADIUS,
+                            PX,
+                            OBJECT_FIT_MOD,
+                            OBJECT_FIT,
+                        )
+                        .endControlFlow()
+                        .beginControlFlow("%M", BREAKPOINT_MD)
+                        .addStatement(
+                            "%T.%M().%M(100.%M).%M(4.%M).%M(%T.Contain)",
+                            MODIFIER,
+                            FILL_MAX_WIDTH,
+                            HEIGHT,
+                            PERCENT,
+                            BORDER_RADIUS,
+                            PX,
+                            OBJECT_FIT_MOD,
+                            OBJECT_FIT,
                         )
                         .endControlFlow()
                         .endControlFlow()
@@ -427,7 +470,8 @@ object SrdComposableGenerator {
                     CodeBlock.builder()
                         .addStatement("var contextMenuState by %M { %M<%T?>(null) }", REMEMBER, MUTABLE_STATE_OF, IMAGE_CONTEXT_MENU_STATE)
                         .addStatement(
-                            "val onImageContextMenu: ((Double, Double) -> Unit)? = if (fullImage.isNotEmpty()) { { x, y -> contextMenuState = %T(x, y, listOf(%T(label = %S, url = fullImage))) } } else null",
+                            "val onImageContextMenu: ((Double, Double, %T) -> Unit)? = if (fullImage.isNotEmpty()) { { x, y, trigger -> contextMenuState = %T(x, y, listOf(%T(label = %S, url = fullImage)), trigger) } } else null",
+                            IMAGE_CONTEXT_MENU_TRIGGER,
                             IMAGE_CONTEXT_MENU_STATE,
                             IMAGE_MENU_ITEM,
                             "Full Sized Image",
@@ -811,7 +855,7 @@ object SrdComposableGenerator {
                     }
                     if (!spell.image.isNullOrEmpty()) {
                         add(
-                            "onImageContextMenu = { x, y -> contextMenuState = %T(x, y, listOf(%T(label = %S, url = %S))) },\n",
+                            "onImageContextMenu = { x, y, trigger -> contextMenuState = %T(x, y, listOf(%T(label = %S, url = %S)), trigger) },\n",
                             IMAGE_CONTEXT_MENU_STATE,
                             IMAGE_MENU_ITEM,
                             "Full Sized Image",
@@ -910,26 +954,20 @@ object SrdComposableGenerator {
     private fun CodeBlock.Builder.addSpellThumbnail(): CodeBlock.Builder = apply {
         beginControlFlow("if (image.isNotEmpty())")
         addStatement("val imgSrc = if (image.startsWith(\"/\")) image else \"/\" + image")
+        beginControlFlow(
+            "%M(onOpen = onImageContextMenu, modifier = %M.%M(), contentAlignment = %T.BottomEnd)",
+            IMAGE_CONTEXT_MENU_TARGET,
+            SPELL_IMAGE_STYLE,
+            TO_MODIFIER,
+            ALIGNMENT,
+        )
         addStatement(
-            "val imageContextMenuModifier = if (onImageContextMenu != null) %T.%M(onImageContextMenu) else %T",
-            MODIFIER,
-            IMAGE_CONTEXT_MENU_MOD,
-            MODIFIER,
+            "%T(src = imgSrc, width = imageWidth, height = imageHeight, eager = eagerImage, highPriority = highPriorityImage, modifier = %M.%M())",
+            LAZY_IMG,
+            SPELL_IMAGE_ELEMENT_STYLE,
+            TO_MODIFIER,
         )
         beginControlFlow("if (isAiImage)")
-        beginControlFlow("%T(%M.%M().then(imageContextMenuModifier), contentAlignment = %T.BottomEnd)", BOX, SPELL_IMAGE_STYLE, TO_MODIFIER, ALIGNMENT)
-        addStatement(
-            "%T(src = imgSrc, width = imageWidth, height = imageHeight, eager = eagerImage, highPriority = highPriorityImage, modifier = %T.%M().%M(%M).%M(4.%M).%M(%T.Cover))",
-            LAZY_IMG,
-            MODIFIER,
-            FILL_MAX_WIDTH,
-            HEIGHT,
-            AUTO,
-            BORDER_RADIUS,
-            PX,
-            OBJECT_FIT_MOD,
-            OBJECT_FIT,
-        )
         add("%T(\n", SPAN_TEXT)
         indent()
         add("\"✨\",\n")
@@ -951,13 +989,6 @@ object SrdComposableGenerator {
         unindent()
         add(")\n")
         endControlFlow()
-        nextControlFlow("else")
-        addStatement(
-            "%T(src = imgSrc, width = imageWidth, height = imageHeight, eager = eagerImage, highPriority = highPriorityImage, modifier = %M.%M().then(imageContextMenuModifier))",
-            LAZY_IMG,
-            SPELL_IMAGE_STYLE,
-            TO_MODIFIER,
-        )
         endControlFlow()
         endControlFlow()
     }

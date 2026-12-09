@@ -11,6 +11,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.silk.components.layout.HorizontalDivider
 import com.veldekar.components.widgets.ImageContextMenu
 import com.veldekar.components.widgets.ImageContextMenuState
+import com.veldekar.components.widgets.ImageContextMenuTrigger
 import com.veldekar.components.widgets.ImageMenuItem
 
 /**
@@ -58,7 +59,7 @@ fun SessionListLinks(reverseChronological: Boolean = true) {
                         eagerImage = index < 3,
                         highPriorityImage = index == 0,
                         onImageContextMenu = if (imageLinks.isNotEmpty()) {
-                            { x, y -> contextMenuState = ImageContextMenuState(x, y, imageLinks) }
+                            { x, y, trigger -> contextMenuState = ImageContextMenuState(x, y, imageLinks, trigger) }
                         } else {
                             null
                         },

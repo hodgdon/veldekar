@@ -19,15 +19,20 @@ import com.varabyte.kobweb.compose.ui.modifiers.minWidth
 import com.varabyte.kobweb.compose.ui.modifiers.objectFit
 import com.varabyte.kobweb.compose.ui.modifiers.overflow
 import com.varabyte.kobweb.compose.ui.modifiers.padding
+import com.varabyte.kobweb.compose.ui.modifiers.position
 import com.varabyte.kobweb.compose.ui.modifiers.textDecorationLine
 import com.varabyte.kobweb.compose.ui.modifiers.width
+import com.varabyte.kobweb.compose.ui.modifiers.zIndex
+import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint.MD
 import com.varabyte.kobweb.silk.theme.colors.palette.color
 import com.varabyte.kobweb.silk.theme.colors.palette.toPalette
+import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.keywords.auto
+import org.jetbrains.compose.web.css.percent
 import org.jetbrains.compose.web.css.px
 
 /**
@@ -38,6 +43,7 @@ import org.jetbrains.compose.web.css.px
 val SessionListItemContainerStyle = CssStyle {
     base {
         Modifier
+            .position(Position.Relative)
             .fillMaxWidth()
             .display(Flex)
             .flexDirection(Column)
@@ -58,9 +64,9 @@ val SessionListItemContainerStyle = CssStyle {
 }
 
 /**
- * Style for the session list item image.
+ * Style for the session list item image container.
  * On small screens: full width, auto height to preserve aspect ratio
- * On medium+ screens: fixed size with cover
+ * On medium+ screens: fixed size box
  */
 val SessionListItemImageStyle = CssStyle {
     base {
@@ -75,6 +81,48 @@ val SessionListItemImageStyle = CssStyle {
             .height(10.cssRem)
             .objectFit(Cover)
             .flexShrink(0f)
+    }
+}
+
+/**
+ * Style for the inner <img> inside [SessionListItemImageStyle].
+ */
+val SessionListItemImgElementStyle = CssStyle {
+    base {
+        Modifier
+            .fillMaxWidth()
+            .height(auto)
+            .objectFit(Contain)
+    }
+    MD {
+        Modifier
+            .fillMaxWidth()
+            .height(100.percent)
+            .objectFit(Cover)
+    }
+}
+
+/**
+ * Style for the session card link wrapping the text column with a stretched-link ::after overlay.
+ */
+val SessionListItemLinkStyle = CssStyle {
+    base {
+        Modifier
+            .fillMaxWidth()
+            .minWidth(0.px)
+            .textDecorationLine(None)
+    }
+    MD {
+        Modifier.flexGrow(1f)
+    }
+    cssRule("::after") {
+        Modifier
+            .position(Position.Absolute)
+            .styleModifier {
+                property("content", "\"\"")
+                property("inset", "0")
+            }
+            .zIndex(1)
     }
 }
 
