@@ -167,7 +167,7 @@ class ImageContextMenuE2eTest {
         }
 
     @Test
-    fun mobileSpellsLongPressOpensBottomSheetWithoutExpandingAccordion() =
+    fun mobileSpellsLongPressOpensBottomSheetWithoutNavigating() =
         openPage(browser, PageOptions(width = 390, height = 844, hasTouch = true)) { page, recorder ->
             page.navigate("${server.baseUrl}/spells")
             val firstThumb = page.locator("main img").first()
@@ -191,7 +191,8 @@ class ImageContextMenuE2eTest {
                 page.waitForTimeout(200.0)
 
                 assertTrue(dialog.isVisible(), "Bottom sheet closed on finger lift")
-                assertEquals(0, page.locator("text=Casting Time").count(), "Long press accidentally toggled spell")
+                assertEquals("/spells", page.evaluate("() => window.location.pathname"))
+                assertEquals(0, page.locator("text=Casting Time").count(), "Long press accidentally expanded spell")
 
                 dialog.locator("button[aria-label='Close image menu']").click()
                 dialog.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
@@ -199,11 +200,12 @@ class ImageContextMenuE2eTest {
                 dispatchTouch(cdp, "touchStart", cx, cy)
                 page.waitForTimeout(60.0)
                 dispatchTouch(cdp, "touchEnd", cx, cy)
+                page.waitForFunction("() => /^\\/spell-[a-z0-9-]+$/.test(window.location.pathname)")
                 page.locator("text=Casting Time").first().waitFor()
             } finally {
                 cdp.detach()
             }
-            recorder.assertNoErrors("mobileSpellsLongPressOpensBottomSheetWithoutExpandingAccordion")
+            recorder.assertNoErrors("mobileSpellsLongPressOpensBottomSheetWithoutNavigating")
         }
 
     @Test
