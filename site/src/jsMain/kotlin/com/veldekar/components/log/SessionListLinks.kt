@@ -11,8 +11,8 @@ import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.silk.components.layout.HorizontalDivider
 import com.veldekar.components.widgets.ImageContextMenu
 import com.veldekar.components.widgets.ImageContextMenuState
-import com.veldekar.components.widgets.ImageContextMenuTrigger
 import com.veldekar.components.widgets.ImageMenuItem
+import com.veldekar.data.LogData
 
 /**
  * SessionListLinks renders a list of links to each session page.
@@ -23,48 +23,46 @@ import com.veldekar.components.widgets.ImageMenuItem
 @Composable
 fun SessionListLinks(reverseChronological: Boolean = true) {
     val orderedSessions = if (reverseChronological) {
-        sessions.reversed()
+        LogData.sessions.reversed()
     } else {
-        sessions
+        LogData.sessions
     }
     var contextMenuState by remember { mutableStateOf<ImageContextMenuState?>(null) }
 
     Column(Modifier.fillMaxWidth()) {
         orderedSessions.forEachIndexed { index, session ->
-            when (session) {
-                is SessionListData.Simple -> {
-                    SimpleSessionListItem(session.path, session.date, session.veldekarDates)
-                }
-                is SessionListData.Full -> {
-                    val imageLinks = buildList {
-                        if (session.fullImageUrl.isNotEmpty()) {
-                            add(ImageMenuItem(label = "Full Sized Image", url = session.fullImageUrl))
-                        }
-                        session.additionalImages.forEach { additional ->
-                            add(ImageMenuItem(label = additional.label, url = additional.url))
-                        }
+            if (!session.hasCardContent) {
+                SimpleSessionListItem(session.path, session.date, session.veldekarDates)
+            } else {
+                val imageLinks = buildList {
+                    val fullImageUrl = session.ogImage.orEmpty()
+                    if (fullImageUrl.isNotEmpty()) {
+                        add(ImageMenuItem(label = "Full Sized Image", url = fullImageUrl))
                     }
-                    SessionListItem(
-                        path = session.path,
-                        title = session.title,
-                        description = session.description,
-                        imageUrl = session.imageUrl,
-                        imageWidth = session.imageWidth,
-                        imageHeight = session.imageHeight,
-                        date = session.date,
-                        veldekarDates = session.veldekarDates,
-                        isAiText = session.isAiText,
-                        isAiImage = session.isAiImage,
-                        aiHint = session.aiHint,
-                        eagerImage = index < 3,
-                        highPriorityImage = index == 0,
-                        onImageContextMenu = if (imageLinks.isNotEmpty()) {
-                            { x, y, trigger -> contextMenuState = ImageContextMenuState(x, y, imageLinks, trigger) }
-                        } else {
-                            null
-                        },
-                    )
+                    session.additionalImages.forEach { additional ->
+                        add(ImageMenuItem(label = additional.label, url = additional.url))
+                    }
                 }
+                SessionListItem(
+                    path = session.path,
+                    title = session.title,
+                    description = session.cardDescription,
+                    imageUrl = session.cardImageUrl,
+                    imageWidth = session.cardImageWidth,
+                    imageHeight = session.cardImageHeight,
+                    date = session.date,
+                    veldekarDates = session.veldekarDates,
+                    isAiText = session.isAiText,
+                    isAiImage = session.isAiImage,
+                    aiHint = session.aiHint,
+                    eagerImage = index < 3,
+                    highPriorityImage = index == 0,
+                    onImageContextMenu = if (imageLinks.isNotEmpty()) {
+                        { x, y, trigger -> contextMenuState = ImageContextMenuState(x, y, imageLinks, trigger) }
+                    } else {
+                        null
+                    },
+                )
             }
             if (index < orderedSessions.size - 1) {
                 HorizontalDivider()

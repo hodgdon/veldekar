@@ -21,11 +21,3 @@ internal fun JsonLog.DndSession.routePath(): String {
 }
 
 internal fun JsonLog.DndSession.markdownFileName(): String = route() + ".md"
-
-internal fun JsonLog.DndSession.dayMarkdownFileName(dayIndex: Int): String {
-    return "components/logs/Log_${dateFormat.format(date)}_Day_${dayIndex + 1}.md"
-}
-
-internal fun JsonLog.DndSession.dayMarkdownComponentName(dayIndex: Int): String {
-    return "Log_${dateFormat.format(date)}_Day_${dayIndex + 1}"
-}

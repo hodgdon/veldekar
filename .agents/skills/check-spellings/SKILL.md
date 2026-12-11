@@ -40,4 +40,4 @@ This skill guides you through checking and fixing known proper-noun misspellings
    - Re-run `python3 scripts/check_spellings.py` to confirm `0` misspellings remain.
    - Review `git diff` to ensure only expected human-facing text changed.
    - If `docs/canonical_spellings.csv` (or `veldekar.geojson`, `gods.json`, `guilds.json`) changed, run `./gradlew :site:generateIdeaDictionary` to update `.idea/dictionaries/veldekar.dic`.
-   - If JSON or Kotlin files changed, run `./gradlew :build-logic:test :site:generateLogMarkdown :site:generateLoreMarkdown` to verify generated site content builds cleanly.
+   - If JSON or Kotlin files changed, run `./gradlew :build-logic:test :site:generateLogData :site:generateLoreData` to verify generated site content builds cleanly.

@@ -15,112 +15,48 @@ import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import java.io.File
 
-abstract class GenerateLogMarkdownTask : DefaultTask() {
+@CacheableTask
+abstract class GenerateLogDataTask : DefaultTask() {
     @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val inputFile: RegularFileProperty
 
     @get:InputFile
     @get:Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val logAiJsonFile: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val imagesJsonFile: RegularFileProperty
+
+    @get:InputFile
+    @get:Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val dimensionsJson: RegularFileProperty
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
     @TaskAction
     fun generate() {
+        val imageDimensions = dimensionsJson.orNull?.asFile?.inputStream()?.use { stream ->
+            Json.decodeFromStream<Map<String, ImageDimension>>(stream)
+        } ?: emptyMap()
+
         val jsonText = inputFile.get().asFile.readText()
-        val aiJsonText = logAiJsonFile.orNull?.asFile?.takeIf { it.exists() }?.readText()
+        val aiJsonText = logAiJsonFile.orNull?.asFile?.takeIf { file -> file.exists() }?.readText()
+        val imagesJsonText = imagesJsonFile.get().asFile.readText()
+        val jsonReader = LogJsonReader()
+        val jsonLog = jsonReader.parseLogText(jsonText, aiJsonText)
+        val imagesMetadata = jsonReader.parseImages(imagesJsonText)
+
         val outputDirFile = outputDir.get().asFile
+        outputDirFile.deleteRecursively()
         outputDirFile.mkdirs()
 
-        val generated = LogToMarkdownConverter().convert(jsonText, aiJsonText)
-        for ((filename, content) in generated) {
-            val outputFile = File(outputDirFile, filename)
-            outputFile.parentFile.mkdirs()
-            if (outputFile.exists()) {
-                outputFile.writeText(content)
-            } else {
-                outputFile.createNewFile()
-                outputFile.writeText(content)
-            }
-            logger.info("Generated $filename")
-        }
-    }
-}
-
-abstract class GenerateSessionListComposableTask : DefaultTask() {
-    @get:InputFile
-    abstract val inputFile: RegularFileProperty
-
-    @get:InputFile
-    @get:Optional
-    abstract val logAiJsonFile: RegularFileProperty
-
-    @get:InputFile
-    abstract val imagesJsonFile: RegularFileProperty
-
-    @get:InputFile
-    @get:Optional
-    abstract val dimensionsJson: RegularFileProperty
-
-    @get:OutputDirectory
-    abstract val outputDir: DirectoryProperty
-
-    @TaskAction
-    fun generate() {
-        val imageDimensions = dimensionsJson.orNull?.asFile?.inputStream()?.use {
-            Json.decodeFromStream<Map<String, ImageDimension>>(it)
-        } ?: emptyMap()
-
-        val jsonText = inputFile.get().asFile.readText()
-        val aiJsonText = logAiJsonFile.orNull?.asFile?.takeIf { it.exists() }?.readText()
-        val imagesJsonText = imagesJsonFile.get().asFile.readText()
-        val jsonReader = LogJsonReader()
-        val jsonLog = jsonReader.parseLogText(jsonText, aiJsonText)
-        val imagesMetadata = jsonReader.parseImages(imagesJsonText)
-
-        val outputDirFile = outputDir.get().asFile
-
-        SessionListComposableGenerator().generate(jsonLog, imagesMetadata, outputDirFile, imageDimensions)
-        logger.info("Generated SessionListLinks.kt")
-    }
-}
-
-abstract class GenerateSessionPagesTask : DefaultTask() {
-    @get:InputFile
-    abstract val inputFile: RegularFileProperty
-
-    @get:InputFile
-    @get:Optional
-    abstract val logAiJsonFile: RegularFileProperty
-
-    @get:InputFile
-    abstract val imagesJsonFile: RegularFileProperty
-
-    @get:InputFile
-    @get:Optional
-    abstract val dimensionsJson: RegularFileProperty
-
-    @get:OutputDirectory
-    abstract val outputDir: DirectoryProperty
-
-    @TaskAction
-    fun generate() {
-        val imageDimensions = dimensionsJson.orNull?.asFile?.inputStream()?.use {
-            Json.decodeFromStream<Map<String, ImageDimension>>(it)
-        } ?: emptyMap()
-
-        val jsonText = inputFile.get().asFile.readText()
-        val aiJsonText = logAiJsonFile.orNull?.asFile?.takeIf { it.exists() }?.readText()
-        val imagesJsonText = imagesJsonFile.get().asFile.readText()
-        val jsonReader = LogJsonReader()
-        val jsonLog = jsonReader.parseLogText(jsonText, aiJsonText)
-        val imagesMetadata = jsonReader.parseImages(imagesJsonText)
-
-        val outputDirFile = outputDir.get().asFile
-
-        SessionPageComposableGenerator().generate(jsonLog, imagesMetadata, outputDirFile, imageDimensions)
-        logger.info("Generated Session Pages and All Log Page")
+        LogDataGenerator().generate(jsonLog, imagesMetadata, outputDirFile, imageDimensions)
+        logger.info("Generated LogData.kt and SessionRoutes.kt")
     }
 }
 
@@ -167,7 +103,7 @@ abstract class GenerateChartCodeTask : DefaultTask() {
     @TaskAction
     fun generate() {
         val jsonText = inputFile.get().asFile.readText()
-        val aiJsonText = logAiJsonFile.orNull?.asFile?.takeIf { it.exists() }?.readText()
+        val aiJsonText = logAiJsonFile.orNull?.asFile?.takeIf { file -> file.exists() }?.readText()
         val jsonReader = LogJsonReader()
         val jsonLog = jsonReader.parseLogText(jsonText, aiJsonText)
 

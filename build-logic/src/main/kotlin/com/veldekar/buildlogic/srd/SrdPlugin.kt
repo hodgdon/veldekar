@@ -1,7 +1,5 @@
 package com.veldekar.buildlogic.srd
 
-import com.varabyte.kobweb.gradle.core.extensions.KobwebBlock
-import com.varabyte.kobwebx.gradle.markdown.MarkdownBlock
 import com.veldekar.buildlogic.image.MeasureImageDimensionsTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -35,8 +33,7 @@ abstract class SrdPlugin : Plugin<Project> {
                     layout.projectDirectory.dir("src/jsMain/resources/public/images"),
                     layout.projectDirectory.dir("src/jsMain/resources/public/ai")
                 )
-                markdownOutputDir.convention(layout.buildDirectory.dir("generated/srd/markdown"))
-                composableOutputDir.convention(layout.buildDirectory.dir("generated/srd/kotlin"))
+                srdKotlinOutputDir.convention(layout.buildDirectory.dir("generated/srd/kotlin"))
                 smallImagesOutputDir.convention(layout.buildDirectory.dir("generated/smallSpellImages/resources"))
             }
 
@@ -50,14 +47,8 @@ abstract class SrdPlugin : Plugin<Project> {
                 )
             }
 
-            extension.srdSpellsJson.convention(downloadSrdDataTask.flatMap { it.spellsJson })
-            extension.srdAbilityScoresJson.convention(downloadSrdDataTask.flatMap { it.abilityScoresJson })
-
-            val generateMarkdownTask = tasks.register<GenerateSrdMarkdownTask>("generateSrdMarkdown") {
-                spellsJson.convention(extension.spellsJson)
-                srdSpellsJson.convention(extension.srdSpellsJson)
-                outputDir.convention(extension.markdownOutputDir)
-            }
+            extension.srdSpellsJson.convention(downloadSrdDataTask.flatMap { task -> task.spellsJson })
+            extension.srdAbilityScoresJson.convention(downloadSrdDataTask.flatMap { task -> task.abilityScoresJson })
 
             val generateSmallSpellImagesTask = tasks.register<GenerateSmallSpellImagesTask>("generateSmallSpellImages") {
                 spellsJson.convention(extension.spellsJson)
@@ -69,32 +60,26 @@ abstract class SrdPlugin : Plugin<Project> {
             val measureTask = tasks.register<MeasureImageDimensionsTask>("measureSrdImageDimensions") {
                 imageDirectories.from(
                     extension.imageDirectories,
-                    generateSmallSpellImagesTask.flatMap { it.outputDir.dir("public") }
+                    generateSmallSpellImagesTask.flatMap { task -> task.outputDir.dir("public") }
                 )
                 rootDirectory.set(layout.projectDirectory.dir(".."))
                 outputFile.set(layout.buildDirectory.file("image-dimensions-srd.json"))
             }
 
-            val generateComposablesTask = tasks.register<GenerateSrdComposablesTask>("generateSrdComposables") {
+            val generateSrdDataTask = tasks.register<GenerateSrdDataTask>("generateSrdData") {
                 spellsJson.convention(extension.spellsJson)
                 spellsAiJson.convention(extension.spellsAiJson)
                 srdSpellsJson.convention(extension.srdSpellsJson)
                 abilityScoresJson.convention(extension.srdAbilityScoresJson)
-                dimensionsJson.set(measureTask.flatMap { it.outputFile })
-                outputDir.convention(extension.composableOutputDir)
+                dimensionsJson.set(measureTask.flatMap { task -> task.outputFile })
+                outputDir.convention(extension.srdKotlinOutputDir)
             }
 
             afterEvaluate {
                 val kotlinExtension = extensions.getByName<KotlinMultiplatformExtension>("kotlin")
                 val jsMainSourceSet = kotlinExtension.sourceSets.findByName("jsMain")
-                jsMainSourceSet?.kotlin?.srcDir(generateComposablesTask)
-                jsMainSourceSet?.resources?.srcDir(generateSmallSpellImagesTask.flatMap { it.outputDir })
-            }
-
-            pluginManager.withPlugin("com.varabyte.kobwebx.markdown") {
-                val kobwebBlock = extensions.getByName<KobwebBlock>("kobweb")
-                val markdownBlock = kobwebBlock.extensions.getByName<MarkdownBlock>("markdown")
-                markdownBlock.addSource(generateMarkdownTask, "com.veldekar")
+                jsMainSourceSet?.kotlin?.srcDir(generateSrdDataTask)
+                jsMainSourceSet?.resources?.srcDir(generateSmallSpellImagesTask.flatMap { task -> task.outputDir })
             }
         }
     }
@@ -109,7 +94,6 @@ abstract class SrdExtension {
     abstract val srdAbilityScoresJson: RegularFileProperty
     abstract val assetsDir: DirectoryProperty
     abstract val imageDirectories: ConfigurableFileCollection
-    abstract val markdownOutputDir: DirectoryProperty
-    abstract val composableOutputDir: DirectoryProperty
+    abstract val srdKotlinOutputDir: DirectoryProperty
     abstract val smallImagesOutputDir: DirectoryProperty
 }

@@ -45,10 +45,9 @@ class LoreMarkdownGeneratorTest {
     }
 
     @Test
-    fun generatesSplitHistoryGodsAndGuildsMarkdownFiles(@TempDir outputDir: File) {
+    fun generatesLoreDataWithHistoryGodsAndGuildMapLinks(@TempDir outputDir: File) {
         val jsonDir = locateSiteJsonDir()
-        val staleAboutFile = File(outputDir, "About.md").apply { writeText("stale") }
-        generateLoreMarkdown(
+        LoreDataGenerator.generate(
             historyFile = File(jsonDir, "history.json"),
             godsFile = File(jsonDir, "gods.json"),
             guildsFile = File(jsonDir, "guilds.json"),
@@ -56,47 +55,21 @@ class LoreMarkdownGeneratorTest {
             outputDir = outputDir,
         )
 
-        assertTrue(!staleAboutFile.exists(), "Expected stale About.md to be removed")
+        val loreDataFile = File(outputDir, "com/veldekar/data/LoreData.kt")
+        assertTrue(loreDataFile.isFile, "Expected LoreData.kt to be generated")
 
-        val historyFile = File(outputDir, "History.md")
-        val godsFile = File(outputDir, "Gods.md")
-        val guildsFile = File(outputDir, "Guilds.md")
-        assertTrue(historyFile.isFile, "Expected History.md to be generated")
-        assertTrue(godsFile.isFile, "Expected Gods.md to be generated")
-        assertTrue(guildsFile.isFile, "Expected Guilds.md to be generated")
-
-        val historyContent = historyFile.readText()
-        assertTrue(historyContent.contains("layout: .components.layouts.LoreMarkdownLayout"))
-        assertTrue(historyContent.contains("title: History"))
-        assertTrue(historyContent.contains("ogImage: ai/history-preview.webp"))
-        assertTrue(historyContent.contains("## First Age"))
-
-        val godsContent = godsFile.readText()
-        assertTrue(godsContent.contains("layout: .components.layouts.LoreMarkdownLayout"))
-        assertTrue(godsContent.contains("title: Gods"))
-        assertTrue(godsContent.contains("ogImage: ai/gods-preview.webp"))
-        assertTrue(godsContent.contains("| Alignment | Name | Title |"))
-
-        val guildsContent = guildsFile.readText()
-        assertTrue(guildsContent.contains("layout: .components.layouts.LoreMarkdownLayout"))
-        assertTrue(guildsContent.contains("title: Guilds"))
-        assertTrue(guildsContent.contains("ogImage: ai/guilds-preview.webp"))
-        assertTrue(guildsContent.contains("[Viben](/map?city=Viben), [Ninesh](/map?country=Ninesh), Veldekar"))
-        assertTrue(
-            guildsContent.contains(
-                "[Dorvid](/map?city=Dorvid), [Dorvidian Empire](/map?country=Dorvidian%20Empire), Western Veldekar"
-            )
-        )
-        assertTrue(
-            guildsContent.contains(
-                "[Adom](/map?city=Adom), [Nirten Province](/map?country=Nirten%20Province), Veldekar"
-            )
-        )
-        assertTrue(
-            guildsContent.contains(
-                "[Toadbottom](/map?city=Toadbottom), [Corrigan Province](/map?country=Corrigan%20Province), Veldekar"
-            )
-        )
+        val content = loreDataFile.readText()
+        assertTrue(content.contains("id = \"first-age\""))
+        assertTrue(content.contains("title = \"First Age\""))
+        assertTrue(content.contains("GodRow(alignment = \"Good\", name = \"Idril\""))
+        assertTrue(content.contains("id = \"magic-guilds\""))
+        assertTrue(content.contains("GuildHqSegment(\"Viben\", \"/map?city=Viben\")"))
+        assertTrue(content.contains("GuildHqSegment(\"Ninesh\", \"/map?country=Ninesh\")"))
+        assertTrue(content.contains("GuildHqSegment(\"Dorvidian Empire\", \"/map?country=Dorvidian%20Empire\")"))
+        assertTrue(content.contains("GuildHqSegment(\"Adom\", \"/map?city=Adom\")"))
+        assertTrue(content.contains("GuildHqSegment(\"Nirten Province\", \"/map?country=Nirten%20Province\")"))
+        assertTrue(content.contains("GuildHqSegment(\"Toadbottom\", \"/map?city=Toadbottom\")"))
+        assertTrue(content.contains("GuildHqSegment(\"Corrigan Province\", \"/map?country=Corrigan%20Province\")"))
     }
 
     @Test
