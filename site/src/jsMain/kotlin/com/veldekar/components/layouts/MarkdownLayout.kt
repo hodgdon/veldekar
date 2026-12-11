@@ -37,10 +37,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.top
 import com.varabyte.kobweb.compose.ui.modifiers.zIndex
 import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.core.PageContext
-import com.varabyte.kobweb.core.data.add
 import com.varabyte.kobweb.core.data.getValue
-import com.varabyte.kobweb.core.init.InitRoute
-import com.varabyte.kobweb.core.init.InitRouteContext
 import com.varabyte.kobweb.core.layout.Layout
 import com.varabyte.kobweb.silk.components.text.SpanText
 import com.varabyte.kobweb.silk.style.CssStyle
@@ -48,13 +45,11 @@ import com.varabyte.kobweb.silk.style.toAttrs
 import com.varabyte.kobweb.silk.theme.colors.palette.background
 import com.varabyte.kobweb.silk.theme.colors.palette.color
 import com.varabyte.kobweb.silk.theme.colors.palette.toPalette
-import com.varabyte.kobwebx.markdown.markdown
 import com.veldekar.components.widgets.BookmarkMenu
 import com.veldekar.components.widgets.IconButton
 import com.veldekar.data.TimelineData
 import com.veldekar.toSitePalette
 import kotlinx.browser.window
-import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.css.cssRem
@@ -214,25 +209,6 @@ val LogMarkdownStyle = CssStyle {
             .height(auto)
             .display(DisplayStyle.Block)
     }
-}
-
-@InitRoute
-fun initMarkdownLayouts(ctx: InitRouteContext) {
-    val markdown = ctx.markdown!!
-    val title = markdown.frontMatter["title"]?.singleOrNull()
-    require(title != null) { "Markdown file must set \"title\" in frontmatter" }
-
-    val isoDate = markdown.frontMatter["isoDate"]?.singleOrNull()
-    val date = isoDate?.let { LocalDate.parse(it) }
-    val ogTitle = markdown.frontMatter["ogTitle"]?.singleOrNull()
-    val ogDescription = markdown.frontMatter["ogDescription"]?.singleOrNull()
-    val ogImage = markdown.frontMatter["ogImage"]?.singleOrNull()
-    val ogImageWidth = markdown.frontMatter["ogImageWidth"]?.singleOrNull()?.toIntOrNull()
-    val ogImageHeight = markdown.frontMatter["ogImageHeight"]?.singleOrNull()?.toIntOrNull()
-    val ogImageAlt = markdown.frontMatter["ogImageAlt"]?.singleOrNull()
-    val isModal = markdown.frontMatter["isModal"]?.singleOrNull()?.toBoolean() ?: false
-
-    ctx.data.add(PageLayoutData(title, date, ogTitle, ogDescription, ogImage, ogImageWidth, ogImageHeight, ogImageAlt, isModal = isModal))
 }
 
 @Composable

@@ -24,10 +24,12 @@ kotlin {
 
 dependencies {
     compileOnly(libs.kotlin.gradlePlugin)
-    compileOnly(libs.kobwebx.gradle.markdown)
     compileOnly(libs.kobweb.gradle.application)
     compileOnly(libs.jetbrains.annotations)
 
+    implementation(libs.commonmark)
+    implementation(libs.commonmark.ext.autolink)
+    implementation(libs.commonmark.ext.gfm.tables)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinpoet)

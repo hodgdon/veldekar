@@ -1,7 +1,5 @@
 package com.veldekar.buildlogic.log
 
-import com.varabyte.kobweb.gradle.core.extensions.KobwebBlock
-import com.varabyte.kobwebx.gradle.markdown.MarkdownBlock
 import com.veldekar.buildlogic.image.MeasureImageDimensionsTask
 import com.veldekar.buildlogic.image.OptimizeSvgsTask
 import com.veldekar.buildlogic.image.SvgPlugin
@@ -23,20 +21,18 @@ abstract class LogPlugin : Plugin<Project> {
                 logAiJsonFile.convention(layout.projectDirectory.file("src/json/log-ai.json"))
                 imagesJsonFile.convention(layout.projectDirectory.file("src/json/images.json"))
                 bookmarksJsonFile.convention(layout.projectDirectory.file("src/json/bookmarks.json"))
-                outputDir.convention(layout.buildDirectory.dir("generated/generateLogMarkdown/markdown"))
                 assetsDir.convention(layout.projectDirectory.dir("src/jsMain/resources/public"))
                 imageDirectories.from(
                     layout.projectDirectory.dir("src/jsMain/resources/public/images"),
                     layout.projectDirectory.dir("src/jsMain/resources/public/ai")
                 )
-                composableOutputDir.convention(layout.buildDirectory.dir("generated/generateSessionListComposable/kotlin"))
+                logDataOutputDir.convention(layout.buildDirectory.dir("generated/logData/kotlin"))
                 bookmarksOutputDir.convention(layout.buildDirectory.dir("generated/generateBookmarks/kotlin"))
                 fullChronicleMarkdownOutputDir.convention(
                     layout.buildDirectory.dir("generated/fullChronicleMarkdown/resources")
                 )
                 chartCodeOutputDir.convention(layout.buildDirectory.dir("generated/chartCode/kotlin"))
                 chartImageOutputDir.convention(layout.buildDirectory.dir("generated/chartCode/resources"))
-                sessionPagesOutputDir.convention(layout.buildDirectory.dir("generated/sessionPages/kotlin"))
                 smallImagesOutputDir.convention(layout.buildDirectory.dir("generated/smallLogImages/resources"))
             }
 
@@ -65,7 +61,7 @@ abstract class LogPlugin : Plugin<Project> {
             val measureTask = tasks.register<MeasureImageDimensionsTask>("measureLogImageDimensions") {
                 imageDirectories.from(
                     extension.imageDirectories,
-                    generateSmallLogImagesTask.flatMap { it.outputDir.dir("public") }
+                    generateSmallLogImagesTask.flatMap { task -> task.outputDir.dir("public") }
                 )
                 rootDirectory.set(layout.projectDirectory.dir(".."))
                 outputFile.set(layout.buildDirectory.file("image-dimensions-log.json"))
@@ -77,42 +73,26 @@ abstract class LogPlugin : Plugin<Project> {
                     dependsOn(validateAssetNamesTask)
                 }
                 validateTask.configure {
-                    additionalAssetDirectories.from(optimizeSvgsTask.flatMap { it.outputDir.dir("public") })
+                    additionalAssetDirectories.from(optimizeSvgsTask.flatMap { task -> task.outputDir.dir("public") })
                     dependsOn(optimizeSvgsTask)
                 }
                 measureTask.configure {
-                    imageDirectories.from(optimizeSvgsTask.flatMap { it.outputDir.dir("public") })
+                    imageDirectories.from(optimizeSvgsTask.flatMap { task -> task.outputDir.dir("public") })
                 }
             }
 
-            tasks.register<GenerateLogMarkdownTask>("generateLogMarkdown") {
-                inputFile.convention(extension.inputFile)
-                logAiJsonFile.convention(extension.logAiJsonFile)
-                outputDir.convention(extension.outputDir)
-                dependsOn(validateTask)
-            }
-
-            val generateSessionListTask = tasks.register<GenerateSessionListComposableTask>(
-                "generateSessionListComposable"
-            ) {
+            val generateLogDataTask = tasks.register<GenerateLogDataTask>("generateLogData") {
                 inputFile.convention(extension.inputFile)
                 logAiJsonFile.convention(extension.logAiJsonFile)
                 imagesJsonFile.convention(extension.imagesJsonFile)
-                dimensionsJson.set(measureTask.flatMap { it.outputFile })
-                outputDir.convention(extension.composableOutputDir)
+                dimensionsJson.set(measureTask.flatMap { task -> task.outputFile })
+                outputDir.convention(extension.logDataOutputDir)
+                dependsOn(validateTask)
             }
 
             val generateBookmarksTask = tasks.register<GenerateBookmarksTask>("generateBookmarks") {
                 bookmarksJsonFile.convention(extension.bookmarksJsonFile)
                 outputDir.convention(extension.bookmarksOutputDir)
-            }
-
-            val generateSessionPagesTask = tasks.register<GenerateSessionPagesTask>("generateSessionPages") {
-                inputFile.convention(extension.inputFile)
-                logAiJsonFile.convention(extension.logAiJsonFile)
-                imagesJsonFile.convention(extension.imagesJsonFile)
-                dimensionsJson.set(measureTask.flatMap { it.outputFile })
-                outputDir.convention(extension.sessionPagesOutputDir)
             }
 
             val generateFullChronicleMarkdownTask = tasks.register<GenerateFullChronicleMarkdownTask>(
@@ -133,24 +113,16 @@ abstract class LogPlugin : Plugin<Project> {
             afterEvaluate {
                 val kotlinExtension = extensions.getByName<KotlinMultiplatformExtension>("kotlin")
                 val jsMainSourceSet = kotlinExtension.sourceSets.findByName("jsMain")
-                jsMainSourceSet?.kotlin?.srcDir(generateSessionListTask)
+                jsMainSourceSet?.kotlin?.srcDir(generateLogDataTask)
                 jsMainSourceSet?.kotlin?.srcDir(generateBookmarksTask)
-                jsMainSourceSet?.resources?.srcDir(generateFullChronicleMarkdownTask.flatMap { it.outputDir })
-                jsMainSourceSet?.kotlin?.srcDir(generateChartCodeTask.flatMap { it.outputDir })
-                jsMainSourceSet?.resources?.srcDir(generateChartCodeTask.flatMap { it.imageOutputDir })
-                jsMainSourceSet?.resources?.srcDir(generateSmallLogImagesTask.flatMap { it.outputDir })
-                jsMainSourceSet?.kotlin?.srcDir(generateSessionPagesTask)
+                jsMainSourceSet?.resources?.srcDir(generateFullChronicleMarkdownTask.flatMap { task -> task.outputDir })
+                jsMainSourceSet?.kotlin?.srcDir(generateChartCodeTask.flatMap { task -> task.outputDir })
+                jsMainSourceSet?.resources?.srcDir(generateChartCodeTask.flatMap { task -> task.imageOutputDir })
+                jsMainSourceSet?.resources?.srcDir(generateSmallLogImagesTask.flatMap { task -> task.outputDir })
 
-                tasks.matching { it.name == "check" || it.name == "jsProcessResources" }.configureEach {
+                tasks.matching { task -> task.name == "check" || task.name == "jsProcessResources" }.configureEach {
                     dependsOn(validateAssetNamesTask)
                 }
-            }
-
-            pluginManager.withPlugin("com.varabyte.kobwebx.markdown") {
-                val kobwebBlock = extensions.getByName<KobwebBlock>("kobweb")
-                val markdownBlock = kobwebBlock.extensions.getByName<MarkdownBlock>("markdown")
-                markdownBlock.addSource(tasks.named("generateLogMarkdown"), "com.veldekar")
-                logger.info("Registered generateLogMarkdown task as a Kobweb markdown source")
             }
         }
     }
@@ -161,14 +133,12 @@ abstract class LogExtension {
     abstract val logAiJsonFile: RegularFileProperty
     abstract val imagesJsonFile: RegularFileProperty
     abstract val bookmarksJsonFile: RegularFileProperty
-    abstract val outputDir: DirectoryProperty
     abstract val assetsDir: DirectoryProperty
     abstract val imageDirectories: ConfigurableFileCollection
-    abstract val composableOutputDir: DirectoryProperty
+    abstract val logDataOutputDir: DirectoryProperty
     abstract val bookmarksOutputDir: DirectoryProperty
     abstract val fullChronicleMarkdownOutputDir: DirectoryProperty
     abstract val chartCodeOutputDir: DirectoryProperty
     abstract val chartImageOutputDir: DirectoryProperty
-    abstract val sessionPagesOutputDir: DirectoryProperty
     abstract val smallImagesOutputDir: DirectoryProperty
 }

@@ -1,6 +1,4 @@
 import com.varabyte.kobweb.gradle.application.util.configAsKobwebApplication
-import com.varabyte.kobwebx.gradle.markdown.handlers.SilkCalloutBlockquoteHandler
-import com.varabyte.kobwebx.gradle.markdown.handlers.SilkCalloutTypes
 import kotlinx.html.meta
 import kotlinx.html.script
 import kotlinx.html.unsafe
@@ -10,7 +8,6 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kobweb.application)
-    alias(libs.plugins.kobwebx.markdown)
     alias(libs.plugins.veldekar.kmp)
     alias(libs.plugins.veldekar.log)
     alias(libs.plugins.veldekar.lore)
@@ -52,14 +49,6 @@ kobweb {
             }
         }
     }
-
-    markdown {
-        imports.add("com.veldekar.components.widgets.LocalizedSessionDate")
-        imports.add("com.veldekar.components.widgets.InvertibleImage")
-        handlers.blockquote = SilkCalloutBlockquoteHandler(
-            types = SilkCalloutTypes + mapOf("DND" to ".components.widgets.DndCalloutType")
-        )
-    }
 }
 
 kotlin {
@@ -75,7 +64,6 @@ kotlin {
             // This default template uses built-in SVG icons, but what's available is limited.
             // Uncomment the following if you want access to a large set of font-awesome icons:
             // implementation(libs.silk.icons.fa)
-            implementation(libs.kobwebx.markdown)
             implementation(npm("leaflet", libs.versions.leaflet.get()))
         }
     }

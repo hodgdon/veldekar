@@ -110,7 +110,7 @@ class SrdGenerationTest {
     }
 
     @Test
-    fun `verify composable generation logic`() {
+    fun `verify spell repository and route generation logic`() {
         val spell = Spell("fireball", "Boom!", "images/fireball.png")
         val srdSpell = SrdSpell(
             index = "fireball",
@@ -125,19 +125,30 @@ class SrdGenerationTest {
             level = 3
         )
 
-        val imageDimensions = mapOf("images/fireball.png" to ImageDimension(400, 300))
-        val pageSpec = SrdComposableGenerator.createSpellPageSpec(spell, srdSpell, imageDimensions)
-        val listSpec = SrdComposableGenerator.createSpellsListPageSpec(listOf(spell), mapOf("fireball" to srdSpell))
+        val imageDimensions = mapOf(
+            "images/fireball.png" to ImageDimension(400, 300),
+            "images/fireball-small.png" to ImageDimension(400, 300),
+        )
+        val repoSpec = SrdDataGenerator.createSpellRepositoryFileSpec(
+            listOf(spell to srdSpell),
+            emptyMap(),
+            imageDimensions,
+        )
+        val routesSpec = SrdDataGenerator.createSpellRoutesFileSpec(listOf(spell to srdSpell))
 
-        assertEquals("FireballPage", pageSpec.name)
-        assertEquals("com.veldekar.pages.spells", pageSpec.packageName)
+        assertEquals("SpellRepository", repoSpec.name)
+        assertEquals("com.veldekar.data", repoSpec.packageName)
 
-        val code = pageSpec.toString()
-        assertTrue(code.contains("ogImageWidth = 400"))
-        assertTrue(code.contains("ogImageHeight = 300"))
+        val repoCode = repoSpec.toString()
+        assertTrue(repoCode.contains("ogImageWidth = 400"))
+        assertTrue(repoCode.contains("ogImageHeight = 300"))
+        assertTrue(repoCode.contains("SpellComponent.VERBAL"))
 
-        assertEquals("SpellsPage", listSpec.name)
-        assertEquals("com.veldekar.pages", listSpec.packageName)
+        assertEquals("SpellRoutes", routesSpec.name)
+        assertEquals("com.veldekar.pages.spells", routesSpec.packageName)
+        val routesCode = routesSpec.toString()
+        assertTrue(routesCode.contains("""@Page(routeOverride = "/spell-fireball")"""))
+        assertTrue(routesCode.contains("SpellDetailPage(ctx, 0)"))
     }
 
     @Test
@@ -156,11 +167,12 @@ class SrdGenerationTest {
             level = 1
         )
 
-        val pageSpec = SrdComposableGenerator.createSpellPageSpec(spell, srdSpell)
-        val code = pageSpec.toString()
-        assertFalse(code.contains("ogImage ="))
-        assertFalse(code.contains("ogImageAlt ="))
-        assertFalse(code.contains("fullImage ="))
+        val repoCode = SrdDataGenerator.createSpellRepositoryFileSpec(
+            listOf(spell to srdSpell),
+            emptyMap(),
+        ).toString()
+        assertFalse(repoCode.contains("ogImage ="))
+        assertFalse(repoCode.contains("fullImage ="))
     }
 
     @Test
@@ -253,11 +265,9 @@ class SrdGenerationTest {
             )
         )
 
-        val metadataSpec = SrdComposableGenerator.createSpellMetadataSpec(iceStorm, emptyMap())
-        val code = metadataSpec.toString()
-        assertTrue(code.contains("""damageBase = "Bludgeoning 2d8 + Cold 4d6""""))
-        assertTrue(code.contains(""""4" to "2d8 + 4d6""""))
-        assertTrue(code.contains(""""5" to "3d8 + 4d6""""))
+        val meta = SrdDataGenerator.computeMetadata(iceStorm, emptyMap())
+        assertEquals("Bludgeoning 2d8 + Cold 4d6", meta.damageBase)
+        assertEquals(listOf("4" to "2d8 + 4d6", "5" to "3d8 + 4d6"), meta.damageScaling)
     }
 
     @Test
@@ -290,12 +300,11 @@ class SrdGenerationTest {
         val spells = SrdJsonReader.loadSrdSpells(file)
         val spell = spells.getValue("mass-cure-wounds")
 
-        val metadataSpec = SrdComposableGenerator.createSpellMetadataSpec(spell, emptyMap())
-        val code = metadataSpec.toString()
-        assertTrue(code.contains("""damageBase = "3d8 + MOD""""))
-        assertTrue(code.contains("""damageLabel = "Healing""""))
-        assertTrue(code.contains(""""5" to "3d8 + MOD""""))
-        assertTrue(code.contains(""""7" to "5d8 + MOD""""))
+        val meta = SrdDataGenerator.computeMetadata(spell, emptyMap())
+        assertEquals("3d8 + MOD", meta.damageBase)
+        assertEquals("Healing", meta.damageLabel)
+        assertTrue(("5" to "3d8 + MOD") in meta.damageScaling)
+        assertTrue(("7" to "5d8 + MOD") in meta.damageScaling)
     }
 
     @Test
@@ -340,13 +349,12 @@ class SrdGenerationTest {
         val spells = SrdJsonReader.loadSrdSpells(file)
         val spell = spells.getValue("flame-strike")
 
-        val metadataSpec = SrdComposableGenerator.createSpellMetadataSpec(spell, emptyMap())
-        val code = metadataSpec.toString()
-        assertTrue(code.contains("""damageBase = "Fire 4d6 + Radiant 4d6""""))
-        assertTrue(code.contains(""""5" to "4d6 + 4d6""""))
-        assertTrue(code.contains(""""6" to "(4d6 OR 5d6) + (4d6 OR 5d6)""""))
-        assertTrue(code.contains(""""7" to "(4d6 OR 6d6) + (4d6 OR 6d6)""""))
-        assertFalse(code.contains("damageLabel ="))
+        val meta = SrdDataGenerator.computeMetadata(spell, emptyMap())
+        assertEquals("Fire 4d6 + Radiant 4d6", meta.damageBase)
+        assertEquals("Damage", meta.damageLabel)
+        assertTrue(("5" to "4d6 + 4d6") in meta.damageScaling)
+        assertTrue(("6" to "(4d6 OR 5d6) + (4d6 OR 5d6)") in meta.damageScaling)
+        assertTrue(("7" to "(4d6 OR 6d6) + (4d6 OR 6d6)") in meta.damageScaling)
     }
 
     @Test
@@ -443,50 +451,22 @@ class SrdGenerationTest {
             "images/mushroom-cloud-small.webp" to ImageDimension(520, 422)
         )
 
-        val blessPageCode = SrdComposableGenerator.createSpellPageSpec(aiSpell, blessSrd, dimensions).toString()
-        assertTrue(blessPageCode.contains("""ogImage = "ai/bless.webp""""))
-        assertTrue(blessPageCode.contains("ogImageWidth = 1_200") || blessPageCode.contains("ogImageWidth = 1200"))
-        assertTrue(blessPageCode.contains("ogImageHeight = 630"))
-        assertTrue(blessPageCode.contains("""image = "ai/bless-small.webp""""))
-        assertTrue(blessPageCode.contains("""fullImage = "ai/bless.webp""""))
-        assertTrue(blessPageCode.contains("imageWidth = 520"))
-        assertTrue(blessPageCode.contains("imageHeight = 273"))
-        assertTrue(blessPageCode.contains("isAiImage = true"))
-        assertTrue(blessPageCode.contains("SpellDetailPageContainerStyle.toModifier()"))
-        assertTrue(blessPageCode.contains("""path = "/spells#bless""""))
-        assertTrue(blessPageCode.contains("UndecoratedLinkVariant.then(UncoloredLinkVariant)"))
-        assertTrue(blessPageCode.contains("SpellDetailCloseLinkStyle.toModifier()"))
-        assertTrue(blessPageCode.contains("""ariaLabel("Close and return to spells list")"""))
-
-        val fireballPageCode = SrdComposableGenerator.createSpellPageSpec(handSpell, fireballSrd, dimensions).toString()
-        assertTrue(fireballPageCode.contains("""ogImage = "images/mushroom-cloud.webp""""))
-        assertTrue(fireballPageCode.contains("""image = "images/mushroom-cloud-small.webp""""))
-        assertTrue(fireballPageCode.contains("""fullImage = "images/mushroom-cloud.webp""""))
-        assertFalse(fireballPageCode.contains("isAiImage = true"))
-        assertTrue(fireballPageCode.contains("""path = "/spells#fireball""""))
-
-        val listCode = SrdComposableGenerator.createSpellsListPageSpec(
-            listOf(aiSpell, handSpell),
-            mapOf("bless" to blessSrd, "fireball" to fireballSrd),
-            dimensions
+        val repoCode = SrdDataGenerator.createSpellRepositoryFileSpec(
+            listOf(aiSpell to blessSrd, handSpell to fireballSrd),
+            emptyMap(),
+            dimensions,
         ).toString()
-        assertTrue(listCode.contains("""image = "ai/bless-small.webp""""))
-        assertTrue(listCode.contains("""image = "images/mushroom-cloud-small.webp""""))
-        assertTrue(listCode.contains("""ImageMenuItem(label = "Full Sized Image", url = "ai/bless.webp")"""))
-        assertTrue(listCode.contains("""ImageMenuItem(label = "Full Sized Image", url = "images/mushroom-cloud.webp")"""))
-        assertTrue(listCode.contains("ImageContextMenuState("))
-        assertTrue(listCode.contains(", trigger)"))
-        assertTrue(listCode.contains("ImageContextMenu(state = menuState, onClose = { contextMenuState = null })"))
-        assertTrue(listCode.contains("isAiImage = true"))
-        assertTrue(listCode.contains("import com.veldekar.components.srd.SpellItem"))
-        assertTrue(listCode.contains("displayIfAtLeast(Breakpoint.MD)"))
-        assertTrue(listCode.contains("DisposableEffect(ctx.route.fragment)"))
-        assertTrue(listCode.contains("scrollIntoView"))
 
-        val sharedCode = SrdComposableGenerator.generateSharedComponentsSpec().toString()
-        assertTrue(sharedCode.contains("enum class SpellComponent"))
-        assertTrue(sharedCode.contains("VERBAL("))
-        assertTrue(sharedCode.contains("SOMATIC("))
-        assertTrue(sharedCode.contains("MATERIAL("))
+        assertTrue(repoCode.contains("""ogImage = "ai/bless.webp""""))
+        assertTrue(repoCode.contains("ogImageWidth = 1_200") || repoCode.contains("ogImageWidth = 1200"))
+        assertTrue(repoCode.contains("ogImageHeight = 630"))
+        assertTrue(repoCode.contains("""image = "ai/bless-small.webp""""))
+        assertTrue(repoCode.contains("""fullImage = "ai/bless.webp""""))
+        assertTrue(repoCode.contains("imageWidth = 520"))
+        assertTrue(repoCode.contains("imageHeight = 273"))
+        assertTrue(repoCode.contains("isAiImage = true"))
+        assertTrue(repoCode.contains("""ogImage = "images/mushroom-cloud.webp""""))
+        assertTrue(repoCode.contains("""image = "images/mushroom-cloud-small.webp""""))
+        assertTrue(repoCode.contains("""fullImage = "images/mushroom-cloud.webp""""))
     }
 }

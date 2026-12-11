@@ -3,29 +3,6 @@ package com.veldekar.buildlogic.log
 import org.jetbrains.annotations.VisibleForTesting
 
 class LogToMarkdownConverter {
-    private val markdownUtil = MarkdownUtil()
-
-    fun convert(
-        jsonText: String,
-        aiJsonText: String? = null
-    ): Map<String, String> {
-        val jsonLog = LogJsonReader().parseLogText(jsonText, aiJsonText)
-        return convert(jsonLog)
-    }
-
-    @VisibleForTesting
-    internal fun convert(jsonLog: JsonLog): Map<String, String> {
-        val dayFiles = jsonLog.sessions.flatMap { session ->
-            session.days.mapIndexed { index, day ->
-                val filename = session.dayMarkdownFileName(index)
-                val body = markdownUtil.escapeAngleBracketsExceptTags(day.text.trimEnd()) + "\n"
-                filename to body
-            }
-        }.toMap()
-
-        return dayFiles
-    }
-
     /**
      * Converts the entire campaign log and image metadata into a single chronological Markdown chronicle.
      */

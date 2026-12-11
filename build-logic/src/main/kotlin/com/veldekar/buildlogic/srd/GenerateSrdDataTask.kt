@@ -6,27 +6,36 @@ import kotlinx.serialization.json.decodeFromStream
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
-abstract class GenerateSrdComposablesTask : DefaultTask() {
+@CacheableTask
+abstract class GenerateSrdDataTask : DefaultTask() {
     @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val spellsJson: RegularFileProperty
 
     @get:InputFile
     @get:Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val spellsAiJson: RegularFileProperty
 
     @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val srdSpellsJson: RegularFileProperty
 
     @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val abilityScoresJson: RegularFileProperty
 
     @get:InputFile
     @get:Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val dimensionsJson: RegularFileProperty
 
     @get:OutputDirectory
@@ -34,8 +43,8 @@ abstract class GenerateSrdComposablesTask : DefaultTask() {
 
     @TaskAction
     fun generate() {
-        val imageDimensions = dimensionsJson.orNull?.asFile?.inputStream()?.use {
-            Json.decodeFromStream<Map<String, ImageDimension>>(it)
+        val imageDimensions = dimensionsJson.orNull?.asFile?.inputStream()?.use { stream ->
+            Json.decodeFromStream<Map<String, ImageDimension>>(stream)
         } ?: emptyMap()
 
         val spells = SrdJsonReader.loadSpells(spellsJson.get().asFile, spellsAiJson.orNull?.asFile)
@@ -46,18 +55,12 @@ abstract class GenerateSrdComposablesTask : DefaultTask() {
         outDir.deleteRecursively()
         outDir.mkdirs()
 
-        SrdComposableGenerator.generateSharedComponentsSpec().writeTo(outDir)
-
-        spells.forEach { spell ->
-            val srdSpell = srdSpellsMap[spell.index] ?: return@forEach
-
-            val metadataSpec = SrdComposableGenerator.createSpellMetadataSpec(srdSpell, abilityScoresMap)
-            metadataSpec.writeTo(outDir)
-
-            val spec = SrdComposableGenerator.createSpellPageSpec(spell, srdSpell, imageDimensions)
-            spec.writeTo(outDir)
-        }
-
-        SrdComposableGenerator.createSpellsListPageSpec(spells, srdSpellsMap, imageDimensions).writeTo(outDir)
+        SrdDataGenerator.generate(
+            spells = spells,
+            srdSpellsMap = srdSpellsMap,
+            abilityScoresMap = abilityScoresMap,
+            outputDir = outDir,
+            imageDimensions = imageDimensions,
+        )
     }
 }

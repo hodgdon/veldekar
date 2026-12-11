@@ -19,79 +19,6 @@ private data class GuildMapLinks(
 )
 
 /**
- * Generates History.md, Gods.md, and Guilds.md files from JSON and GeoJSON data files.
- *
- * @param historyFile Path to history.json
- * @param godsFile Path to gods.json
- * @param guildsFile Path to guilds.json
- * @param veldekarGeoJsonFile Path to veldekar.geojson
- * @param outputDir Directory where generated Markdown files will be written
- */
-fun generateLoreMarkdown(
-    historyFile: File,
-    godsFile: File,
-    guildsFile: File,
-    veldekarGeoJsonFile: File,
-    outputDir: File,
-) {
-    outputDir.mkdirs()
-    outputDir.listFiles()
-        ?.filter { it.isFile && it.extension.equals("md", ignoreCase = true) }
-        ?.forEach { it.delete() }
-
-    val json = Json
-    val guildMapLinks = parseGuildMapLinks(json, veldekarGeoJsonFile)
-
-    File(outputDir, "History.md").writeText(
-        buildFrontmatterPage(
-            frontmatter = listOf(
-                "layout: .components.layouts.LoreMarkdownLayout",
-                "title: History",
-                "ogTitle: Veldekar - Story of the Ages",
-                "ogDescription: Explore the history of the First, Second, and Third Ages of Veldekar " +
-                    "and the sundering of the Shield of Concar.",
-                "ogImage: ai/history-preview.webp",
-                "ogImageWidth: 1200",
-                "ogImageHeight: 630",
-                "ogImageAlt: Mythic mural depicting the history, kingdoms, " +
-                    "and Sundered Shield of Concar across the Three Ages of Veldekar",
-            ),
-            body = buildHistoryBody(json, historyFile),
-        )
-    )
-    File(outputDir, "Gods.md").writeText(
-        buildFrontmatterPage(
-            frontmatter = listOf(
-                "layout: .components.layouts.LoreMarkdownLayout",
-                "title: Gods",
-                "ogTitle: Veldekar - Pantheon of Gods",
-                "ogDescription: Explore the pantheon of deities and alignments worshipped across the world of Veldekar.",
-                "ogImage: ai/gods-preview.webp",
-                "ogImageWidth: 1200",
-                "ogImageHeight: 630",
-                "ogImageAlt: Mythic illustration of the pantheon of Veldekar's gods across good, neutral, and evil alignments",
-            ),
-            body = buildGodsBody(json, godsFile),
-        )
-    )
-    File(outputDir, "Guilds.md").writeText(
-        buildFrontmatterPage(
-            frontmatter = listOf(
-                "layout: .components.layouts.LoreMarkdownLayout",
-                "title: Guilds",
-                "ogTitle: Veldekar - Guilds",
-                "ogDescription: Explore the Magic, Fighter, Thief, and Trade guilds of Veldekar and their headquarters across the realm.",
-                "ogImage: ai/guilds-preview.webp",
-                "ogImageWidth: 1200",
-                "ogImageHeight: 630",
-                "ogImageAlt: Illustration of the Magic, Fighter, Thief, and Trade guilds of Veldekar",
-            ),
-            body = buildGuildsBody(json, guildsFile, guildMapLinks),
-        )
-    )
-}
-
-/**
  * Generates clean standalone history.md, gods.md, and guilds.md files without Kobweb YAML frontmatter.
  */
 fun generatePublicLoreMarkdown(
@@ -112,14 +39,6 @@ fun generatePublicLoreMarkdown(
     File(outputDir, "history.md").writeText("# History\n\n" + buildHistoryBody(json, historyFile))
     File(outputDir, "gods.md").writeText("# Gods\n\n" + buildGodsBody(json, godsFile))
     File(outputDir, "guilds.md").writeText("# Guilds\n\n" + buildGuildsBody(json, guildsFile, guildMapLinks))
-}
-
-private fun buildFrontmatterPage(frontmatter: List<String>, body: String): String = buildString {
-    appendLine("---")
-    frontmatter.forEach { appendLine(it) }
-    appendLine("---")
-    appendLine()
-    append(body)
 }
 
 private fun buildHistoryBody(json: Json, historyFile: File): String = buildString {

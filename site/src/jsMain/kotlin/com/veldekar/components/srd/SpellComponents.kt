@@ -46,6 +46,7 @@ import com.veldekar.components.widgets.ImageContextMenuTarget
 import com.veldekar.components.widgets.ImageContextMenuTrigger
 import com.veldekar.components.widgets.ImageMenuItem
 import com.veldekar.components.widgets.LazyImg
+import com.veldekar.model.SpellData
 import kotlinx.browser.window
 import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.css.cssRem
@@ -65,29 +66,15 @@ fun LabeledData(label: String, data: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-@Suppress("UnusedParameter")
-fun SpellMetadata(
-    spellIndex: String,
-    castingTime: String,
-    range: String,
-    components: List<SpellComponent>,
-    material: String?,
-    duration: String,
-    damageBase: String?,
-    damageScaling: Map<String, String>?,
-    savingThrow: String?,
-    aoe: String?,
-    concentration: Boolean,
-    damageLabel: String = "Damage",
-) {
+fun SpellMetadata(spell: SpellData) {
     var componentsExpanded by remember { mutableStateOf(false) }
     var damageExpanded by remember { mutableStateOf(false) }
     Surface(SpellMetadataCardStyle.toModifier()) {
         SimpleGrid(numColumns(base = 1, md = 2), Modifier.fillMaxWidth().gap(0.5.cssRem)) {
-            LabeledData("Casting Time", castingTime)
-            LabeledData("Range", range)
+            LabeledData("Casting Time", spell.castingTime)
+            LabeledData("Range", spell.range)
             Column(Modifier.fillMaxWidth().gap(0.25.cssRem)) {
-                val compsText = components.joinToString(", ") { it.initial }
+                val compsText = spell.components.joinToString(", ") { component -> component.initial }
                 Button(
                     attrs = SpellMetadataToggleButtonStyle.toModifier().toAttrs {
                         attr("type", "button")
@@ -103,7 +90,7 @@ fun SpellMetadata(
                 if (componentsExpanded) {
                     Surface(SpellPopupCardStyle.toModifier()) {
                         Column(Modifier.gap(0.5.cssRem)) {
-                            components.forEach { component ->
+                            spell.components.forEach { component ->
                                 Column(Modifier.gap(0.25.cssRem)) {
                                     Row(Modifier.gap(0.px), verticalAlignment = Alignment.CenterVertically) {
                                         SpanText(component.initial, Modifier.fontWeight(700))
@@ -116,31 +103,31 @@ fun SpellMetadata(
                     }
                 }
             }
-            material?.let { LabeledData("Material", it) }
-            LabeledData("Duration", duration)
-            damageBase?.let { base ->
-                val scaling = damageScaling?.takeIf { it.isNotEmpty() }
+            spell.material?.let { LabeledData("Material", it) }
+            LabeledData("Duration", spell.duration)
+            spell.damageBase?.let { base ->
+                val scaling = spell.damageScaling.takeIf { list -> list.isNotEmpty() }
                 if (scaling != null) {
                     Column(Modifier.fillMaxWidth().gap(0.25.cssRem)) {
                         Button(
                             attrs = SpellMetadataToggleButtonStyle.toModifier().toAttrs {
                                 attr("type", "button")
                                 attr("aria-expanded", damageExpanded.toString())
-                                attr("aria-label", "Toggle $damageLabel scaling: $base")
+                                attr("aria-label", "Toggle ${spell.damageLabel} scaling: $base")
                                 onClick { damageExpanded = !damageExpanded }
                             }
                         ) {
-                            SpanText("$damageLabel:", Modifier.fontWeight(700))
+                            SpanText("${spell.damageLabel}:", Modifier.fontWeight(700))
                             SpanText(base)
                             InfoIcon(SpellMetadataInfoIconStyle.toModifier().ariaHidden(true))
                         }
                         if (damageExpanded) {
                             Surface(SpellPopupCardStyle.toModifier()) {
                                 SimpleGrid(numColumns(1), Modifier.gap(0.5.cssRem)) {
-                                    scaling.entries.forEach { (level, dice) ->
+                                    scaling.forEach { entry ->
                                         Row(Modifier.gap(0.5.cssRem)) {
-                                            SpanText("$level:", Modifier.fontWeight(700))
-                                            SpanText(dice)
+                                            SpanText("${entry.level}:", Modifier.fontWeight(700))
+                                            SpanText(entry.dice)
                                         }
                                     }
                                 }
@@ -148,12 +135,12 @@ fun SpellMetadata(
                         }
                     }
                 } else {
-                    LabeledData(damageLabel, base)
+                    LabeledData(spell.damageLabel, base)
                 }
             }
-            savingThrow?.let { LabeledData("Saving Throw", it) }
-            aoe?.let { LabeledData("AOE", it) }
-            LabeledData("Concentration", if (concentration) "Yes" else "No")
+            spell.savingThrow?.let { LabeledData("Saving Throw", it) }
+            spell.aoe?.let { LabeledData("AOE", it) }
+            LabeledData("Concentration", if (spell.concentration) "Yes" else "No")
         }
     }
 }

@@ -1,7 +1,5 @@
 package com.veldekar.buildlogic.lore
 
-import com.varabyte.kobweb.gradle.core.extensions.KobwebBlock
-import com.varabyte.kobwebx.gradle.markdown.MarkdownBlock
 import com.veldekar.buildlogic.dictionary.GenerateIdeaDictionaryTask
 import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
@@ -28,13 +26,13 @@ abstract class LorePlugin : Plugin<Project> {
                 veldekarGeoJsonFile.convention(layout.projectDirectory.file("src/json/veldekar.geojson"))
                 canonicalSpellingsCsvFile.convention(layout.projectDirectory.file("../docs/canonical_spellings.csv"))
                 ideaDictionaryOutputFile.convention(layout.projectDirectory.file("../.idea/dictionaries/veldekar.dic"))
-                loreOutputDir.convention(layout.buildDirectory.dir("generated/generateLoreMarkdown/markdown"))
+                loreOutputDir.convention(layout.buildDirectory.dir("generated/loreData/kotlin"))
                 lorePublicMarkdownOutputDir.convention(
                     layout.buildDirectory.dir("generated/lorePublicMarkdown/resources")
                 )
             }
 
-            val generateLoreMarkdownTask = tasks.register<GenerateLoreMarkdownTask>("generateLoreMarkdown") {
+            val generateLoreDataTask = tasks.register<GenerateLoreDataTask>("generateLoreData") {
                 historyJsonFile.convention(extension.historyJsonFile)
                 godsJsonFile.convention(extension.godsJsonFile)
                 guildsJsonFile.convention(extension.guildsJsonFile)
@@ -63,14 +61,8 @@ abstract class LorePlugin : Plugin<Project> {
             afterEvaluate {
                 val kotlinExtension = extensions.getByName<KotlinMultiplatformExtension>("kotlin")
                 val jsMainSourceSet = kotlinExtension.sourceSets.findByName("jsMain")
-                jsMainSourceSet?.resources?.srcDir(generateLorePublicMarkdownTask.flatMap { it.outputDir })
-            }
-
-            pluginManager.withPlugin("com.varabyte.kobwebx.markdown") {
-                val kobwebBlock = extensions.getByName<KobwebBlock>("kobweb")
-                val markdownBlock = kobwebBlock.extensions.getByName<MarkdownBlock>("markdown")
-                markdownBlock.addSource(generateLoreMarkdownTask)
-                logger.info("Registered generateLoreMarkdown task as a Kobweb markdown source")
+                jsMainSourceSet?.kotlin?.srcDir(generateLoreDataTask)
+                jsMainSourceSet?.resources?.srcDir(generateLorePublicMarkdownTask.flatMap { task -> task.outputDir })
             }
         }
     }
@@ -88,7 +80,7 @@ abstract class LoreExtension {
 }
 
 @CacheableTask
-abstract class GenerateLoreMarkdownTask : DefaultTask() {
+abstract class GenerateLoreDataTask : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val historyJsonFile: RegularFileProperty
@@ -110,15 +102,19 @@ abstract class GenerateLoreMarkdownTask : DefaultTask() {
 
     @TaskAction
     fun generate() {
-        generateLoreMarkdown(
+        val outDir = outputDir.get().asFile
+        outDir.deleteRecursively()
+        outDir.mkdirs()
+
+        LoreDataGenerator.generate(
             historyFile = historyJsonFile.asFile.get(),
             godsFile = godsJsonFile.asFile.get(),
             guildsFile = guildsJsonFile.asFile.get(),
             veldekarGeoJsonFile = veldekarGeoJsonFile.asFile.get(),
-            outputDir = outputDir.get().asFile,
+            outputDir = outDir,
         )
 
-        logger.info("Generated History.md, Gods.md, and Guilds.md")
+        logger.info("Generated LoreData.kt")
     }
 }
 

@@ -16,8 +16,8 @@ Prefer targeted Gradle tasks during iteration. A full `:site:build` compiles the
 # Fast unit tests across build-logic
 ./gradlew :build-logic:test
 
-# Fast asset validation, SVG checks, naming guard & Kotlin/Markdown codegen verification (no webpack)
-./gradlew :site:validateAssetNames :site:validateSvgs :site:validateLogAssets :site:generateSessionPages :site:generateSessionListComposable :site:generateSrdComposables :site:generateLoreMarkdown :site:generateCountries :site:generateMapPreview
+# Fast asset validation, SVG checks, naming guard & Kotlin data/Markdown codegen verification (no webpack)
+./gradlew :site:validateAssetNames :site:validateSvgs :site:validateLogAssets :site:generateLogData :site:generateSrdData :site:generateLoreData :site:generateCountries :site:generateMapPreview
 
 # Configure git hooks (one-time per clone: sets core.hooksPath=.githooks)
 ./gradlew :site:installGitHooks
@@ -121,13 +121,11 @@ Content is authored in `site/src/json/` and converted at build time into Markdow
 
 | Source Data | Gradle Task | Generated Output (`site/build/generated/`) | Resulting Route(s) |
 |---|---|---|---|
-| `log.json` + `log-ai.json` | `generateLogMarkdown` | `generateLogMarkdown/markdown/components/logs/Log_<YYYY_MM_DD>_Day_<N>.md` | Embedded day components (not standalone pages) |
+| `log.json` + `log-ai.json` + `images.json` | `generateLogData` | `logData/kotlin/com/veldekar/data/LogData.kt` and `pages/log/SessionRoutes.kt` | `/` (`SessionListLinks.kt`), `/<YYYY-MM-DD>` (`SessionDetailPage`), `/log` (`Log.kt`) |
 | `log.json` + `images.json` | `generateFullChronicleMarkdown` | `fullChronicleMarkdown/resources/public/log.md` | `/log.md` (clean Markdown Full Chronicle for LLMs) |
-| `log.json` + `log-ai.json` + `images.json` | `generateSessionPages` | `sessionPages/kotlin/com/veldekar/pages/log/Log_<YYYY_MM_DD>.kt` and `Log.kt` | `/<YYYY-MM-DD>` (per session) and `/log` (Full Chronicle) |
-| `log.json` + `log-ai.json` + `images.json` | `generateSessionListComposable` | `generateSessionListComposable/kotlin/.../SessionListDataGenerated.kt` | `/` (homepage via `Index.kt` and `SessionListLinks.kt`) |
 | `log.json` | `generateChartCode` | `chartCode/kotlin/` + `chartCode/resources/public/images/` | `/session-chart`, `/session-heatmap` |
 | `bookmarks.json` | `generateBookmarks` | `generateBookmarks/kotlin/` (`TimelineData.kt`) | Consumed by timeline/map UI |
-| `history.json`, `gods.json`, `guilds.json`, `veldekar.geojson` | `generateLoreMarkdown` | `generateLoreMarkdown/markdown/{History,Gods,Guilds}.md` | `/history`, `/gods`, `/guilds` |
+| `history.json`, `gods.json`, `guilds.json`, `veldekar.geojson` | `generateLoreData` | `loreData/kotlin/com/veldekar/data/LoreData.kt` | `/history`, `/gods`, `/guilds` (`History.kt`, `Gods.kt`, `Guilds.kt`) |
 | `history.json`, `gods.json`, `guilds.json`, `veldekar.geojson` | `generateLorePublicMarkdown` | `lorePublicMarkdown/resources/public/{history,gods,guilds}.md` | `/history.md`, `/gods.md`, `/guilds.md` |
 | `site/src/svg/**` + `config/svgo-*.mjs` | `optimizeSvgs` | `optimizedSvgs/resources/public/**` | All deployed SVGs (`/favicon.svg`, `/flags/*.svg`, `/images/*.svg`, `/local-maps/freeburg.svg`, `/veldekar-*.svg`) |
 | `site/src/svg/veldekar-{outline,land-cover}.svg` | `generateMapPreview` | `mapPreview/resources/public/images/veldekar-map-preview.webp` | `/map` OpenGraph social preview (`1200×630`) |
@@ -135,7 +133,7 @@ Content is authored in `site/src/json/` and converted at build time into Markdow
 | `leaflet` in `gradle/libs.versions.toml` (`npm("leaflet", ...)`) | `copyLeafletAssets`, `generateLeafletConfig` | `leafletAssets/resources/public/leaflet/{leaflet.css,leaflet-global.js}`, `leafletConfig/kotlin/` (`LeafletConfig.kt`) | `/map` (`Map.kt`, lazy-loaded and self-hosted) |
 | `site/src/tiles/world-tiles.webp` + `site/src/tiles/zone-tiles/a1.jpg..d6.jpg` | `generateWorldTiles`, `generateZoneTiles` | `worldTiles/resources/public/worldTiles/`, `zoneTiles/resources/public/zoneTiles/` | `/map` (`Map.kt`) |
 | `veldekar.geojson` | `generatePlacesMarkdown` | `placesMarkdown/resources/public/places.md` | `/places.md` (clean Markdown table of places for LLMs) |
-| `spells.json` + `spells-ai.json` + `srd-database` in `gradle/libs.versions.toml` | `downloadSrdData`, `generateSrdMarkdown`, `generateSrdComposables` | `srdData/`, `srd/markdown/`, `srd/kotlin/` (`SpellsPage`, `<Spell>Page`) | `/spells` and `/spell-<index>` |
+| `spells.json` + `spells-ai.json` + `srd-database` in `gradle/libs.versions.toml` | `downloadSrdData`, `generateSrdData` | `srdData/`, `srd/kotlin/` (`SpellRepository.kt`, `SpellRoutes.kt`) | `/spells` and `/spell-<index>` (`Spells.kt`) |
 | Kobweb routes | `generateSiteIndexFiles` | `siteIndexFiles/resources/public/{sitemap.xml,llms.txt}` | `/sitemap.xml` and `/llms.txt` |
 
 ### Two-Tier Hand-Curated + AI Fallback Pattern (`*-ai.json`)
@@ -166,10 +164,10 @@ Session images live in four distinct places with different behaviors:
 - **`SiteTheme.kt`** — Site-specific `SitePalette` (light/dark colors), accessed via `ColorMode.toSitePalette()`.
 - **`AppStyles.kt`** — Global CSS styles.
 - **`components/layouts/PageLayout.kt`** — Shared layout wrapping pages; sets localized `<title>` and OpenGraph `<meta>` tags, and renders `NavHeader`/`Footer`.
-- **`components/layouts/MarkdownLayout.kt`** — Extended layout (`LoreMarkdownLayout`) for generated markdown pages (`History`, `Gods`, `Guilds`).
-- **`components/layouts/SessionPageLayout.kt`** — Layout wrapper used by generated `/<YYYY-MM-DD>` session pages.
-- **`components/log/SessionListLinks.kt`** — Hand-written composable that consumes generated `sessions` from `SessionListDataGenerated.kt` to render the homepage session list.
-- **`pages/`** — Hand-written `@Page`-annotated composables (`Index.kt`, `Map.kt`, `Places.kt`, `SessionChart.kt`, `SessionHeatmap.kt`).
+- **`components/layouts/MarkdownLayout.kt`** — Extended layout (`LoreMarkdownLayout`) and `LogPageContent` / `AllSessionsContent` styles for lore and session log pages.
+- **`components/layouts/SessionPageLayout.kt`** — Layout wrapper used by `/<YYYY-MM-DD>` session pages (`SessionDetailPage` in `components/log/SessionContent.kt`).
+- **`components/log/SessionListLinks.kt`** — Hand-written composable that consumes generated `LogData.sessions` (`LogData.kt`) to render the homepage session list.
+- **`pages/`** — Hand-written `@Page`-annotated composables (`Index.kt`, `Log.kt`, `History.kt`, `Gods.kt`, `Guilds.kt`, `Spells.kt`, `Map.kt`, `Places.kt`, `SessionChart.kt`, `SessionHeatmap.kt`).
 
 ### Page Data Pattern
 
@@ -191,7 +189,7 @@ fun MyPage() { ... }
 
 ### Session Dates & Veldekar Date System
 
-- **Real-world session dates**: `log.json` and `log-ai.json` use ISO-8601 `"YYYY-MM-DD"` (e.g., `"2023-01-14"`), matching session routes (`/<YYYY-MM-DD>`) and AI preview images (`ai/<YYYY-MM-DD>.webp`). Generated Kotlin and Markdown filenames use underscores (`Log_<YYYY_MM_DD>.kt`, `Log_<YYYY_MM_DD>_Day_<N>.md`).
+- **Real-world session dates**: `log.json` and `log-ai.json` use ISO-8601 `"YYYY-MM-DD"` (e.g., `"2023-01-14"`), matching session routes (`/<YYYY-MM-DD>`) and AI preview images (`ai/<YYYY-MM-DD>.webp`). Generated session route functions use underscores (`Log_<YYYY_MM_DD>` in `SessionRoutes.kt`).
 - **Real-world seasons vs. in-world seasons**: `RealWorldSeason` (`WINTER`, `SPRING`, `SUMMER`, `FALL` in `build-logic/src/main/kotlin/com/veldekar/buildlogic/calendar/RealWorldSeason.kt`) buckets real-world play dates for `/session-chart` and `/session-heatmap`. It is separate from the in-world calendar below.
 - **Veldekar in-world calendar**: Defined in `build-logic/src/main/kotlin/com/veldekar/buildlogic/calendar/VeldekarDate.kt`, the in-world calendar uses two seasons: `Newgrowth` (Fall analog) and `Shimmer` (Summer analog).
   - In `log.json` (`days[].date`), dates are authored as `"<Season> <dayOfSeason>"` (e.g., `"Newgrowth 8"`, `"Shimmer 5"`).
@@ -219,10 +217,10 @@ fun MyPage() { ... }
 | Plugin ID | Class | Purpose |
 |---|---|---|
 | `com.veldekar.kmp` | `KmpConventionPlugin` | Shared KMP compiler options & `ProcessResources` duplicate handling |
-| `com.veldekar.log` | `LogPlugin` | Log, session list, session page, full chronicle, chart, bookmark, and log thumbnail tasks |
-| `com.veldekar.lore` | `LorePlugin` | History/Gods/Guilds markdown (`generateLoreMarkdown`, `generateLorePublicMarkdown`) and `generateIdeaDictionary` tasks |
+| `com.veldekar.log` | `LogPlugin` | Log data/route generation (`generateLogData`), full chronicle, chart, bookmark, and log thumbnail tasks |
+| `com.veldekar.lore` | `LorePlugin` | History/Gods/Guilds data (`generateLoreData`), public Markdown (`generateLorePublicMarkdown`), and `generateIdeaDictionary` tasks |
 | `com.veldekar.places` | `PlacesPlugin` | GeoJSON places data, flags optimization/OG montage, map label SVG, and `places.md` tasks |
-| `com.veldekar.srd` | `SrdPlugin` | 5e SRD spell markdown, composables, and spell thumbnail tasks |
+| `com.veldekar.srd` | `SrdPlugin` | 5e SRD spell data/route generation (`generateSrdData`) and spell thumbnail tasks |
 | `com.veldekar.svg` | `SvgPlugin` | SVG validation (`validateSvgs`), SVGO optimization (`optimizeSvgs`), and `installGitHooks` |
 | `com.veldekar.tile-generation` | `TileGenerationPlugin` | World & zone map tile generation |
 | `com.veldekar.cache-busting` | `CacheBustingPlugin` | Appends `?v=<sha256-prefix>` to `/veldekar.js` in exported HTML |
@@ -234,7 +232,7 @@ fun MyPage() { ... }
 - **Naming Convention (`.agents/rules/asset-naming.md`)**: All published web assets under `site/src/jsMain/resources/public/` and source artwork under `images/` must use **all-lowercase ASCII `kebab-case`** filenames and lowercase extensions (`workshop-happy.gif`, `veldekar-outline.svg`, `asil.svg`). Use the bare name for primary assets, `-small` for smaller inline variants, and `-preview` for 1200×630 social/OpenGraph preview crops (never `-optimized`, `-plain`, `-crop`, `-resize`, `-transparent`, or `%`/`percent`). Exceptions: `robots.txt`, `leaflet/Leaflet.CountrySelect.js`, and build-generated `worldTiles/` / `zoneTiles/`.
 - `ValidateAssetNamesTask` (`:site:validateAssetNames`) enforces this convention on `site/src/jsMain/resources/public/`, `site/src/svg/`, `site/src/tiles/`, and `images/` and runs automatically before `:site:validateLogAssets`, `:site:optimizeSvgs`, `:site:jsProcessResources`, and `:site:check` (so `:site:build` and Kobweb exports fail immediately on badly named files).
 - `ValidateSvgsTask` (`:site:validateSvgs`) and `.githooks/pre-commit` (`scripts/check_svgs.py`) block embedded bitmaps (`data:image/`), base64 data URIs, `<script>` tags, absolute/`file://` paths, malformed XML, and stray SVGs in `public/`.
-- `ValidateLogAssetsTask` (`:site:validateLogAssets`) runs before `generateLogMarkdown` and `generateSmallLogImages` and checks that every asset path referenced in `log.json` and `log-ai.json` (`image`, `linkImage`, `video`, `ogImage`, `cardImage.src`) exists under `site/src/jsMain/resources/public/` (or `optimizeSvgs` output). Builds fail with a clear list of missing assets if any are not found.
+- `ValidateLogAssetsTask` (`:site:validateLogAssets`) runs before `generateLogData` and `generateSmallLogImages` and checks that every asset path referenced in `log.json` and `log-ai.json` (`image`, `linkImage`, `video`, `ogImage`, `cardImage.src`) exists under `site/src/jsMain/resources/public/` (or `optimizeSvgs` output). Builds fail with a clear list of missing assets if any are not found.
 
 ### Tests & Code Style
 
