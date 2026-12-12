@@ -1,5 +1,6 @@
 package com.veldekar.buildlogic.audit
 
+import com.veldekar.buildlogic.writeJson
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
@@ -56,8 +57,8 @@ class ReachabilityAnalyzerTest {
             File(exportDir, "images/unused.webp").writeText("unused-big-image")
             File(publicDir, "images").mkdirs()
             File(publicDir, "images/unused.webp").writeText("unused-big-image")
-            File(jsonDir, "images.json").writeText("""[{"image": "images/unused.webp"}]""")
-            File(jsonDir, "site-keep-rules.json").writeText("""{"unused": "images/unused.webp"}""")
+            File(jsonDir, "images.json").writeJson("""[{"image": "images/unused.webp"}]""")
+            File(jsonDir, "site-keep-rules.json").writeJson("""{"unused": "images/unused.webp"}""")
 
             File(exportDir, "CNAME").writeText("veldekar.com\n")
             File(exportDir, "llms.txt").writeText("- [Full Chronicle](https://veldekar.com/log.md)")

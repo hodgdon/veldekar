@@ -1,5 +1,6 @@
 package com.veldekar.buildlogic.places
 
+import com.veldekar.buildlogic.writeJson
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.file.Files
@@ -49,7 +50,7 @@ class CountryDataGeneratorTest {
                     "coordinates": [2250.0, 2350.0]
                   }
                 }
-            """.trimIndent()
+            """
         } else {
             ""
         }
@@ -91,7 +92,7 @@ class CountryDataGeneratorTest {
                 }$cityFeature
               ]
             }
-            """.trimIndent()
+            """
         )
         return file
     }
@@ -190,7 +191,7 @@ class CountryDataGeneratorTest {
     @Test
     fun failsWhenCountryIdsAreNotUnique() {
         val geoJsonFile = Files.createTempFile("dup-id", ".geojson").toFile()
-        geoJsonFile.writeText(
+        geoJsonFile.writeJson(
             """
             {
               "type": "FeatureCollection",
@@ -209,7 +210,7 @@ class CountryDataGeneratorTest {
                 }
               ]
             }
-            """.trimIndent()
+            """
         )
         try {
             val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
@@ -225,7 +226,7 @@ class CountryDataGeneratorTest {
     @Test
     fun failsWhenCityReferencesUnknownCountry() {
         val geoJsonFile = Files.createTempFile("unknown-city-country", ".geojson").toFile()
-        geoJsonFile.writeText(
+        geoJsonFile.writeJson(
             """
             {
               "type": "FeatureCollection",
@@ -244,7 +245,7 @@ class CountryDataGeneratorTest {
                 }
               ]
             }
-            """.trimIndent()
+            """
         )
         try {
             val featureCollection = GeoJsonReader().parseGeoJsonFeatureCollectionText(geoJsonFile.readText())
@@ -286,7 +287,7 @@ class CountryDataGeneratorTest {
     @Test
     fun generatesLeafletOverlaysJsGroupedByLayer() {
         val geoJsonFile = Files.createTempFile("overlays-js", ".geojson").toFile()
-        geoJsonFile.writeText(
+        geoJsonFile.writeJson(
             """
             {
               "type": "FeatureCollection",
@@ -311,7 +312,7 @@ class CountryDataGeneratorTest {
                 }
               ]
             }
-            """.trimIndent()
+            """
         )
         val outputFile = Files.createTempFile("countries-overlays", ".js").toFile()
         try {

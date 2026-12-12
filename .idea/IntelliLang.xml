@@ -10,5 +10,12 @@
       <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluateAll").definedInClass("com.microsoft.playwright.Locator"))]]></place>
       <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluateHandle").definedInClass("com.microsoft.playwright.Locator"))]]></place>
     </injection>
+    <injection language="JSON" injector-id="kotlin">
+      <display-name>Kotlin JSON</display-name>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("parseToJsonElement").definedInClass("kotlinx.serialization.json.Json"))]]></place>
+      <place><![CDATA[kotlinParameter().ofFunction(1, kotlinFunction().withName("decodeFromString").definedInClass("kotlinx.serialization.json.Json"))]]></place>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("decodeFromString").withReceiver("kotlinx.serialization.StringFormat").definedInPackage("kotlinx.serialization"))]]></place>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("parse").definedInClass("kotlin.js.JSON"))]]></place>
+    </injection>
   </component>
 </project>

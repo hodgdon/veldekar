@@ -2,7 +2,6 @@ package com.veldekar.buildlogic.places
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
-import org.intellij.lang.annotations.Language
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.BeforeTest
@@ -24,8 +23,8 @@ class GeoJsonReaderTest {
 
     @Test
     fun whenGeoJsonOrgExampleParsed_expectedModel() {
-        @Language("JSON")
-        val text = """
+        val actual = jsonReader.parseGeoJsonText(
+            """
             {
               "type": "Feature",
               "geometry": {
@@ -36,8 +35,8 @@ class GeoJsonReaderTest {
                 "name": "Dinagat Islands"
               }
             }
-        """
-        val actual = jsonReader.parseGeoJsonText(text)
+            """
+        )
         assertEquals(
             GeoJson.Feature(
                 properties = mapOf("name" to JsonPrimitive("Dinagat Islands")),
@@ -49,8 +48,8 @@ class GeoJsonReaderTest {
 
     @Test
     fun whenFeatureCollectionWithExtraPropertiesParsed_expectedModel() {
-        @Language("JSON")
-        val text = """
+        val collection = jsonReader.parseGeoJsonFeatureCollectionText(
+            """
             {
               "type": "FeatureCollection",
               "features": [
@@ -70,8 +69,8 @@ class GeoJsonReaderTest {
                 }
               ]
             }
-        """
-        val collection = jsonReader.parseGeoJsonFeatureCollectionText(text)
+            """
+        )
         assertEquals(1, collection.countryFeatures().size)
         val feature = collection.features.single()
         assertEquals("ASI", feature.id)

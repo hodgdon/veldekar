@@ -23,21 +23,23 @@ class LogJsonReaderTest {
 
     @Test
     fun whenIsoDateAndEmptyDaysParsed_expectedModel() {
-        @Language("JSON") val text = """
+        val log = jsonReader.parseLogText(
+            """
             [
               {
                 "date" : "2023-01-02",
                 "days" : []
               }
-            ]            
-        """
-        val log = jsonReader.parseLogText(text)
+            ]
+            """
+        )
         assertEquals(LocalDate(2023, 1, 2), log.sessions.first().date)
     }
 
     @Test
     fun whenSingleDndSessionParsed_expectedModel() {
-        @Language("JSON") val text = """
+        val log = jsonReader.parseLogText(
+            """
             [
               {
                 "date" : "2023-12-20",
@@ -48,9 +50,9 @@ class LogJsonReaderTest {
                   }
                 ]
               }
-            ]            
-        """
-        val log = jsonReader.parseLogText(text)
+            ]
+            """
+        )
         val session = assertNotNull(log.sessions.firstOrNull())
         val expected = JsonLog.DndSession(
             LocalDate(2023, 12, 20),

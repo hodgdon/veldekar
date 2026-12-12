@@ -1,11 +1,12 @@
 package com.veldekar.buildlogic.log
 
 import kotlinx.serialization.json.Json
+import org.intellij.lang.annotations.Language
 
 class LogJsonReader(
     private val json: Json = Json
 ) {
-    fun parseLogText(text: String, aiText: String? = null): JsonLog {
+    fun parseLogText(@Language("JSON") text: String, @Language("JSON") aiText: String? = null): JsonLog {
         val baseLog: JsonLog = json.decodeFromString(text)
         if (aiText.isNullOrBlank()) return baseLog
 
@@ -31,11 +32,11 @@ class LogJsonReader(
         return JsonLog(mergedSessions)
     }
 
-    fun parseBookmarks(text: String): List<JsonBookmarkCategory> {
+    fun parseBookmarks(@Language("JSON") text: String): List<JsonBookmarkCategory> {
         return json.decodeFromString(text)
     }
 
-    fun parseImages(text: String): List<JsonImage> {
+    fun parseImages(@Language("JSON") text: String): List<JsonImage> {
         return json.decodeFromString(text)
     }
 }

@@ -9,6 +9,7 @@ import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
+import org.intellij.lang.annotations.Language
 import java.io.File
 
 abstract class ValidateLogAssetsTask : DefaultTask() {
@@ -65,7 +66,7 @@ abstract class ValidateLogAssetsTask : DefaultTask() {
  * Extracts all asset paths from the log.json file.
  * Looks for 'image', 'linkImage', 'video', 'ogImage', 'additionalImages[].image', and 'cardImage.src' properties.
  */
-internal fun extractAssetPaths(jsonText: String, aiJsonText: String? = null): Set<String> {
+internal fun extractAssetPaths(@Language("JSON") jsonText: String, @Language("JSON") aiJsonText: String? = null): Set<String> {
     val jsonReader = LogJsonReader()
     val jsonLog = try {
         jsonReader.parseLogText(jsonText, aiJsonText)
