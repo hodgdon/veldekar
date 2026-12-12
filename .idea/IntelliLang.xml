@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="LanguageInjectionConfiguration">
+    <injection language="JavaScript" injector-id="java">
+      <display-name>Playwright JavaScript</display-name>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluate").definedInClass("com.microsoft.playwright.Page"))]]></place>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluateHandle").definedInClass("com.microsoft.playwright.Page"))]]></place>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("waitForFunction").definedInClass("com.microsoft.playwright.Page"))]]></place>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluate").definedInClass("com.microsoft.playwright.Locator"))]]></place>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluateAll").definedInClass("com.microsoft.playwright.Locator"))]]></place>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluateHandle").definedInClass("com.microsoft.playwright.Locator"))]]></place>
+    </injection>
+  </component>
+</project>

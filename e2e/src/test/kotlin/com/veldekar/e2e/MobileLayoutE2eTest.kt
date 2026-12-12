@@ -5,6 +5,7 @@ import com.microsoft.playwright.BrowserType
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Playwright
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -112,12 +113,7 @@ class MobileLayoutE2eTest {
             page.navigate("${server.baseUrl}/places")
             page.locator("h1:has-text('Places')").waitFor()
 
-            val headers = page.evaluate(
-                """
-                () => Array.from(document.querySelectorAll('main > div > div > div:first-child > div'))
-                    .map(el => el.textContent.trim())
-                """.trimIndent()
-            ) as List<*>
+            val headers = page.locator("main > div > div > div:first-child > div").allTextContents().map { it.trim() }
             assertEquals(listOf("Flag", "Country", "Cities"), headers)
             val legendBox = assertNotNull(page.locator("text=Capital city").boundingBox())
             val listBox = assertNotNull(page.locator("main > div > div").first().boundingBox())
@@ -162,12 +158,7 @@ class MobileLayoutE2eTest {
             page.navigate("${server.baseUrl}/gods")
             page.locator("h1:has-text('Gods')").waitFor()
 
-            val headers = page.evaluate(
-                """
-                () => Array.from(document.querySelectorAll('main > div > div > div:first-child > div'))
-                    .map(el => el.textContent.trim())
-                """.trimIndent()
-            ) as List<*>
+            val headers = page.locator("main > div > div > div:first-child > div").allTextContents().map { it.trim() }
             assertEquals(listOf("Name", "Title"), headers)
             assertEquals(1, page.locator("main div:text-is('Name')").count())
             assertTrue(page.locator("h2#good:has-text('😇')").isVisible())
@@ -198,12 +189,7 @@ class MobileLayoutE2eTest {
             page.navigate("${server.baseUrl}/guilds")
             page.locator("h1:has-text('Guilds')").waitFor()
 
-            val headers = page.evaluate(
-                """
-                () => Array.from(document.querySelectorAll('main > div > div > div:first-child > div'))
-                    .map(el => el.textContent.trim())
-                """.trimIndent()
-            ) as List<*>
+            val headers = page.locator("main > div > div > div:first-child > div").allTextContents().map { it.trim() }
             assertEquals(listOf("Name", "Specialty", "Headquarters"), headers)
             assertNoDocumentHorizontalOverflow(page, "/guilds desktop")
             recorder.assertNoErrors("guildsDesktop")
@@ -221,30 +207,15 @@ class MobileLayoutE2eTest {
                 assertNoClippedScrollContainers(page, "/session-heatmap @ ${width}x$height")
 
                 val expectedHeaders = listOf("Year", "Winter", "Spring", "Summer", "Fall")
-                val headerStates = page.evaluate(
-                    """
-                    () => ['Year', 'Winter', 'Spring', 'Summer', 'Fall'].map(name => {
-                        const cell = document.querySelector("div[aria-label='" + name + "']");
-                        const label = cell ? cell.querySelector('span') : null;
-                        const r = cell ? cell.getBoundingClientRect() : null;
-                        return {
-                            name,
-                            text: label ? label.textContent.trim() : null,
-                            writingMode: label ? getComputedStyle(label).writingMode : null,
-                            right: r ? r.right : null,
-                            visible: r ? (r.width > 0 && r.height > 0) : false
-                        };
-                    })
-                    """.trimIndent()
-                ) as List<*>
-                assertEquals(expectedHeaders.size, headerStates.size)
-                headerStates.forEachIndexed { idx, entry ->
-                    val map = entry as Map<*, *>
-                    assertEquals(expectedHeaders[idx], map["text"])
-                    assertEquals(true, map["visible"], "Expected ${expectedHeaders[idx]} header visible at ${width}x$height")
-                    assertEquals("vertical-rl", map["writingMode"], "Expected vertical header for ${expectedHeaders[idx]} at ${width}x$height")
-                    val right = (map["right"] as Number).toDouble()
-                    assertTrue(right <= width.toDouble() + 1.0, "Expected ${expectedHeaders[idx]} right=$right <= $width")
+                expectedHeaders.forEach { name ->
+                    val cell = page.locator("div[aria-label='$name']")
+                    val label = cell.locator("span")
+                    assertThat(label).hasText(name)
+                    assertThat(label).hasCSS("writing-mode", "vertical-rl")
+                    val box = assertNotNull(cell.boundingBox(), "Expected $name header visible at ${width}x$height")
+                    assertTrue(box.width > 0.0 && box.height > 0.0, "Expected $name header visible at ${width}x$height")
+                    val right = box.x + box.width
+                    assertTrue(right <= width.toDouble() + 1.0, "Expected $name right=$right <= $width")
                 }
 
                 if (width == 375) {
@@ -269,15 +240,9 @@ class MobileLayoutE2eTest {
             page.navigate("${server.baseUrl}/session-heatmap")
             page.locator("h1:has-text('Sessions per Season Heatmap')").waitFor()
 
-            val writingModes = page.evaluate(
-                """
-                () => ['Year', 'Winter', 'Spring', 'Summer', 'Fall'].map(name => {
-                    const label = document.querySelector("div[aria-label='" + name + "'] span");
-                    return label ? getComputedStyle(label).writingMode : null;
-                })
-                """.trimIndent()
-            ) as List<*>
-            assertEquals(List(5) { "horizontal-tb" }, writingModes)
+            listOf("Year", "Winter", "Spring", "Summer", "Fall").forEach { name ->
+                assertThat(page.locator("div[aria-label='$name'] span")).hasCSS("writing-mode", "horizontal-tb")
+            }
 
             page.navigate("${server.baseUrl}/session-chart")
             page.locator("h1:has-text('Sessions per Season')").waitFor()
@@ -316,7 +281,7 @@ class MobileLayoutE2eTest {
             )
 
             godsLink.click(Locator.ClickOptions().setPosition(godsBox.width - 6.0, godsBox.height / 2.0))
-            page.waitForFunction("() => window.location.pathname === '/gods'")
+            assertThat(page).hasURL("${server.baseUrl}/gods")
             recorder.assertNoErrors("moreMenuFullWidthDesktop")
         }
 
@@ -333,7 +298,7 @@ class MobileLayoutE2eTest {
             assertTrue(godsBox.width >= 140.0, "Expected mobile drawer Gods link width >= 140px, got ${godsBox.width}")
 
             godsLink.tap(Locator.TapOptions().setPosition(8.0, godsBox.height / 2.0))
-            page.waitForFunction("() => window.location.pathname === '/gods'")
+            assertThat(page).hasURL("${server.baseUrl}/gods")
             recorder.assertNoErrors("sideMenuFullWidthMobile")
         }
     }
@@ -349,13 +314,10 @@ class MobileLayoutE2eTest {
             val box = assertNotNull(closeLink.boundingBox())
             assertTrue(box.width >= 44.0, "Expected mobile map close button width >= 44px, got ${box.width}")
             assertTrue(box.height >= 44.0, "Expected mobile map close button height >= 44px, got ${box.height}")
-            assertEquals(
-                "rgb(255, 255, 255)",
-                closeLink.evaluate("el => getComputedStyle(el).backgroundColor"),
-            )
+            assertThat(closeLink).hasCSS("background-color", "rgb(255, 255, 255)")
 
             closeLink.click()
-            page.waitForFunction("() => window.location.pathname === '/'")
+            assertThat(page).hasURL("${server.baseUrl}/")
 
             page.locator("button[aria-label='Open navigation menu']").click()
             val drawer = page.locator("[role='dialog'][aria-label='Navigation menu']")
@@ -366,10 +328,7 @@ class MobileLayoutE2eTest {
             val revisitBox = assertNotNull(closeLink.boundingBox())
             assertTrue(revisitBox.width >= 44.0, "Expected revisit close button width >= 44px, got ${revisitBox.width}")
             assertTrue(revisitBox.height >= 44.0, "Expected revisit close button height >= 44px, got ${revisitBox.height}")
-            assertEquals(
-                "rgb(255, 255, 255)",
-                closeLink.evaluate("el => getComputedStyle(el).backgroundColor"),
-            )
+            assertThat(closeLink).hasCSS("background-color", "rgb(255, 255, 255)")
             recorder.assertNoErrors("mapMobileTouchTarget")
         }
 
