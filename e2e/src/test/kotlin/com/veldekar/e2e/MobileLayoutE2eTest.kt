@@ -2,6 +2,7 @@ package com.veldekar.e2e
 
 import com.microsoft.playwright.Browser
 import com.microsoft.playwright.BrowserType
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Playwright
 import org.junit.jupiter.api.AfterAll
@@ -314,7 +315,7 @@ class MobileLayoutE2eTest {
                 "Expected Guilds link width (${guildsBox.width}) to span dialog width (${dialogBox.width})",
             )
 
-            page.mouse().click(godsBox.x + godsBox.width - 6.0, godsBox.y + godsBox.height / 2.0)
+            godsLink.click(Locator.ClickOptions().setPosition(godsBox.width - 6.0, godsBox.height / 2.0))
             page.waitForFunction("() => window.location.pathname === '/gods'")
             recorder.assertNoErrors("moreMenuFullWidthDesktop")
         }
@@ -324,13 +325,14 @@ class MobileLayoutE2eTest {
             page.locator("button[aria-label='Open navigation menu']").click()
             val drawer = page.locator("[role='dialog'][aria-label='Navigation menu']")
             drawer.waitFor()
+            drawer.evaluate("el => Promise.all(el.getAnimations().map(a => a.finished))")
 
             val godsLink = drawer.locator("a[href='/gods']")
             godsLink.waitFor()
             val godsBox = assertNotNull(godsLink.boundingBox())
             assertTrue(godsBox.width >= 140.0, "Expected mobile drawer Gods link width >= 140px, got ${godsBox.width}")
 
-            page.touchscreen().tap(godsBox.x + 8.0, godsBox.y + godsBox.height / 2.0)
+            godsLink.tap(Locator.TapOptions().setPosition(8.0, godsBox.height / 2.0))
             page.waitForFunction("() => window.location.pathname === '/gods'")
             recorder.assertNoErrors("sideMenuFullWidthMobile")
         }
