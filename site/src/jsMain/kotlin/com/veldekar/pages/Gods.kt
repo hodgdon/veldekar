@@ -10,6 +10,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.alignItems
 import com.varabyte.kobweb.compose.ui.modifiers.ariaHidden
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
 import com.varabyte.kobweb.compose.ui.modifiers.borderBottom
+import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
 import com.varabyte.kobweb.compose.ui.modifiers.color
 import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
@@ -28,7 +29,6 @@ import com.varabyte.kobweb.core.init.InitRoute
 import com.varabyte.kobweb.core.init.InitRouteContext
 import com.varabyte.kobweb.core.layout.Layout
 import com.varabyte.kobweb.silk.style.CssStyle
-import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint
 import com.varabyte.kobweb.silk.style.toAttrs
 import com.varabyte.kobweb.silk.style.toModifier
@@ -37,9 +37,12 @@ import com.varabyte.kobweb.silk.theme.colors.palette.color
 import com.varabyte.kobweb.silk.theme.colors.palette.toPalette
 import com.veldekar.components.layouts.PageLayoutData
 import com.veldekar.data.LoreData
+import com.veldekar.toSitePalette
+import org.jetbrains.compose.web.css.CSSMediaQuery
 import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.FlexDirection
 import org.jetbrains.compose.web.css.LineStyle
+import org.jetbrains.compose.web.css.StylePropertyValue
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Div
@@ -63,27 +66,36 @@ private fun alignmentAccentColor(alignment: String, colorMode: ColorMode): Color
     else -> colorMode.toPalette().color
 }
 
-val GodSectionHeaderStyle = CssStyle {
-    base {
-        Modifier
-            .display(DisplayStyle.Flex)
-            .alignItems(AlignItems.Center)
-            .gap(0.5.cssRem)
-            .padding(bottom = 0.4.cssRem)
-            .margin(top = 1.75.cssRem, bottom = 0.5.cssRem)
-    }
-    Breakpoint.MD {
-        Modifier.margin(top = 2.cssRem, bottom = 0.75.cssRem)
-    }
-}
-
-val GodsGroupListStyle = CssStyle {
+val GodsListStyle = CssStyle {
     base {
         Modifier
             .fillMaxWidth()
             .display(DisplayStyle.Flex)
             .flexDirection(FlexDirection.Column)
-            .margin(bottom = 1.25.cssRem)
+            .margin(top = 0.5.cssRem, bottom = 2.cssRem)
+    }
+
+    // Override MarkdownStyle's large h2 sizing so alignment subheaders fit cleanly as table/list bands.
+    cssRule("h2.god-section-heading") {
+        Modifier
+            .display(DisplayStyle.Flex)
+            .alignItems(AlignItems.Center)
+            .gap(0.5.cssRem)
+            .fontSize(1.15.cssRem)
+            .fontWeight(FontWeight.Bold)
+            .lineHeight(1.3)
+            .backgroundColor(colorMode.toSitePalette().nearBackground)
+            .borderRadius(8.px)
+            .padding(topBottom = 0.55.cssRem, leftRight = 0.75.cssRem)
+            .margin(top = 1.25.cssRem, bottom = 0.25.cssRem)
+    }
+
+    cssRule(CSSMediaQuery.MediaFeature("min-width", StylePropertyValue("48rem")), "h2.god-section-heading") {
+        Modifier
+            .fontSize(1.15.cssRem)
+            .borderRadius(0.px)
+            .padding(topBottom = 0.65.cssRem, leftRight = 0.75.cssRem)
+            .margin(top = 1.cssRem, bottom = 0.cssRem)
     }
 }
 
@@ -107,14 +119,14 @@ val GodsHeaderRowStyle = CssStyle {
 }
 
 val GodRowStyle = CssStyle {
-    val borderColor = colorMode.toPalette().color.toRgb().copyf(alpha = 0.1f)
+    val borderColor = colorMode.toPalette().color.toRgb().copyf(alpha = 0.12f)
     base {
         Modifier
             .fillMaxWidth()
             .display(DisplayStyle.Flex)
             .flexDirection(FlexDirection.Column)
             .gap(0.15.cssRem)
-            .padding(topBottom = 0.75.cssRem, leftRight = 0.5.cssRem)
+            .padding(topBottom = 0.75.cssRem, leftRight = 0.25.cssRem)
             .borderBottom(1.px, LineStyle.Solid, borderColor)
     }
     Breakpoint.MD {
@@ -123,18 +135,23 @@ val GodRowStyle = CssStyle {
             .alignItems(AlignItems.Baseline)
             .gap(0.px)
             .padding(0.px)
+            .borderBottom(1.px, LineStyle.Solid, colorMode.toPalette().color.toRgb().copyf(alpha = 0.1f))
             .styleModifier {
                 property("grid-template-columns", GODS_DESKTOP_COLUMNS)
             }
     }
 }
 
-val GodEvenRowStyle = CssStyle.base {
-    Modifier.backgroundColor(colorMode.toPalette().color.toRgb().copyf(alpha = 0.05f))
+val GodEvenRowStyle = CssStyle {
+    Breakpoint.MD {
+        Modifier.backgroundColor(colorMode.toPalette().color.toRgb().copyf(alpha = 0.05f))
+    }
 }
 
-val GodOddRowStyle = CssStyle.base {
-    Modifier.backgroundColor(Colors.Transparent)
+val GodOddRowStyle = CssStyle {
+    Breakpoint.MD {
+        Modifier.backgroundColor(Colors.Transparent)
+    }
 }
 
 val GodNameCellStyle = CssStyle {
@@ -191,29 +208,30 @@ fun GodsPage() {
     val colorMode = ColorMode.current
     val groupedGods = LoreData.godRows.groupBy { it.alignment }
 
-    groupedGods.forEach { (alignment, gods) ->
-        val icon = alignmentIcon(alignment)
-        val accentColor = alignmentAccentColor(alignment, colorMode)
-
-        H2(
-            attrs = GodSectionHeaderStyle.toModifier()
-                .borderBottom(2.px, LineStyle.Solid, accentColor)
-                .toAttrs {
-                    id(alignment.lowercase())
-                }
-        ) {
-            if (icon.isNotEmpty()) {
-                Span(Modifier.ariaHidden(true).toAttrs()) {
-                    Text(icon)
-                }
-            }
-            Text(alignment)
+    Div(GodsListStyle.toAttrs()) {
+        Div(GodsHeaderRowStyle.toAttrs()) {
+            Div { Text("Name") }
+            Div { Text("Title") }
         }
 
-        Div(GodsGroupListStyle.toAttrs()) {
-            Div(GodsHeaderRowStyle.toAttrs()) {
-                Div { Text("Name") }
-                Div { Text("Title") }
+        groupedGods.forEach { (alignment, gods) ->
+            val icon = alignmentIcon(alignment)
+            val accentColor = alignmentAccentColor(alignment, colorMode)
+
+            H2(
+                attrs = Modifier
+                    .borderBottom(2.px, LineStyle.Solid, accentColor)
+                    .toAttrs {
+                        id(alignment.lowercase())
+                        classes("god-section-heading")
+                    }
+            ) {
+                if (icon.isNotEmpty()) {
+                    Span(Modifier.ariaHidden(true).toAttrs()) {
+                        Text(icon)
+                    }
+                }
+                Text(alignment)
             }
 
             gods.forEachIndexed { index, god ->
