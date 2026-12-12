@@ -131,6 +131,9 @@ private fun BookmarkItem(event: Bookmark, onEventClick: (() -> Unit)?) {
                 // Explicitly scroll into view because content-visibility: auto
                 // can confuse the browser's native anchor jump on long pages.
                 document.getElementById(event.targetAnchor)?.scrollIntoView()
+                window.requestAnimationFrame {
+                    document.getElementById(event.targetAnchor)?.scrollIntoView()
+                }
 
                 // Close the menu
                 onEventClick?.invoke()

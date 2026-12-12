@@ -2,6 +2,7 @@ package com.veldekar.components.widgets
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -122,6 +123,7 @@ enum class ImageContextMenuTrigger {
 /**
  * Represents a labeled image URL surfaced in the image context menu.
  */
+@Immutable
 data class ImageMenuItem(
     val label: String,
     val url: String,
@@ -130,6 +132,7 @@ data class ImageMenuItem(
 /**
  * UI state for the image context menu / mobile bottom sheet.
  */
+@Immutable
 data class ImageContextMenuState(
     val x: Double,
     val y: Double,

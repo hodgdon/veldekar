@@ -1,15 +1,18 @@
 package com.veldekar.model
 
+import androidx.compose.runtime.Immutable
 import kotlinx.datetime.LocalDate
 
 /**
  * Represents a labeled image URL surfaced in the session image context menu.
  */
+@Immutable
 data class SessionImageLink(
     val label: String,
     val url: String,
 )
 
+@Immutable
 data class SessionDayData(
     val dateLabel: String,
     val anchorId: String,
@@ -19,6 +22,7 @@ data class SessionDayData(
     val cardImageHeight: Int? = null,
 )
 
+@Immutable
 data class SessionMediaData(
     val image: String? = null,
     val linkImage: String? = null,
@@ -30,6 +34,7 @@ data class SessionMediaData(
     val height: Int? = null,
 )
 
+@Immutable
 data class SessionData(
     val date: LocalDate,
     val title: String = "",
@@ -58,6 +63,5 @@ data class SessionData(
         } else {
             customOgImageAlt ?: "Illustration for Veldekar session: $displayTitle"
         }
-    val veldekarDates: List<String>
-        get() = days.map { day -> day.anchorId }.distinct()
+    val veldekarDates: List<String> = days.map { day -> day.anchorId }.distinct()
 }

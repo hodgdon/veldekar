@@ -1,5 +1,8 @@
 package com.veldekar.model
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 sealed interface RichBlock {
     data class Paragraph(val inlines: List<RichInline>) : RichBlock
     data class InlineGroup(val inlines: List<RichInline>) : RichBlock
@@ -17,11 +20,13 @@ sealed interface RichBlock {
     data object HorizontalRule : RichBlock
 }
 
+@Immutable
 sealed interface RichListItem {
     data class Inlines(val inlines: List<RichInline>) : RichListItem
     data class Blocks(val blocks: List<RichBlock>) : RichListItem
 }
 
+@Immutable
 sealed interface RichInline {
     data class Text(val value: String) : RichInline
     data class Bold(val children: List<RichInline>) : RichInline

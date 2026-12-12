@@ -5,6 +5,7 @@ import com.varabyte.kobweb.compose.css.Overflow.Companion.Hidden
 import com.varabyte.kobweb.compose.css.TextDecorationLine.Companion.None
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.alignItems
+import com.varabyte.kobweb.compose.ui.modifiers.borderBottom
 import com.varabyte.kobweb.compose.ui.modifiers.color
 import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
@@ -15,6 +16,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.fontSize
 import com.varabyte.kobweb.compose.ui.modifiers.fontWeight
 import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.height
+import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
 import com.varabyte.kobweb.compose.ui.modifiers.objectFit
 import com.varabyte.kobweb.compose.ui.modifiers.overflow
@@ -24,11 +26,13 @@ import com.varabyte.kobweb.compose.ui.modifiers.textDecorationLine
 import com.varabyte.kobweb.compose.ui.modifiers.width
 import com.varabyte.kobweb.compose.ui.modifiers.zIndex
 import com.varabyte.kobweb.compose.ui.styleModifier
+import com.varabyte.kobweb.silk.components.layout.DividerVars
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint.MD
 import com.varabyte.kobweb.silk.theme.colors.palette.color
 import com.varabyte.kobweb.silk.theme.colors.palette.toPalette
+import org.jetbrains.compose.web.css.LineStyle
 import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.keywords.auto
@@ -158,4 +162,20 @@ val SessionListItemDescriptionStyle = CssStyle.base {
         .fontSize(0.9.cssRem)
         .color(colorMode.toPalette().color)
         .textDecorationLine(None)
+}
+
+/**
+ * Wrapper style for each session row in [SessionListLinks], rendering a bottom divider
+ * on every item except the last without interleaving unkeyed `<hr>` nodes.
+ */
+val SessionListRowStyle = CssStyle {
+    base {
+        Modifier.fillMaxWidth()
+    }
+    cssRule(":not(:last-child)") {
+        Modifier
+            .padding(bottom = 0.5.cssRem)
+            .margin(bottom = 0.5.cssRem)
+            .borderBottom(1.px, LineStyle.Solid, DividerVars.Color.value())
+    }
 }
