@@ -1,6 +1,7 @@
 package com.veldekar.components.layouts
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.fontSize
@@ -10,7 +11,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.core.PageContext
 import com.veldekar.components.widgets.LocalizedSessionDate
-import kotlinx.datetime.LocalDate
+import com.veldekar.model.SessionData
 import org.jetbrains.compose.web.css.em
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.H1
@@ -22,42 +23,34 @@ import org.jetbrains.compose.web.dom.H1
 @Composable
 fun SessionPageLayout(
     ctx: PageContext,
-    title: String,
-    ogTitle: String? = null,
-    date: LocalDate? = null,
-    ogDescription: String? = null,
-    ogImage: String? = null,
-    ogImageWidth: Int? = null,
-    ogImageHeight: Int? = null,
-    ogImageAlt: String? = null,
-    aiHint: String? = null,
+    session: SessionData,
     content: @Composable () -> Unit
 ) {
-    val data = PageLayoutData(
-        title = title,
-        date = date,
-        ogTitle = ogTitle ?: title,
-        ogDescription = ogDescription,
-        ogImage = ogImage,
-        ogImageWidth = ogImageWidth,
-        ogImageHeight = ogImageHeight,
-        ogImageAlt = ogImageAlt,
-        aiHint = aiHint
-    )
+    val data = remember(session) {
+        PageLayoutData(
+            title = session.title,
+            date = session.date,
+            ogTitle = session.title,
+            ogDescription = session.description,
+            ogImage = session.ogImage,
+            ogImageWidth = session.ogImageSize.width,
+            ogImageHeight = session.ogImageSize.height,
+            ogImageAlt = session.ogImageAlt,
+            aiHint = session.aiHint,
+        )
+    }
 
     PageLayout(ctx, data) {
         LogPageContent {
-            if (date != null) {
-                H1(
-                    Modifier
-                        .margin(0.px)
-                        .fontSize(1.em)
-                        .fontWeight(FontWeight.Normal)
-                        .lineHeight(1.5)
-                        .toAttrs()
-                ) {
-                    LocalizedSessionDate(date)
-                }
+            H1(
+                Modifier
+                    .margin(0.px)
+                    .fontSize(1.em)
+                    .fontWeight(FontWeight.Normal)
+                    .lineHeight(1.5)
+                    .toAttrs()
+            ) {
+                LocalizedSessionDate(session.date)
             }
             content()
         }

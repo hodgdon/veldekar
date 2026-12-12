@@ -10,6 +10,7 @@ import org.junit.jupiter.params.provider.CsvSource
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -27,7 +28,7 @@ class LogDataGeneratorTest {
     }
 
     @Test
-    fun `generate emits customOgImageAlt, cardDescription fallback, and smallImagePath dimensions`(@TempDir tempDir: File) {
+    fun `generate emits customOgImageAlt, description, and smallImagePath dimensions`(@TempDir tempDir: File) {
         val session = JsonLog.DndSession(
             date = LocalDate(2024, 9, 20),
             days = listOf(
@@ -37,7 +38,7 @@ class LogDataGeneratorTest {
                 )
             ),
             ogTitle = "Seven Shard Locations",
-            ogDescription = null,
+            ogDescription = "The heroes pinpoint the seven remaining shard locations.",
             ogImage = "images/remaining-shards-small.webp",
         )
         val imagesMetadata = listOf(
@@ -65,17 +66,14 @@ class LogDataGeneratorTest {
         assertTrue(routesFile.exists())
 
         val dataContent = logDataFile.readText()
-        assertTrue(dataContent.contains("cardImageUrl = \"images/remaining-shards-small-small.webp\""))
+        assertFalse(dataContent.contains("cardImageUrl ="))
+        assertFalse(dataContent.contains("anchorId ="))
+        assertFalse(dataContent.contains("ogDescription ="))
+        assertFalse(dataContent.contains("cardDescription ="))
+        assertTrue(dataContent.contains("description = \"The heroes pinpoint the seven remaining shard locations.\""))
         assertTrue(dataContent.contains("ogImage = \"images/remaining-shards-small.webp\""))
-        assertTrue(dataContent.contains("ogImageWidth = 1_080") || dataContent.contains("ogImageWidth = 1080"))
-        assertTrue(dataContent.contains("ogImageHeight = 805"))
-        assertTrue(dataContent.contains("cardImageWidth = 520"))
-        assertTrue(dataContent.contains("cardImageHeight = 388"))
-        assertTrue(
-            dataContent.contains(
-                "cardDescription = \"A hand-drawn map of Veldekar identifying the remaining shards.\""
-            )
-        )
+        assertTrue(dataContent.contains("ogImageSize = ImageSize(1_080, 805)") || dataContent.contains("ogImageSize = ImageSize(1080, 805)"))
+        assertTrue(dataContent.contains("cardImageSize = ImageSize(520, 388)"))
         assertTrue(
             dataContent.contains(
                 "customOgImageAlt = \"A hand-drawn map of Veldekar identifying the remaining shards.\""
@@ -121,15 +119,92 @@ class LogDataGeneratorTest {
         )
 
         val dataContent = tempDir.resolve("com/veldekar/data/LogData.kt").readText()
-        assertTrue(dataContent.contains("cardImageUrl = \"images/razorwrath-ghosted-small.webp\""))
+        assertFalse(dataContent.contains("cardImageUrl ="))
+        assertFalse(dataContent.contains("anchorId ="))
+        assertFalse(dataContent.contains("ogDescription ="))
+        assertFalse(dataContent.contains("cardDescription ="))
+        assertTrue(dataContent.contains("description = \"The heroes stage an intervention.\""))
         assertTrue(dataContent.contains("ogImage = \"images/razorwrath-ghosted.webp\""))
         assertFalse(dataContent.contains("customOgImageAlt ="))
-        assertFalse(dataContent.contains("cardDescription ="))
         assertTrue(dataContent.contains("isAiText = true"))
         assertTrue(
             dataContent.contains(
                 "SessionImageLink(label = \"Razorwrath Chat\", url = \"images/razorwrath-chat.webp\")"
             )
         )
+    }
+
+    @Test
+    fun `generate omits standard og and card sizes and packs day and media sizes`(@TempDir tempDir: File) {
+        val session = JsonLog.DndSession(
+            date = LocalDate(2025, 1, 4),
+            days = listOf(
+                JsonLog.DndSession.Day(
+                    date = VeldekarDate(VeldekarDate.Season.SHIMMER, 12),
+                    text = "Day log text",
+                    cardImage = JsonLog.DndSession.Day.CardImage(
+                        src = "images/crest-of-thradoris-fox.svg",
+                    ),
+                )
+            ),
+            ogTitle = "Standard Session",
+            ogDescription = "Standard summary",
+            ogImage = "ai/2025-01-04.webp",
+            images = listOf(
+                JsonLog.DndSession.Image(
+                    image = "images/scene-small.webp",
+                    linkImage = "images/scene.webp",
+                )
+            ),
+        )
+        val dimensions = mapOf(
+            "ai/2025-01-04.webp" to ImageDimension(1200, 630),
+            "ai/2025-01-04-small.webp" to ImageDimension(520, 273),
+            "images/crest-of-thradoris-fox.svg" to ImageDimension(759, 542),
+            "images/scene-small.webp" to ImageDimension(800, 600),
+        )
+
+        LogDataGenerator().generate(
+            jsonLog = JsonLog(listOf(session)),
+            imagesMetadata = emptyList(),
+            outputDir = tempDir,
+            imageDimensions = dimensions,
+        )
+
+        val dataContent = tempDir.resolve("com/veldekar/data/LogData.kt").readText()
+        assertFalse(dataContent.contains("ogImageSize ="))
+        assertFalse(dataContent.contains("cardImageSize = ImageSize(520, 273)"))
+        assertFalse(dataContent.contains("anchorId ="))
+        assertTrue(dataContent.contains("cardImageSize = ImageSize(759, 542)"))
+        assertTrue(dataContent.contains("size = ImageSize(800, 600)"))
+    }
+
+    @Test
+    fun `generate fails when merged session is missing title, description, or ogImage`(@TempDir tempDir: File) {
+        val incomplete = JsonLog.DndSession(
+            date = LocalDate(2025, 2, 1),
+            days = listOf(
+                JsonLog.DndSession.Day(
+                    date = VeldekarDate(VeldekarDate.Season.SHIMMER, 15),
+                    text = "Incomplete session",
+                )
+            ),
+            ogTitle = " ",
+            ogDescription = null,
+            ogImage = "",
+        )
+
+        val error = assertFailsWith<IllegalStateException> {
+            LogDataGenerator().generate(
+                jsonLog = JsonLog(listOf(incomplete)),
+                imagesMetadata = emptyList(),
+                outputDir = tempDir,
+            )
+        }
+        val message = error.message.orEmpty()
+        assertTrue(message.contains("2025-02-01"))
+        assertTrue(message.contains("ogTitle/title"))
+        assertTrue(message.contains("ogDescription/description"))
+        assertTrue(message.contains("ogImage/image"))
     }
 }

@@ -13,18 +13,7 @@ import com.veldekar.model.SessionData
 @Composable
 fun SessionDetailPage(ctx: PageContext, sessionIndex: Int) {
     val session = LogData.sessions[sessionIndex]
-    SessionPageLayout(
-        ctx = ctx,
-        title = session.displayTitle,
-        ogTitle = session.displayTitle,
-        date = session.date,
-        ogDescription = session.ogDescription,
-        ogImage = session.ogImage,
-        ogImageWidth = session.ogImageWidth,
-        ogImageHeight = session.ogImageHeight,
-        ogImageAlt = session.ogImageAlt,
-        aiHint = session.aiHint,
-    ) {
+    SessionPageLayout(ctx = ctx, session = session) {
         SessionBodyContent(session = session, includeDate = false)
     }
 }
@@ -39,8 +28,8 @@ fun SessionBodyContent(session: SessionData, includeDate: Boolean = false) {
             dayId = day.anchorId,
             dateString = day.dateLabel,
             cardImageSrc = day.cardImageSrc,
-            width = day.cardImageWidth,
-            height = day.cardImageHeight,
+            width = day.cardImageSize.widthOrNull,
+            height = day.cardImageSize.heightOrNull,
         )
         RichBlocks(LogData.dayBlocks(day.dayIndex))
     }
@@ -52,8 +41,8 @@ fun SessionBodyContent(session: SessionData, includeDate: Boolean = false) {
             invertForDarkMode = media.invertForDarkMode,
             ocrText = media.ocrText,
             description = media.description,
-            width = media.width,
-            height = media.height,
+            width = media.size.widthOrNull,
+            height = media.size.heightOrNull,
         )
     }
 }

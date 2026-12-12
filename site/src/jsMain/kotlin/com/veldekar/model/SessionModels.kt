@@ -15,53 +15,51 @@ data class SessionImageLink(
 @Immutable
 data class SessionDayData(
     val dateLabel: String,
-    val anchorId: String,
     val dayIndex: Int,
     val cardImageSrc: String? = null,
-    val cardImageWidth: Int? = null,
-    val cardImageHeight: Int? = null,
-)
+    val cardImageSize: ImageSize = ImageSize.Unspecified,
+) {
+    val anchorId: String get() = dateLabel.lowercase().replace(' ', '-')
+}
 
 @Immutable
 data class SessionMediaData(
     val image: String? = null,
     val linkImage: String? = null,
-    val video: String? = null,
+    val size: ImageSize = ImageSize.Unspecified,
+    val description: String? = null,
     val invertForDarkMode: Boolean = false,
     val ocrText: String? = null,
-    val description: String? = null,
-    val width: Int? = null,
-    val height: Int? = null,
+    val video: String? = null,
 )
 
 @Immutable
 data class SessionData(
     val date: LocalDate,
-    val title: String = "",
-    val ogDescription: String? = null,
-    val cardDescription: String = ogDescription.orEmpty(),
-    val ogImage: String? = null,
-    val ogImageWidth: Int? = null,
-    val ogImageHeight: Int? = null,
-    val customOgImageAlt: String? = null,
-    val cardImageUrl: String = "",
-    val cardImageWidth: Int? = null,
-    val cardImageHeight: Int? = null,
-    val additionalImages: List<SessionImageLink> = emptyList(),
-    val isAiText: Boolean = false,
-    val isAiImage: Boolean = false,
-    val aiHint: String? = null,
+    val title: String,
+    val description: String,
+    val ogImage: String,
     val days: List<SessionDayData> = emptyList(),
+    val isAiImage: Boolean = false,
+    val isAiText: Boolean = false,
+    val aiHint: String? = null,
+    val customOgImageAlt: String? = null,
     val media: List<SessionMediaData> = emptyList(),
+    val additionalImages: List<SessionImageLink> = emptyList(),
+    val ogImageSize: ImageSize = ImageSize.StandardOg,
+    val cardImageSize: ImageSize = ImageSize.StandardCard,
 ) {
     val path: String get() = "/$date"
-    val displayTitle: String get() = title.ifEmpty { date.toString() }
-    val hasCardContent: Boolean get() = title.isNotEmpty() || cardDescription.isNotEmpty()
-    val ogImageAlt: String?
-        get() = if (ogImage == null) {
-            null
-        } else {
-            customOgImageAlt ?: "Illustration for Veldekar session: $displayTitle"
+    val cardImage: String
+        get() {
+            val dotIndex = ogImage.lastIndexOf('.')
+            return if (dotIndex != -1) {
+                "${ogImage.substring(0, dotIndex)}-small${ogImage.substring(dotIndex)}"
+            } else {
+                "$ogImage-small"
+            }
         }
+    val ogImageAlt: String
+        get() = customOgImageAlt ?: "Illustration for Veldekar session: $title"
     val veldekarDates: List<String> = days.map { day -> day.anchorId }.distinct()
 }

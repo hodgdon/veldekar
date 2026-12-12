@@ -41,15 +41,13 @@ private class StableSessionList(val items: List<SessionData>)
 private fun shouldRenderAllImmediately(): Boolean =
     AppGlobals.isExporting || window.location.hash.isNotEmpty()
 
-private fun buildSessionImageMenuItems(session: SessionData): List<ImageMenuItem> = buildList {
-    val fullImageUrl = session.ogImage.orEmpty()
-    if (fullImageUrl.isNotEmpty()) {
-        add(ImageMenuItem(label = "Full Sized Image", url = fullImageUrl))
+private fun buildSessionImageMenuItems(session: SessionData): List<ImageMenuItem> =
+    buildList(1 + session.additionalImages.size) {
+        add(ImageMenuItem(label = "Full Sized Image", url = session.ogImage))
+        session.additionalImages.forEach { additional ->
+            add(ImageMenuItem(label = additional.label, url = additional.url))
+        }
     }
-    session.additionalImages.forEach { additional ->
-        add(ImageMenuItem(label = additional.label, url = additional.url))
-    }
-}
 
 private fun syncColumnDomOrder(container: HTMLElement, reverseChronological: Boolean) {
     val children = container.children
@@ -208,35 +206,17 @@ private fun SessionListRow(
             attr(ORDER_INDEX_ATTR, orderIndex.toString())
         }
     ) {
-        if (!session.hasCardContent) {
-            SimpleSessionListItem(session.path, session.date, session.veldekarDates)
-        } else {
-            val imageLinks = remember(session) { buildSessionImageMenuItems(session) }
-            val onImageContextMenu = remember(imageLinks, onOpenContextMenu) {
-                if (imageLinks.isNotEmpty()) {
-                    { x: Double, y: Double, trigger: ImageContextMenuTrigger ->
-                        onOpenContextMenu(x, y, trigger, imageLinks)
-                    }
-                } else {
-                    null
-                }
+        val imageLinks = remember(session) { buildSessionImageMenuItems(session) }
+        val onImageContextMenu = remember(imageLinks, onOpenContextMenu) {
+            { x: Double, y: Double, trigger: ImageContextMenuTrigger ->
+                onOpenContextMenu(x, y, trigger, imageLinks)
             }
-            SessionListItem(
-                path = session.path,
-                title = session.title,
-                description = session.cardDescription,
-                imageUrl = session.cardImageUrl,
-                imageWidth = session.cardImageWidth,
-                imageHeight = session.cardImageHeight,
-                date = session.date,
-                veldekarDates = session.veldekarDates,
-                isAiText = session.isAiText,
-                isAiImage = session.isAiImage,
-                aiHint = session.aiHint,
-                eagerImage = eagerImage,
-                highPriorityImage = highPriorityImage,
-                onImageContextMenu = onImageContextMenu,
-            )
         }
+        SessionListItem(
+            session = session,
+            eagerImage = eagerImage,
+            highPriorityImage = highPriorityImage,
+            onImageContextMenu = onImageContextMenu,
+        )
     }
 }

@@ -23,6 +23,7 @@ class LogDataGenerator {
     private val sessionDayDataClass = ClassName("com.veldekar.model", "SessionDayData")
     private val sessionMediaDataClass = ClassName("com.veldekar.model", "SessionMediaData")
     private val sessionImageLinkClass = ClassName("com.veldekar.model", "SessionImageLink")
+    private val imageSizeClass = ClassName("com.veldekar.model", "ImageSize")
     private val richBlockClass = ClassName("com.veldekar.model", "RichBlock")
     private val localDateClass = ClassName("kotlinx.datetime", "LocalDate")
     private val listClass = ClassName("kotlin.collections", "List")
@@ -57,6 +58,8 @@ class LogDataGenerator {
         imagesMetadata: List<JsonImage>,
         imageDimensions: Map<String, ImageDimension>,
     ): FileSpec {
+        validateSessions(sortedSessions)
+
         val rawDayBodies = mutableListOf<String>()
         val sessionsBuilder = CodeBlock.builder()
             .add("%M(\n", listOfMember)
@@ -129,6 +132,25 @@ class LogDataGenerator {
             .build()
     }
 
+    private fun validateSessions(sessions: List<JsonLog.DndSession>) {
+        val missingMetadata = sessions.mapNotNull { session ->
+            val missingFields = buildList {
+                if (session.ogTitle.isNullOrBlank()) add("ogTitle/title")
+                if (session.ogDescription.isNullOrBlank()) add("ogDescription/description")
+                if (session.ogImage.isNullOrBlank()) add("ogImage/image")
+            }
+            if (missingFields.isEmpty()) {
+                null
+            } else {
+                "  - ${session.date}: missing ${missingFields.joinToString(", ")}"
+            }
+        }
+        check(missingMetadata.isEmpty()) {
+            "Every session must provide non-blank title, description, and image across log.json and log-ai.json:\n" +
+                missingMetadata.joinToString("\n")
+        }
+    }
+
     private fun appendSessionEntry(
         builder: CodeBlock.Builder,
         session: JsonLog.DndSession,
@@ -136,17 +158,13 @@ class LogDataGenerator {
         imageDimensions: Map<String, ImageDimension>,
         rawDayBodies: MutableList<String>,
     ) {
-        val ogImageMetadata = session.ogImage?.let { img -> findImageMetadata(img, imagesMetadata) }
-        val resolvedCardDescription = session.ogDescription ?: ogImageMetadata?.description.orEmpty()
-        val hasCardContent = !session.ogTitle.isNullOrEmpty() || resolvedCardDescription.isNotEmpty()
-        val cardImageUrl = if (hasCardContent) session.ogImage?.let(::smallImagePath).orEmpty() else ""
-        val cardDimensions = if (cardImageUrl.isNotEmpty()) {
-            val originalOgImage = session.ogImage.orEmpty()
-            resolveDimension(cardImageUrl, imageDimensions) ?: resolveDimension(originalOgImage, imageDimensions)
-        } else {
-            null
-        }
-        val ogDimensions = session.ogImage?.let { ogImage -> resolveDimension(ogImage, imageDimensions) }
+        val title = requireNotNull(session.ogTitle)
+        val description = requireNotNull(session.ogDescription)
+        val ogImage = requireNotNull(session.ogImage)
+        val ogImageMetadata = findImageMetadata(ogImage, imagesMetadata)
+        val cardImagePath = smallImagePath(ogImage)
+        val cardDimensions = resolveDimension(cardImagePath, imageDimensions) ?: resolveDimension(ogImage, imageDimensions)
+        val ogDimensions = resolveDimension(ogImage, imageDimensions)
         val customOgImageAlt = ogImageMetadata?.description
 
         builder.add("%T(\n", sessionDataClass)
@@ -158,33 +176,28 @@ class LogDataGenerator {
             session.date.month.number,
             session.date.day,
         )
-        session.ogTitle?.takeIf { title -> title.isNotEmpty() }?.let { title ->
-            builder.add("title = %S,\n", title)
+        builder.add("title = %S,\n", title)
+        builder.add("description = %S,\n", description)
+        builder.add("ogImage = %S,\n", ogImage)
+        if (session.days.isNotEmpty()) {
+            appendDays(builder, session.days, imageDimensions, rawDayBodies)
         }
-        session.ogDescription?.let { desc ->
-            builder.add("ogDescription = %S,\n", desc)
+        if (session.isAiImage) {
+            builder.add("isAiImage = true,\n")
         }
-        if (resolvedCardDescription != session.ogDescription.orEmpty()) {
-            builder.add("cardDescription = %S,\n", resolvedCardDescription)
+        if (session.isAiText) {
+            builder.add("isAiText = true,\n")
         }
-        session.ogImage?.let { ogImage ->
-            builder.add("ogImage = %S,\n", ogImage)
-            ogDimensions?.let { dim ->
-                builder.add("ogImageWidth = %L,\n", dim.width)
-                builder.add("ogImageHeight = %L,\n", dim.height)
-            }
-            customOgImageAlt?.let { alt ->
-                builder.add("customOgImageAlt = %S,\n", alt)
-            }
+        session.aiHint?.let { aiHint ->
+            builder.add("aiHint = %S,\n", aiHint)
         }
-        if (cardImageUrl.isNotEmpty()) {
-            builder.add("cardImageUrl = %S,\n", cardImageUrl)
-            cardDimensions?.let { dim ->
-                builder.add("cardImageWidth = %L,\n", dim.width)
-                builder.add("cardImageHeight = %L,\n", dim.height)
-            }
+        if (customOgImageAlt != null) {
+            builder.add("customOgImageAlt = %S,\n", customOgImageAlt)
         }
-        if (hasCardContent && session.additionalImages.isNotEmpty()) {
+        if (session.images.isNotEmpty()) {
+            appendMedia(builder, session.images, imagesMetadata, imageDimensions)
+        }
+        if (session.additionalImages.isNotEmpty()) {
             builder.add("additionalImages = %M(\n", listOfMember)
             builder.indent()
             session.additionalImages.forEachIndexed { imgIdx, labeledImage ->
@@ -200,21 +213,14 @@ class LogDataGenerator {
             builder.unindent()
             builder.add("),\n")
         }
-        if (hasCardContent && session.isAiText) {
-            builder.add("isAiText = true,\n")
+        if (ogDimensions != null && (ogDimensions.width != STANDARD_OG_WIDTH || ogDimensions.height != STANDARD_OG_HEIGHT)) {
+            builder.add("ogImageSize = %T(%L, %L),\n", imageSizeClass, ogDimensions.width, ogDimensions.height)
         }
-        if (hasCardContent && session.isAiImage) {
-            builder.add("isAiImage = true,\n")
-        }
-        session.aiHint?.let { aiHint ->
-            builder.add("aiHint = %S,\n", aiHint)
-        }
-
-        if (session.days.isNotEmpty()) {
-            appendDays(builder, session.days, imageDimensions, rawDayBodies)
-        }
-        if (session.images.isNotEmpty()) {
-            appendMedia(builder, session.images, imagesMetadata, imageDimensions)
+        if (
+            cardDimensions != null &&
+            (cardDimensions.width != STANDARD_CARD_WIDTH || cardDimensions.height != STANDARD_CARD_HEIGHT)
+        ) {
+            builder.add("cardImageSize = %T(%L, %L),\n", imageSizeClass, cardDimensions.width, cardDimensions.height)
         }
 
         builder.unindent()
@@ -239,13 +245,11 @@ class LogDataGenerator {
             builder.add("%T(\n", sessionDayDataClass)
             builder.indent()
             builder.add("dateLabel = %S,\n", day.date.toString())
-            builder.add("anchorId = %S,\n", day.date.toAnchorId())
             builder.add("dayIndex = %L,\n", bodyIndex)
             if (cardSrc != null) {
                 builder.add("cardImageSrc = %S,\n", cardSrc)
                 if (cardDim != null) {
-                    builder.add("cardImageWidth = %L,\n", cardDim.width)
-                    builder.add("cardImageHeight = %L,\n", cardDim.height)
+                    builder.add("cardImageSize = %T(%L, %L),\n", imageSizeClass, cardDim.width, cardDim.height)
                 }
             }
             builder.unindent()
@@ -272,16 +276,15 @@ class LogDataGenerator {
             builder.indent()
             media.image?.let { builder.add("image = %S,\n", it) }
             media.linkImage?.let { builder.add("linkImage = %S,\n", it) }
-            media.video?.let { builder.add("video = %S,\n", it) }
+            dimensions?.let { dim ->
+                builder.add("size = %T(%L, %L),\n", imageSizeClass, dim.width, dim.height)
+            }
+            metadata?.description?.let { builder.add("description = %S,\n", it) }
             if (metadata?.invertForDarkMode == true) {
                 builder.add("invertForDarkMode = true,\n")
             }
             metadata?.ocrText?.let { builder.add("ocrText = %S,\n", it) }
-            metadata?.description?.let { builder.add("description = %S,\n", it) }
-            dimensions?.let { dim ->
-                builder.add("width = %L,\n", dim.width)
-                builder.add("height = %L,\n", dim.height)
-            }
+            media.video?.let { builder.add("video = %S,\n", it) }
             builder.unindent()
             builder.add(")")
             if (idx < images.size - 1) builder.add(",")
@@ -319,4 +322,11 @@ class LogDataGenerator {
 
     private fun resolveDimension(path: String, imageDimensions: Map<String, ImageDimension>): ImageDimension? =
         imageDimensions[path] ?: imageDimensions["site/src/jsMain/resources/public/$path"]
+
+    companion object {
+        private const val STANDARD_OG_WIDTH = 1200
+        private const val STANDARD_OG_HEIGHT = 630
+        private const val STANDARD_CARD_WIDTH = 520
+        private const val STANDARD_CARD_HEIGHT = 273
+    }
 }
