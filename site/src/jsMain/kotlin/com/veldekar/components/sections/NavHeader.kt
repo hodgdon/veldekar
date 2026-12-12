@@ -79,8 +79,11 @@ import com.varabyte.kobweb.silk.style.animation.toAnimation
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.breakpoint.displayIfAtLeast
 import com.varabyte.kobweb.silk.style.breakpoint.displayUntil
+import com.varabyte.kobweb.silk.style.selectors.hover
 import com.varabyte.kobweb.silk.style.toModifier
 import com.varabyte.kobweb.silk.theme.colors.ColorMode
+import com.varabyte.kobweb.silk.theme.colors.palette.color
+import com.varabyte.kobweb.silk.theme.colors.palette.toPalette
 import com.veldekar.components.widgets.IconButton
 import com.veldekar.model.NavPage
 import com.veldekar.toSitePalette
@@ -117,13 +120,37 @@ val NavHeaderStyle = CssStyle.base {
     Modifier.fillMaxWidth().padding(leftRight = 1.cssRem, topBottom = 0.5.cssRem).zIndex(50)
 }
 
+val NavMenuLinkStyle = CssStyle {
+    base {
+        Modifier
+            .fillMaxWidth()
+            .borderRadius(0.375.cssRem)
+    }
+    hover {
+        Modifier.backgroundColor(colorMode.toPalette().color.toRgb().copyf(alpha = 0.08f))
+    }
+}
+
 @Composable
-private fun NavLink(path: String, text: String, isActive: Boolean, onClick: (() -> Unit)? = null) {
+private fun NavLink(
+    path: String,
+    text: String,
+    isActive: Boolean,
+    fillWidth: Boolean = false,
+    justifyContent: JustifyContent = JustifyContent.Center,
+    onClick: (() -> Unit)? = null,
+) {
     val activeModifier = if (isActive) {
         Modifier
             .fontWeight(FontWeight.Bold)
             .color(ColorMode.current.toSitePalette().brand.primary)
     } else Modifier
+
+    val layoutModifier = if (fillWidth) {
+        NavMenuLinkStyle.toModifier().padding(leftRight = 0.75.cssRem)
+    } else {
+        Modifier.padding(leftRight = 0.5.cssRem)
+    }
 
     Link(
         path,
@@ -132,44 +159,69 @@ private fun NavLink(path: String, text: String, isActive: Boolean, onClick: (() 
         modifier = Modifier
             .display(DisplayStyle.Flex)
             .alignItems(AlignItems.Center)
-            .justifyContent(JustifyContent.Center)
+            .justifyContent(justifyContent)
             .minWidth(48.px)
             .minHeight(48.px)
-            .padding(leftRight = 0.5.cssRem)
+            .then(layoutModifier)
             .then(activeModifier)
             .then(onClick?.let { Modifier.onClick { onClick() } } ?: Modifier)
     )
 }
 
 @Composable
-private fun MenuItems(pages: List<NavPage>, currentPath: String, onClick: (() -> Unit)? = null) {
+private fun MenuItems(
+    pages: List<NavPage>,
+    currentPath: String,
+    fillWidth: Boolean = false,
+    justifyContent: JustifyContent = JustifyContent.Center,
+    onClick: (() -> Unit)? = null,
+) {
     pages.forEach { page ->
-        NavLink(page.path, page.title, isActive = currentPath == page.path, onClick)
+        NavLink(
+            path = page.path,
+            text = page.title,
+            isActive = currentPath == page.path,
+            fillWidth = fillWidth,
+            justifyContent = justifyContent,
+            onClick = onClick,
+        )
     }
 }
 
 @Composable
 private fun PrimaryMenuItems(currentPath: String = "", onClick: (() -> Unit)? = null) {
     val pages = NavPage.primary().let { if (currentPath == "/") it.filter { p -> p != NavPage.HOME } else it }
-    MenuItems(pages, currentPath, onClick)
+    MenuItems(pages, currentPath, onClick = onClick)
 }
 
 @Composable
 private fun SecondaryMenuItems(currentPath: String = "", onClick: (() -> Unit)? = null) {
-    MenuItems(NavPage.secondary(), currentPath, onClick)
+    MenuItems(
+        pages = NavPage.secondary(),
+        currentPath = currentPath,
+        fillWidth = true,
+        justifyContent = JustifyContent.FlexStart,
+        onClick = onClick,
+    )
 }
 
 @Composable
 private fun AllMenuItems(currentPath: String = "", onClick: (() -> Unit)? = null) {
     val pages = NavPage.all().let { if (currentPath == "/") it.filter { p -> p != NavPage.HOME } else it }
-    MenuItems(pages, currentPath, onClick)
+    MenuItems(
+        pages = pages,
+        currentPath = currentPath,
+        fillWidth = true,
+        justifyContent = JustifyContent.FlexEnd,
+        onClick = onClick,
+    )
 }
 
 val MoreMenuPopoverStyle = CssStyle.base {
     Modifier
         .backgroundColor(colorMode.toSitePalette().nearBackground)
         .borderRadius(0.5.cssRem)
-        .padding(0.75.cssRem)
+        .padding(0.5.cssRem)
         .boxShadow(offsetX = 0.px, offsetY = 2.px, blurRadius = 8.px, color = Colors.Black.copyf(alpha = 0.15f))
         .zIndex(200)
 }
@@ -217,6 +269,7 @@ private fun MoreMenuButton(currentPath: String = "") {
     ) {
         Column(
             modifier = Modifier
+                .fillMaxWidth()
                 .gap(0.25.cssRem)
                 .role("dialog")
                 .ariaLabel("More navigation pages")
@@ -415,7 +468,7 @@ private fun SideMenu(
             ) {
                 CloseButton(onButtonRef = { closeButton = it }, onClick = { close() })
                 Column(
-                    Modifier.padding(right = 0.75.cssRem).gap(0.75.cssRem).fontSize(1.4.cssRem).textAlign(TextAlign.End),
+                    Modifier.fillMaxWidth().gap(0.25.cssRem).fontSize(1.4.cssRem).textAlign(TextAlign.End),
                     horizontalAlignment = End
                 ) {
                     AllMenuItems(currentPath, onClick = { close() })

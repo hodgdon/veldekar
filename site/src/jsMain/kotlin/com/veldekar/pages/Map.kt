@@ -7,6 +7,7 @@ import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.id
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.core.Page
+import com.varabyte.kobweb.core.rememberPageContext
 import com.varabyte.kobweb.navigation.BasePath
 import com.varabyte.kobweb.silk.style.toAttrs
 import com.veldekar.components.layouts.VisuallyHiddenStyle
@@ -22,6 +23,8 @@ import org.jetbrains.compose.web.dom.Text
 @Page
 @Composable
 fun MapPage() {
+    val ctx = rememberPageContext()
+
     // Inject minimal CSS to make the map truly fullscreen and bypass site layout paddings
     val existingElement = document.getElementById("map-fullscreen-style")
     if (existingElement == null) {
@@ -30,20 +33,45 @@ fun MapPage() {
         // language=css
         style.textContent = """
             html, body { height: 100%; margin: 0; padding: 0; }
-            #map { position: fixed; inset: 0; width: 100vw; height: 100vh; }
-            .leaflet-control-close-btn a { 
-                display: inline-block; 
-                width: 28px; height: 28px; 
-                line-height: 28px; 
-                text-align: center; 
-                font-weight: bold; 
-                background: rgba(0,0,0,0.6); 
-                color: white; 
-                border-radius: 4px; 
-                text-decoration: none; 
+            #map { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; }
+            .leaflet-touch .leaflet-control-close-btn.leaflet-bar a,
+            .leaflet-control-close-btn.leaflet-bar a {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 30px;
+                height: 30px;
+                line-height: 1;
+                font-size: 15px;
+                font-weight: 700;
+                background-color: #fff;
+                color: #000;
+                text-decoration: none;
+                touch-action: manipulation;
+                transition: none;
             }
-            .leaflet-control-close-btn a:hover { background: rgba(0,0,0,0.8); }
+            .leaflet-touch .leaflet-control-close-btn.leaflet-bar a:hover,
+            .leaflet-touch .leaflet-control-close-btn.leaflet-bar a:focus,
+            .leaflet-touch .leaflet-control-close-btn.leaflet-bar a:active,
+            .leaflet-control-close-btn.leaflet-bar a:hover,
+            .leaflet-control-close-btn.leaflet-bar a:focus,
+            .leaflet-control-close-btn.leaflet-bar a:active {
+                background-color: #f4f4f4;
+                color: #000;
+            }
+            @media (max-width: 767px), (pointer: coarse) {
+                .leaflet-touch .leaflet-control-close-btn.leaflet-bar a,
+                .leaflet-control-close-btn.leaflet-bar a {
+                    width: 44px;
+                    height: 44px;
+                    font-size: 18px;
+                }
+            }
             .leaflet-control-layers { color-scheme: light; }
+            .leaflet-control-layers-expanded {
+                max-height: calc(100dvh - 110px);
+                overflow-y: auto;
+            }
             .leaflet-control-layers-group-header {
                 font-weight: 700;
                 font-size: 11px;
@@ -180,9 +208,13 @@ fun MapPage() {
         loadLeafletAndInitializeMap()
     }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(ctx) {
+        window.asDynamic().__veldekarNavigateHome = {
+            ctx.router.navigateTo("/")
+        }
         onDispose {
             js("if (window.__veldekarMapCleanup) { window.__veldekarMapCleanup(); delete window.__veldekarMapCleanup; }")
+            js("delete window.__veldekarNavigateHome;")
             document.getElementById("map-fullscreen-style")?.remove()
         }
     }
@@ -964,15 +996,20 @@ private fun initializeMap() {
         class CloseButtonControl extends L.Control {
             static defaultOptions = { position: 'topright' };
             onAdd(map) {
+                var homeHref = basePath + '/';
                 var container = L.DomUtil.create('div', 'leaflet-control-close-btn leaflet-bar');
                 var link = L.DomUtil.create('a', '', container);
                 link.innerHTML = '✕';
-                link.href = '#';
+                link.href = homeHref;
                 link.setAttribute('aria-label', 'Close and return to home');
                 L.DomEvent.disableClickPropagation(container);
                 L.DomEvent.on(link, 'click', function(e) {
                     L.DomEvent.stop(e);
-                    window.location.href = basePath + '/';
+                    if (typeof window.__veldekarNavigateHome === 'function') {
+                        window.__veldekarNavigateHome();
+                    } else {
+                        window.location.href = homeHref;
+                    }
                 });
                 return container;
             }

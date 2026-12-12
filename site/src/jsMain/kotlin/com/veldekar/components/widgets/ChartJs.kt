@@ -8,8 +8,12 @@ import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
+import com.varabyte.kobweb.compose.ui.modifiers.height
 import com.varabyte.kobweb.compose.ui.modifiers.position
 import com.varabyte.kobweb.compose.ui.styleModifier
+import com.varabyte.kobweb.silk.style.CssStyle
+import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint
+import com.varabyte.kobweb.silk.style.toModifier
 import com.varabyte.kobweb.silk.theme.colors.ColorMode
 import com.varabyte.kobweb.silk.theme.colors.palette.color
 import com.varabyte.kobweb.silk.theme.colors.palette.toPalette
@@ -17,6 +21,8 @@ import com.veldekar.toSitePalette
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.jetbrains.compose.web.css.Position
+import org.jetbrains.compose.web.css.keywords.auto
+import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Canvas
 import org.w3c.dom.HTMLScriptElement
 import kotlin.random.Random
@@ -70,6 +76,20 @@ private fun loadChartJsAndRender(renderChart: () -> Unit) {
         }
         pendingChartJsCallbacks.clear()
     })
+}
+
+val ChartContainerStyle = CssStyle {
+    base {
+        Modifier
+            .fillMaxWidth()
+            .position(Position.Relative)
+            .height(300.px)
+    }
+    Breakpoint.MD {
+        Modifier
+            .height(auto)
+            .styleModifier { property("aspect-ratio", "2 / 1") }
+    }
 }
 
 @Composable
@@ -128,10 +148,7 @@ fun ChartJs(
     }
 
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .position(Position.Relative)
-            .styleModifier { property("aspect-ratio", "2 / 1") },
+        modifier = ChartContainerStyle.toModifier().then(modifier),
         contentAlignment = Alignment.Center
     ) {
         Canvas(
