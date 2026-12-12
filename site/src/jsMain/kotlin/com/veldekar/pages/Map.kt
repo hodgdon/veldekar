@@ -30,7 +30,7 @@ fun MapPage() {
         // language=css
         style.textContent = """
             html, body { height: 100%; margin: 0; padding: 0; }
-            #map { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+            #map { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; }
             .leaflet-control-close-btn a { 
                 display: inline-block; 
                 width: 28px; height: 28px; 
@@ -43,7 +43,20 @@ fun MapPage() {
                 text-decoration: none; 
             }
             .leaflet-control-close-btn a:hover { background: rgba(0,0,0,0.8); }
+            @media (max-width: 767px), (pointer: coarse) {
+                .leaflet-touch .leaflet-control-close-btn.leaflet-bar a,
+                .leaflet-control-close-btn.leaflet-bar a {
+                    width: 44px;
+                    height: 44px;
+                    line-height: 44px;
+                    font-size: 18px;
+                }
+            }
             .leaflet-control-layers { color-scheme: light; }
+            .leaflet-control-layers-expanded {
+                max-height: calc(100dvh - 110px);
+                overflow-y: auto;
+            }
             .leaflet-control-layers-group-header {
                 font-weight: 700;
                 font-size: 11px;
