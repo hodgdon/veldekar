@@ -178,32 +178,72 @@ class MobileLayoutE2eTest {
     }
 
     @Test
-    fun sessionHeatmapAndChartFitMobileViewportCleanly() =
-        openPage(browser, PageOptions(width = 375, height = 812, hasTouch = true)) { page, recorder ->
+    fun sessionHeatmapAndChartFitMobileViewportCleanly() {
+        listOf(320 to 568, 375 to 812).forEach { (width, height) ->
+            openPage(browser, PageOptions(width = width, height = height, hasTouch = true)) { page, recorder ->
+                page.navigate("${server.baseUrl}/session-heatmap")
+                page.locator("h1:has-text('Sessions per Season Heatmap')").waitFor()
+
+                assertNoDocumentHorizontalOverflow(page, "/session-heatmap @ ${width}x$height")
+                assertNoClippedScrollContainers(page, "/session-heatmap @ ${width}x$height")
+
+                val expectedHeaders = listOf("Year", "Winter", "Spring", "Summer", "Fall")
+                val headerStates = page.evaluate(
+                    """
+                    () => ['Year', 'Winter', 'Spring', 'Summer', 'Fall'].map(name => {
+                        const cell = document.querySelector("div[aria-label='" + name + "']");
+                        const label = cell ? cell.querySelector('span') : null;
+                        const r = cell ? cell.getBoundingClientRect() : null;
+                        return {
+                            name,
+                            text: label ? label.textContent.trim() : null,
+                            writingMode: label ? getComputedStyle(label).writingMode : null,
+                            right: r ? r.right : null,
+                            visible: r ? (r.width > 0 && r.height > 0) : false
+                        };
+                    })
+                    """.trimIndent()
+                ) as List<*>
+                assertEquals(expectedHeaders.size, headerStates.size)
+                headerStates.forEachIndexed { idx, entry ->
+                    val map = entry as Map<*, *>
+                    assertEquals(expectedHeaders[idx], map["text"])
+                    assertEquals(true, map["visible"], "Expected ${expectedHeaders[idx]} header visible at ${width}x$height")
+                    assertEquals("vertical-rl", map["writingMode"], "Expected vertical header for ${expectedHeaders[idx]} at ${width}x$height")
+                    val right = (map["right"] as Number).toDouble()
+                    assertTrue(right <= width.toDouble() + 1.0, "Expected ${expectedHeaders[idx]} right=$right <= $width")
+                }
+
+                if (width == 375) {
+                    page.navigate("${server.baseUrl}/session-chart")
+                    page.locator("h1:has-text('Sessions per Season')").waitFor()
+                    page.waitForFunction("() => window.charts && Object.keys(window.charts).length > 0")
+
+                    assertNoDocumentHorizontalOverflow(page, "/session-chart mobile")
+                    val canvasBox = assertNotNull(page.locator("canvas").boundingBox())
+                    assertTrue(canvasBox.width >= 300.0, "Expected mobile chart width >= 300px, got ${canvasBox.width}")
+                    assertTrue(canvasBox.height >= 240.0, "Expected mobile chart height >= 240px, got ${canvasBox.height}")
+                }
+                recorder.assertNoErrors("sessionChartsMobile@${width}x$height")
+            }
+        }
+
+        openPage(browser, PageOptions(width = 1280, height = 800)) { page, recorder ->
             page.navigate("${server.baseUrl}/session-heatmap")
             page.locator("h1:has-text('Sessions per Season Heatmap')").waitFor()
 
-            assertNoDocumentHorizontalOverflow(page, "/session-heatmap mobile")
-            assertNoClippedScrollContainers(page, "/session-heatmap mobile")
-
-            val fallHeader = page.locator("div[aria-label='Fall']")
-            fallHeader.waitFor()
-            val fallBox = assertNotNull(fallHeader.boundingBox())
-            assertTrue(
-                fallBox.x + fallBox.width <= 375.0,
-                "Expected Fall column to fit inside 375px viewport, got right=${fallBox.x + fallBox.width}",
-            )
-
-            page.navigate("${server.baseUrl}/session-chart")
-            page.locator("h1:has-text('Sessions per Season')").waitFor()
-            page.waitForFunction("() => window.charts && Object.keys(window.charts).length > 0")
-
-            assertNoDocumentHorizontalOverflow(page, "/session-chart mobile")
-            val canvasBox = assertNotNull(page.locator("canvas").boundingBox())
-            assertTrue(canvasBox.width >= 300.0, "Expected mobile chart width >= 300px, got ${canvasBox.width}")
-            assertTrue(canvasBox.height >= 240.0, "Expected mobile chart height >= 240px, got ${canvasBox.height}")
-            recorder.assertNoErrors("sessionChartsMobile")
+            val writingModes = page.evaluate(
+                """
+                () => ['Year', 'Winter', 'Spring', 'Summer', 'Fall'].map(name => {
+                    const label = document.querySelector("div[aria-label='" + name + "'] span");
+                    return label ? getComputedStyle(label).writingMode : null;
+                })
+                """.trimIndent()
+            ) as List<*>
+            assertEquals(List(5) { "horizontal-tb" }, writingModes)
+            recorder.assertNoErrors("sessionHeatmapDesktop")
         }
+    }
 
     @Test
     fun mapCloseButtonMeetsMobileTouchTargetSize() =

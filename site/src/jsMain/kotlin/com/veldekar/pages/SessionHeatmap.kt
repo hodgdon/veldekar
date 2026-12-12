@@ -20,6 +20,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.fontSize
 import com.varabyte.kobweb.compose.ui.modifiers.fontWeight
 import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.justifyContent
+import com.varabyte.kobweb.compose.ui.modifiers.lineHeight
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.padding
@@ -68,12 +69,17 @@ val HeatmapGridStyle = CssStyle {
 val HeatmapHeaderCellStyle = CssStyle {
     base {
         Modifier
+            .display(DisplayStyle.Flex)
+            .alignItems(AlignItems.FlexEnd)
+            .justifyContent(JustifyContent.Center)
             .fontWeight(FontWeight.Bold)
-            .fontSize(0.85.cssRem)
-            .padding(topBottom = 6.px, leftRight = 4.px)
+            .fontSize(0.9.cssRem)
+            .padding(top = 4.px, right = 2.px, bottom = 6.px, left = 2.px)
     }
     Breakpoint.SM {
         Modifier
+            .alignItems(AlignItems.Center)
+            .justifyContent(JustifyContent.FlexStart)
             .fontSize(0.95.cssRem)
             .padding(8.px)
     }
@@ -82,26 +88,37 @@ val HeatmapHeaderCellStyle = CssStyle {
 val HeatmapSeasonHeaderCellStyle = CssStyle {
     base {
         Modifier
+            .display(DisplayStyle.Flex)
+            .alignItems(AlignItems.FlexEnd)
+            .justifyContent(JustifyContent.Center)
             .fontWeight(FontWeight.Bold)
-            .fontSize(0.85.cssRem)
-            .padding(topBottom = 6.px, leftRight = 4.px)
-            .textAlign(TextAlign.Center)
+            .fontSize(0.9.cssRem)
+            .padding(top = 4.px, right = 2.px, bottom = 6.px, left = 2.px)
     }
     Breakpoint.SM {
         Modifier
+            .alignItems(AlignItems.Center)
             .fontSize(0.95.cssRem)
             .padding(8.px)
     }
 }
 
-val HeatmapShortLabelStyle = CssStyle {
-    base { Modifier.display(DisplayStyle.Inline) }
-    Breakpoint.SM { Modifier.display(DisplayStyle.None) }
-}
-
-val HeatmapFullLabelStyle = CssStyle {
-    base { Modifier.display(DisplayStyle.None) }
-    Breakpoint.SM { Modifier.display(DisplayStyle.Inline) }
+val HeatmapHeaderLabelStyle = CssStyle {
+    base {
+        Modifier
+            .lineHeight(1.1)
+            .styleModifier {
+                property("writing-mode", "vertical-rl")
+                property("transform", "rotate(180deg)")
+                property("white-space", "nowrap")
+            }
+    }
+    Breakpoint.SM {
+        Modifier.styleModifier {
+            property("writing-mode", "horizontal-tb")
+            property("transform", "none")
+        }
+    }
 }
 
 val HeatmapYearCellStyle = CssStyle {
@@ -173,26 +190,25 @@ fun SessionHeatmapPage() {
 @Composable
 fun HeatmapGrid(data: List<SessionYearData>) {
     val maxCount = data.maxOfOrNull { maxOf(it.winter, it.spring, it.summer, it.fall) } ?: 1
-    val seasons = listOf(
-        "Winter" to "Win",
-        "Spring" to "Spr",
-        "Summer" to "Sum",
-        "Fall" to "Fall",
-    )
+    val seasons = listOf("Winter", "Spring", "Summer", "Fall")
 
     Div(HeatmapGridStyle.toAttrs()) {
-        Div(HeatmapHeaderCellStyle.toAttrs()) {
-            Text("Year")
+        Div(
+            HeatmapHeaderCellStyle.toAttrs {
+                attr("aria-label", "Year")
+                attr("title", "Year")
+            }
+        ) {
+            Span(HeatmapHeaderLabelStyle.toAttrs()) { Text("Year") }
         }
-        seasons.forEach { (fullName, shortName) ->
+        seasons.forEach { season ->
             Div(
                 HeatmapSeasonHeaderCellStyle.toAttrs {
-                    attr("aria-label", fullName)
-                    attr("title", fullName)
+                    attr("aria-label", season)
+                    attr("title", season)
                 }
             ) {
-                Span(HeatmapShortLabelStyle.toAttrs()) { Text(shortName) }
-                Span(HeatmapFullLabelStyle.toAttrs()) { Text(fullName) }
+                Span(HeatmapHeaderLabelStyle.toAttrs()) { Text(season) }
             }
         }
 
