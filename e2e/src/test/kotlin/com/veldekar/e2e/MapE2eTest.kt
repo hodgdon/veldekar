@@ -2,13 +2,17 @@ package com.veldekar.e2e
 
 import com.microsoft.playwright.Browser
 import com.microsoft.playwright.BrowserType
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Playwright
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.BoundingBox
+import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import java.nio.file.Path
+import java.util.regex.Pattern
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -45,8 +49,7 @@ class MapE2eTest {
         val mapBox = assertNotNull(page.locator("#map").boundingBox())
         assertTrue(mapBox.width >= 1200.0 && mapBox.height >= 700.0, "Unexpected #map bounds: $mapBox")
 
-        val bgColor = page.evaluate("() => getComputedStyle(document.getElementById('map')).backgroundColor")
-        assertEquals("rgb(194, 224, 255)", bgColor)
+        assertThat(page.locator("#map")).hasCSS("background-color", "rgb(194, 224, 255)")
 
         val svgInfo = page.evaluate(
             """
@@ -86,7 +89,7 @@ class MapE2eTest {
         assertEquals(listOf("Zone Map", "Subzone Overlays", "Campaign Waypoints"), overlayHeaders)
 
         val zoneLabel = page.locator(".leaflet-control-layers-overlays label", hasText("Hand-drawn"))
-        assertTrue(zoneLabel.evaluate("el => el.classList.contains('leaflet-control-layers-disabled')") as Boolean)
+        assertThat(zoneLabel).containsClass("leaflet-control-layers-disabled")
         assertTrue(zoneLabel.locator("input").isDisabled)
 
         page.locator(".leaflet-control-layers-base label", hasText("Hand-drawn")).locator("input").click()
@@ -96,11 +99,10 @@ class MapE2eTest {
                 .some(img => img.src.includes('/worldTiles/') && img.complete && img.naturalWidth > 0)
             """.trimIndent()
         )
-        val bgAfterTiles = page.evaluate("() => document.getElementById('map').style.background")
-        assertEquals("", bgAfterTiles)
+        assertThat(page.locator("#map")).not().hasCSS("background-color", "rgb(194, 224, 255)")
 
         page.locator(".leaflet-control-layers-base label", hasText("Vector")).locator("input").click()
-        page.waitForFunction("() => document.getElementById('map').style.background !== ''")
+        assertThat(page.locator("#map")).hasCSS("background-color", "rgb(194, 224, 255)")
         recorder.assertNoErrors("layersControlGroupsAndBaseLayerSwitching")
     }
 
@@ -119,7 +121,7 @@ class MapE2eTest {
         )
 
         page.locator(".leaflet-control-layers-overlays label", hasText("Shards of Concar")).locator("input").click()
-        page.waitForFunction("() => document.querySelectorAll('.veldekar-waypoint-icon').length > 1")
+        page.locator(".veldekar-waypoint-icon").nth(1).waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
 
         page.locator(".veldekar-waypoint-icon[aria-label*='Lord Fox']").first().click()
         page.locator(".leaflet-popup-content").waitFor()
@@ -148,16 +150,12 @@ class MapE2eTest {
         expandLayersControl(page)
         val zoneLabel = page.locator(".leaflet-control-layers-overlays label", hasText("Hand-drawn"))
         assertFalse(zoneLabel.locator("input").isDisabled)
-        assertFalse(zoneLabel.evaluate("el => el.classList.contains('leaflet-control-layers-disabled')") as Boolean)
+        assertThat(zoneLabel).not().containsClass("leaflet-control-layers-disabled")
 
-        page.waitForFunction(
-            "() => parseFloat(getComputedStyle(document.querySelector('#map .leaflet-overlay-pane svg')).opacity) === 0"
-        )
+        assertThat(page.locator("#map .leaflet-overlay-pane svg").first()).hasCSS("opacity", "0")
 
         zoneLabel.locator("input").click()
-        page.waitForFunction(
-            "() => parseFloat(getComputedStyle(document.querySelector('#map .leaflet-overlay-pane svg')).opacity) === 1"
-        )
+        assertThat(page.locator("#map .leaflet-overlay-pane svg").first()).hasCSS("opacity", "1")
 
         page.locator(".leaflet-control-zoom-out").click()
         page.locator(".leaflet-control-zoom-out").click()
@@ -167,10 +165,8 @@ class MapE2eTest {
         dragMap(page, mapBox, dx = 180.0, dy = 120.0)
         page.waitForTimeout(200.0)
 
-        val svgWidth = page.evaluate(
-            "() => document.querySelector('#map .leaflet-overlay-pane svg').getBoundingClientRect().width"
-        ) as Number
-        assertTrue(svgWidth.toDouble() > 0.0)
+        val svgBox = assertNotNull(page.locator("#map .leaflet-overlay-pane svg").first().boundingBox())
+        assertTrue(svgBox.width > 0.0)
         recorder.assertNoErrors("zoomAndPanUpdateZoneTilesAndVectorVisibility")
     }
 
@@ -185,11 +181,10 @@ class MapE2eTest {
         assertTrue(options.count() > 5)
 
         val asilOption = page.locator(".country-select-dropdown .country-option[data-value='Asil']")
-        val flagBg = asilOption.locator(".country-option-flag").evaluate("el => el.style.backgroundImage") as String
-        assertTrue(flagBg.contains("asil.svg"), "Expected flag background, got: $flagBg")
+        assertThat(asilOption.locator(".country-option-flag")).hasCSS("background-image", Pattern.compile("asil\\.svg"))
 
         asilOption.click()
-        page.waitForFunction("() => !document.querySelector('.country-select-dropdown').classList.contains('show')")
+        assertThat(page.locator(".country-select-dropdown")).not().containsClass("show")
         assertEquals("Asil", page.locator(".country-select-button span").innerText().trim())
         page.waitForSelector("#map .leaflet-overlay-pane path.leaflet-interactive")
         recorder.assertNoErrors("countryDropdownSelectsAndHighlightsCountry")
@@ -213,7 +208,7 @@ class MapE2eTest {
                 .some(img => img.src.includes('/worldTiles/') && img.complete && img.naturalWidth > 0)
             """.trimIndent()
         )
-        page.waitForFunction("() => document.querySelectorAll('.veldekar-waypoint-icon').length > 1")
+        page.locator(".veldekar-waypoint-icon").nth(1).waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         page.waitForFunction(
             """
             () => Array.from(document.querySelectorAll('#map img.leaflet-image-layer'))
@@ -224,9 +219,7 @@ class MapE2eTest {
         mousePos.waitFor()
         val mapBox = assertNotNull(page.locator("#map").boundingBox())
         page.mouse().move(mapBox.x + mapBox.width / 2.0, mapBox.y + mapBox.height / 2.0)
-        page.waitForFunction(
-            "() => /^x: \\d+, y: \\d+$/.test(document.querySelector('.leaflet-control-mouseposition')?.textContent?.trim() || '')"
-        )
+        assertThat(mousePos).hasText(Pattern.compile("^x: \\d+, y: \\d+$"))
 
         page.navigate("${server.baseUrl}/map?freeburg=1")
         waitForMapReady(page)
@@ -243,12 +236,12 @@ class MapE2eTest {
         page.waitForSelector(".freeburg-modal-backdrop.open .freeburg-modal-body svg")
 
         page.keyboard().press("Escape")
-        page.waitForFunction("() => !document.querySelector('.freeburg-modal-backdrop').classList.contains('open')")
+        assertThat(page.locator(".freeburg-modal-backdrop")).not().containsClass("open")
 
         page.locator(".freeburg-city-hotspot").click()
         page.waitForSelector(".freeburg-modal-backdrop.open")
         page.locator(".freeburg-modal-close").click()
-        page.waitForFunction("() => !document.querySelector('.freeburg-modal-backdrop').classList.contains('open')")
+        assertThat(page.locator(".freeburg-modal-backdrop")).not().containsClass("open")
         recorder.assertNoErrors("freeburgModalOpensFromMapAndCloses")
     }
 
@@ -278,7 +271,7 @@ class MapE2eTest {
             page.locator("a[href='/map']").first().click()
             waitForMapReady(page)
             page.locator(".leaflet-control-close-btn a").click()
-            page.waitForFunction("() => window.location.pathname === '/'")
+            assertThat(page).hasURL("${server.baseUrl}/")
             recorder.assertNoErrors("clientSideNavigationMountUnmountRemountHasNoErrors")
         }
 
@@ -343,12 +336,8 @@ class MapE2eTest {
         waitForMapReady(page)
         assertEquals("Asil", page.locator(".country-select-button span").innerText().trim())
 
-        page.waitForFunction(
-            """
-            () => window.location.search === '' &&
-                document.querySelector('.country-select-button span')?.textContent?.trim() === 'Country'
-            """.trimIndent()
-        )
+        assertThat(page).hasURL("${server.baseUrl}/map")
+        assertThat(page.locator(".country-select-button span")).hasText("Country")
 
         page.evaluate(
             """

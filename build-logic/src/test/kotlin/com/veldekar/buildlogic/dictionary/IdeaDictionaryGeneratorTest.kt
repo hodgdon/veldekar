@@ -1,5 +1,7 @@
 package com.veldekar.buildlogic.dictionary
 
+import com.veldekar.buildlogic.writeJson
+import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
@@ -84,6 +86,7 @@ class IdeaDictionaryGeneratorTest {
             Kalrak,ladikor_city,Kalrack,,Dwarven city
         """.trimIndent()
 
+        @Language("JSON")
         val geoJson = """
             {
               "type": "FeatureCollection",
@@ -107,20 +110,22 @@ class IdeaDictionaryGeneratorTest {
                 }
               ]
             }
-        """.trimIndent()
+        """
 
+        @Language("JSON")
         val godsJson = """
             [
               {"alignment": "good", "name": "Idril", "title": "Goddess of Nature"},
               {"alignment": "evil", "name": "Gorem", "title": "Typo God"}
             ]
-        """.trimIndent()
+        """
 
+        @Language("JSON")
         val guildsJson = """
             [
               {"guildType": "magic", "magicType": "illusionists", "name": "The Naked Eye", "headquarters": "Squapindorton, Kalarfinigolastigan"}
             ]
-        """.trimIndent()
+        """
 
         val words = IdeaDictionaryGenerator.extractWords(
             canonicalSpellingsCsvText = csv,
@@ -161,28 +166,26 @@ class IdeaDictionaryGeneratorTest {
         val csvFile = tempDir.resolve("canonical_spellings.csv").apply {
             writeText("canonical_spelling,category,misspellings,also_known_as,notes\nVwālen,ladikor_city,Wālen,,\n")
         }
-        val geoFile = tempDir.resolve("veldekar.geojson").apply {
-            writeText(
-                """
+        val geoFile = tempDir.resolve("veldekar.geojson").writeJson(
+            """
+            {
+              "type": "FeatureCollection",
+              "features": [
                 {
-                  "type": "FeatureCollection",
-                  "features": [
-                    {
-                      "type": "Feature",
-                      "properties": {"name": "Corrigan Province"},
-                      "geometry": {"type": "Point", "coordinates": [0, 0]}
-                    }
-                  ]
+                  "type": "Feature",
+                  "properties": {"name": "Corrigan Province"},
+                  "geometry": {"type": "Point", "coordinates": [0, 0]}
                 }
-                """.trimIndent()
-            )
-        }
-        val godsFile = tempDir.resolve("gods.json").apply {
-            writeText("""[{"alignment":"good","name":"Idril","title":"Goddess"}]""")
-        }
-        val guildsFile = tempDir.resolve("guilds.json").apply {
-            writeText("""[{"guildType":"trade","name":"Silver Star","headquarters":"Inan"}]""")
-        }
+              ]
+            }
+            """
+        )
+        val godsFile = tempDir.resolve("gods.json").writeJson(
+            """[{"alignment":"good","name":"Idril","title":"Goddess"}]"""
+        )
+        val guildsFile = tempDir.resolve("guilds.json").writeJson(
+            """[{"guildType":"trade","name":"Silver Star","headquarters":"Inan"}]"""
+        )
         val outputFile = tempDir.resolve("nested/veldekar.dic")
 
         IdeaDictionaryGenerator.generate(csvFile, geoFile, godsFile, guildsFile, outputFile)

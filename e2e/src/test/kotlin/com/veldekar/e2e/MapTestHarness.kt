@@ -2,6 +2,7 @@ package com.veldekar.e2e
 
 import com.microsoft.playwright.Browser
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions
 import kotlin.test.assertTrue
 
 internal class PageRecorder(private val allowAbortedRequests: Boolean) {
@@ -64,6 +65,7 @@ internal fun openPage(
     try {
         val page = context.newPage()
         page.setDefaultTimeout(15_000.0)
+        PlaywrightAssertions.setDefaultAssertionTimeout(15_000.0)
         val recorder = PageRecorder(options.allowAbortedRequests).apply { attach(page) }
         block(page, recorder)
     } finally {
@@ -92,7 +94,7 @@ internal fun waitForMapReady(page: Page, expectVectorBase: Boolean = true) {
 
 internal fun expandLayersControl(page: Page, isTouch: Boolean = false) {
     val control = page.locator(".leaflet-control-layers")
-    val isExpanded = control.evaluate("el => el.classList.contains('leaflet-control-layers-expanded')") as Boolean
+    val isExpanded = page.locator(".leaflet-control-layers.leaflet-control-layers-expanded").count() > 0
     if (!isExpanded) {
         if (isTouch) {
             page.locator(".leaflet-control-layers-toggle").dispatchEvent("click")

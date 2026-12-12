@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="LanguageInjectionConfiguration">
+    <injection language="JavaScript" injector-id="java">
+      <display-name>Playwright JavaScript</display-name>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluate").definedInClass("com.microsoft.playwright.Page"))]]></place>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluateHandle").definedInClass("com.microsoft.playwright.Page"))]]></place>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("waitForFunction").definedInClass("com.microsoft.playwright.Page"))]]></place>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluate").definedInClass("com.microsoft.playwright.Locator"))]]></place>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluateAll").definedInClass("com.microsoft.playwright.Locator"))]]></place>
+      <place><![CDATA[psiParameter().ofMethod(0, psiMethod().withName("evaluateHandle").definedInClass("com.microsoft.playwright.Locator"))]]></place>
+    </injection>
+    <injection language="JSON" injector-id="kotlin">
+      <display-name>Kotlin JSON</display-name>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("parseToJsonElement").definedInClass("kotlinx.serialization.json.Json"))]]></place>
+      <place><![CDATA[kotlinParameter().ofFunction(1, kotlinFunction().withName("decodeFromString").definedInClass("kotlinx.serialization.json.Json"))]]></place>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("decodeFromString").withReceiver("kotlinx.serialization.StringFormat").definedInPackage("kotlinx.serialization"))]]></place>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("parse").definedInClass("kotlin.js.JSON"))]]></place>
+    </injection>
+    <injection language="JavaScript" injector-id="kotlin">
+      <display-name>Kotlin/JS inline js()</display-name>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("js").definedInPackage("kotlin.js"))]]></place>
+    </injection>
+  </component>
+</project>

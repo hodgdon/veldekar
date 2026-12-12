@@ -5,6 +5,7 @@ import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
+import org.intellij.lang.annotations.Language
 
 @Serializable
 data class LeafletCity(
@@ -26,7 +27,7 @@ class GeoJsonReader(
         }
     }
 
-    fun parseGeoJsonText(text: String): GeoJson {
+    fun parseGeoJsonText(@Language("JSON") text: String): GeoJson {
         return json.decodeFromString(text)
     }
 
@@ -37,11 +38,11 @@ class GeoJsonReader(
         return parseGeoJsonFeatureMapText(text)
     }
 
-    fun parseGeoJsonFeatureMapText(text: String): GeoJson.GeoJsonMap {
+    fun parseGeoJsonFeatureMapText(@Language("JSON") text: String): GeoJson.GeoJsonMap {
         return json.decodeFromString(text)
     }
 
-    fun parseGeoJsonFeatureCollectionText(text: String): GeoJson.FeatureCollection {
+    fun parseGeoJsonFeatureCollectionText(@Language("JSON") text: String): GeoJson.FeatureCollection {
         val geoJson = json.decodeFromString<GeoJson>(text)
         require(geoJson is GeoJson.FeatureCollection) {
             "Expected GeoJSON FeatureCollection, got ${geoJson::class.simpleName}"

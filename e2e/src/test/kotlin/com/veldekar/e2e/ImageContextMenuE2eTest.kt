@@ -8,6 +8,7 @@ import com.microsoft.playwright.CDPSession
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Playwright
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.MouseButton
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.AfterAll
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import java.nio.file.Path
+import java.util.regex.Pattern
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -108,7 +110,7 @@ class ImageContextMenuE2eTest {
                 page.waitForTimeout(200.0)
 
                 assertTrue(dialog.isVisible(), "Bottom sheet closed prematurely on finger lift")
-                assertEquals("/", page.evaluate("() => window.location.pathname"))
+                assertThat(page).hasURL("${server.baseUrl}/")
 
                 dialog.locator("button[aria-label='Close image menu']").click()
                 dialog.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
@@ -149,7 +151,7 @@ class ImageContextMenuE2eTest {
                 page.waitForTimeout(100.0)
 
                 assertEquals(0, page.locator("[role='dialog'][aria-label='Image actions']").count())
-                assertEquals("/", page.evaluate("() => window.location.pathname"))
+                assertThat(page).hasURL("${server.baseUrl}/")
 
                 firstThumb.scrollIntoViewIfNeeded()
                 val tapBox = assertNotNull(firstThumb.boundingBox())
@@ -159,7 +161,8 @@ class ImageContextMenuE2eTest {
                 page.waitForTimeout(60.0)
                 dispatchTouch(cdp, "touchEnd", tx, ty)
 
-                page.waitForFunction("() => /^\\/\\d{4}-\\d{2}-\\d{2}$/.test(window.location.pathname)")
+                val baseUrlRegex = server.baseUrl.replace(".", "\\.")
+                assertThat(page).hasURL(Pattern.compile("^$baseUrlRegex/\\d{4}-\\d{2}-\\d{2}$"))
             } finally {
                 cdp.detach()
             }
@@ -191,7 +194,7 @@ class ImageContextMenuE2eTest {
                 page.waitForTimeout(200.0)
 
                 assertTrue(dialog.isVisible(), "Bottom sheet closed on finger lift")
-                assertEquals("/spells", page.evaluate("() => window.location.pathname"))
+                assertThat(page).hasURL("${server.baseUrl}/spells")
                 assertEquals(0, page.locator("text=Casting Time").count(), "Long press accidentally expanded spell")
 
                 dialog.locator("button[aria-label='Close image menu']").click()
@@ -200,7 +203,8 @@ class ImageContextMenuE2eTest {
                 dispatchTouch(cdp, "touchStart", cx, cy)
                 page.waitForTimeout(60.0)
                 dispatchTouch(cdp, "touchEnd", cx, cy)
-                page.waitForFunction("() => /^\\/spell-[a-z0-9-]+$/.test(window.location.pathname)")
+                val baseUrlRegex = server.baseUrl.replace(".", "\\.")
+                assertThat(page).hasURL(Pattern.compile("^$baseUrlRegex/spell-[a-z0-9-]+$"))
                 page.locator("text=Casting Time").first().waitFor()
             } finally {
                 cdp.detach()

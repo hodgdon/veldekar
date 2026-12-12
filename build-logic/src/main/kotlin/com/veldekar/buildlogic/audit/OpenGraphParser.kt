@@ -1,11 +1,12 @@
 package com.veldekar.buildlogic.audit
 
+import org.intellij.lang.annotations.Language
 import org.jsoup.Jsoup
 import org.jsoup.parser.Parser
 
 class OpenGraphParser {
 
-    fun parseSitemapUrls(xml: String): List<String> {
+    fun parseSitemapUrls(@Language("XML") xml: String): List<String> {
         val doc = Jsoup.parse(xml, "", Parser.xmlParser())
         return doc.select("loc")
             .map { el -> el.text().trim() }

@@ -2,6 +2,7 @@ package com.veldekar.buildlogic.srd
 
 import com.sun.net.httpserver.HttpServer
 import org.gradle.api.GradleException
+import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.net.InetSocketAddress
@@ -28,7 +29,9 @@ class DownloadSrdDataTaskTest {
 
     @Test
     fun `downloadAll fetches both SRD JSON files from pinned tag`(@TempDir tempDir: File) {
+        @Language("JSON")
         val spellsPayload = """[{"index":"fireball","name":"Fireball"}]"""
+        @Language("JSON")
         val abilitiesPayload = """[{"index":"str","name":"STR","full_name":"Strength"}]"""
         val requestedPaths = mutableListOf<String>()
 

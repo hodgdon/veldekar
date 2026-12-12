@@ -1,5 +1,6 @@
 package com.veldekar.buildlogic.convention
 
+import com.veldekar.buildlogic.writeJs
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.security.MessageDigest
@@ -13,8 +14,10 @@ import kotlin.test.assertTrue
 class CacheBustingPluginTest {
     @Test
     fun testApplyCacheBustingToBareScriptTag() {
-        val html = """<html><body><script src="/veldekar.js"></script></body></html>"""
-        val result = AddCacheBustingTask.applyCacheBustingToHtml(html, "a1b2c3d4")
+        val result = AddCacheBustingTask.applyCacheBustingToHtml(
+            """<html><body><script src="/veldekar.js"></script></body></html>""",
+            "a1b2c3d4",
+        )
         assertEquals(
             """<html><body><script src="/veldekar.js?v=a1b2c3d4"></script></body></html>""",
             result
@@ -23,8 +26,10 @@ class CacheBustingPluginTest {
 
     @Test
     fun testApplyCacheBustingIsIdempotentWhenReplacingExistingVersion() {
-        val html = """<html><body><script src="/veldekar.js?v=1.0.0"></script></body></html>"""
-        val result = AddCacheBustingTask.applyCacheBustingToHtml(html, "deadbeef")
+        val result = AddCacheBustingTask.applyCacheBustingToHtml(
+            """<html><body><script src="/veldekar.js?v=1.0.0"></script></body></html>""",
+            "deadbeef",
+        )
         assertEquals(
             """<html><body><script src="/veldekar.js?v=deadbeef"></script></body></html>""",
             result
@@ -33,8 +38,8 @@ class CacheBustingPluginTest {
 
     @Test
     fun testComputeSha256PrefixIsDeterministicAndSensitiveToChanges(@TempDir tempDir: File) {
-        val fileA = tempDir.resolve("a.js").apply { writeText("console.log('one');") }
-        val fileB = tempDir.resolve("b.js").apply { writeText("console.log('two');") }
+        val fileA = tempDir.resolve("a.js").writeJs("console.log('one');")
+        val fileB = tempDir.resolve("b.js").writeJs("console.log('two');")
 
         val expectedA = HexFormat.of().formatHex(
             MessageDigest.getInstance("SHA-256").digest("console.log('one');".toByteArray()),
@@ -54,10 +59,12 @@ class CacheBustingPluginTest {
 
     @Test
     fun testApplyLcpHintsDefersScriptAndPreloadsHighPriorityImage() {
-        val html = "<html><head></head><body>" +
-            """<img loading="eager" fetchpriority="high" src="images/subway-small.webp">""" +
-            """<script src="/veldekar.js?v=a1b2c3d4"></script></body></html>"""
-        val result = AddCacheBustingTask.applyLcpHintsToHtml(html, "index.html")
+        val result = AddCacheBustingTask.applyLcpHintsToHtml(
+            "<html><head></head><body>" +
+                """<img loading="eager" fetchpriority="high" src="images/subway-small.webp">""" +
+                """<script src="/veldekar.js?v=a1b2c3d4"></script></body></html>""",
+            "index.html",
+        )
         val expectedPreload =
             """<link rel="preload" as="image" href="/images/subway-small.webp" fetchpriority="high">"""
         assertTrue(result.contains(expectedPreload))
@@ -68,8 +75,11 @@ class CacheBustingPluginTest {
 
     @Test
     fun testApplyLcpHintsAddsMapPreloads() {
-        val html = """<html><head></head><body><script src="/veldekar.js?v=a1b2c3d4"></script></body></html>"""
-        val result = AddCacheBustingTask.applyLcpHintsToHtml(html, "map.html", "2.0.0-beta.5")
+        val result = AddCacheBustingTask.applyLcpHintsToHtml(
+            """<html><head></head><body><script src="/veldekar.js?v=a1b2c3d4"></script></body></html>""",
+            "map.html",
+            "2.0.0-beta.5",
+        )
         assertTrue(result.contains("""<link rel="preload" as="style" href="/leaflet/leaflet.css?v=2.0.0-beta.5">"""))
         assertTrue(result.contains("""<link rel="preload" as="script" href="/leaflet/leaflet-global.js?v=2.0.0-beta.5">"""))
         assertTrue(result.contains("""<link rel="preload" as="script" href="/leaflet/countries.js">"""))

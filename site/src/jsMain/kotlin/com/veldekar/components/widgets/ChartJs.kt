@@ -32,7 +32,6 @@ private var chartJsLoading = false
 
 private fun loadChartJsAndRender(renderChart: () -> Unit) {
     val isLoaded = js(
-        // language=javascript
         "typeof window.Chart !== 'undefined' && typeof window.Chart.registry !== 'undefined' && window.Chart.registry.plugins.get('annotation') != null"
     ) as Boolean
     if (isLoaded) {

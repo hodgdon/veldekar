@@ -4,6 +4,7 @@ import com.microsoft.playwright.Browser
 import com.microsoft.playwright.BrowserType
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Playwright
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
@@ -55,7 +56,7 @@ class SpellsE2eTest {
             val blurbBox = assertNotNull(blurb.boundingBox())
             page.touchscreen().tap(blurbBox.x + blurbBox.width / 2.0, blurbBox.y + blurbBox.height / 2.0)
 
-            page.waitForFunction("href => window.location.pathname === href", spellHref)
+            assertThat(page).hasURL("${server.baseUrl}$spellHref")
 
             val closeLink = page.locator("a[aria-label='Close and return to spells list']")
             closeLink.waitFor()
@@ -83,10 +84,7 @@ class SpellsE2eTest {
             assertTrue(definitionLabel.isVisible())
 
             closeLink.tap()
-            page.waitForFunction(
-                "id => window.location.pathname === '/spells' && window.location.hash === '#' + id",
-                spellId,
-            )
+            assertThat(page).hasURL("${server.baseUrl}/spells#$spellId")
             recorder.assertNoErrors("mobileSpellsUseFocusNavigationAndAccessibleTargets")
         }
 
@@ -107,7 +105,7 @@ class SpellsE2eTest {
             blurb.click()
             val castingTime = page.locator("text=Casting Time").first()
             castingTime.waitFor()
-            assertEquals("/spells", page.evaluate("() => window.location.pathname"))
+            assertThat(page).hasURL("${server.baseUrl}/spells")
             assertTrue(castingTime.isVisible())
 
             blurb.click()
@@ -126,7 +124,7 @@ class SpellsE2eTest {
             assertFalse(castingTime.isVisible())
 
             firstSpellLink.click()
-            page.waitForFunction("href => window.location.pathname === href", spellHref)
+            assertThat(page).hasURL("${server.baseUrl}$spellHref")
             recorder.assertNoErrors("desktopSpellsExpandInlineWithoutToggleButton")
         }
 }

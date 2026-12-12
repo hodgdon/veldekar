@@ -2,6 +2,8 @@ package com.veldekar.buildlogic.srd
 
 import com.veldekar.buildlogic.image.ImageDimension
 import com.veldekar.buildlogic.image.smallImagePath
+import com.veldekar.buildlogic.writeJson
+import org.intellij.lang.annotations.Language
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,6 +15,7 @@ class SrdGenerationTest {
 
     @Test
     fun `verify data store parsing`() {
+        @Language("JSON")
         val spellsJson = """
             [
               {
@@ -21,8 +24,9 @@ class SrdGenerationTest {
                 "image": "images/fireball.webp"
               }
             ]
-        """.trimIndent()
+        """
 
+        @Language("JSON")
         val srdSpellsJson = """
             [
               {
@@ -40,10 +44,10 @@ class SrdGenerationTest {
                 "level": 3
               }
             ]
-        """.trimIndent()
+        """
 
-        val spellsFile = File.createTempFile("spells", ".json").apply { writeText(spellsJson); deleteOnExit() }
-        val srdSpellsFile = File.createTempFile("srd-spells", ".json").apply { writeText(srdSpellsJson); deleteOnExit() }
+        val spellsFile = File.createTempFile("spells", ".json").apply { writeJson(spellsJson); deleteOnExit() }
+        val srdSpellsFile = File.createTempFile("srd-spells", ".json").apply { writeJson(srdSpellsJson); deleteOnExit() }
 
         val spells = SrdJsonReader.loadSpells(spellsFile)
         val srdSpells = SrdJsonReader.loadSrdSpells(srdSpellsFile)
@@ -177,6 +181,7 @@ class SrdGenerationTest {
 
     @Test
     fun `verify damage parsing as array and object`() {
+        @Language("JSON")
         val arrayDamageJson = """
             [
               {
@@ -198,8 +203,9 @@ class SrdGenerationTest {
                 ]
               }
             ]
-        """.trimIndent()
+        """
 
+        @Language("JSON")
         val objectDamageJson = """
             [
               {
@@ -219,10 +225,10 @@ class SrdGenerationTest {
                 }
               }
             ]
-        """.trimIndent()
+        """
 
-        val arrayFile = File.createTempFile("array-damage", ".json").apply { writeText(arrayDamageJson); deleteOnExit() }
-        val objectFile = File.createTempFile("object-damage", ".json").apply { writeText(objectDamageJson); deleteOnExit() }
+        val arrayFile = File.createTempFile("array-damage", ".json").apply { writeJson(arrayDamageJson); deleteOnExit() }
+        val objectFile = File.createTempFile("object-damage", ".json").apply { writeJson(objectDamageJson); deleteOnExit() }
 
         val arraySpells = SrdJsonReader.loadSrdSpells(arrayFile)
         val objectSpells = SrdJsonReader.loadSrdSpells(objectFile)
@@ -272,6 +278,7 @@ class SrdGenerationTest {
 
     @Test
     fun `verify healing spell with MOD parses and labels as Healing`() {
+        @Language("JSON")
         val massCureWoundsJson = """
             [
               {
@@ -294,9 +301,9 @@ class SrdGenerationTest {
                 }
               }
             ]
-        """.trimIndent()
+        """
 
-        val file = File.createTempFile("mass-cure-wounds", ".json").apply { writeText(massCureWoundsJson); deleteOnExit() }
+        val file = File.createTempFile("mass-cure-wounds", ".json").apply { writeJson(massCureWoundsJson); deleteOnExit() }
         val spells = SrdJsonReader.loadSrdSpells(file)
         val spell = spells.getValue("mass-cure-wounds")
 
@@ -309,6 +316,7 @@ class SrdGenerationTest {
 
     @Test
     fun `verify multi-damage spell with OR scaling parses and parenthesizes`() {
+        @Language("JSON")
         val flameStrikeJson = """
             [
               {
@@ -343,9 +351,9 @@ class SrdGenerationTest {
                 ]
               }
             ]
-        """.trimIndent()
+        """
 
-        val file = File.createTempFile("flame-strike", ".json").apply { writeText(flameStrikeJson); deleteOnExit() }
+        val file = File.createTempFile("flame-strike", ".json").apply { writeJson(flameStrikeJson); deleteOnExit() }
         val spells = SrdJsonReader.loadSrdSpells(file)
         val spell = spells.getValue("flame-strike")
 
@@ -359,6 +367,7 @@ class SrdGenerationTest {
 
     @Test
     fun `verify spells-ai fallback merges missing images and preserves hand-drawn images`() {
+        @Language("JSON")
         val spellsJson = """
             [
               {
@@ -377,8 +386,9 @@ class SrdGenerationTest {
                 "image": null
               }
             ]
-        """.trimIndent()
+        """
 
+        @Language("JSON")
         val spellsAiJson = """
             [
               {
@@ -390,10 +400,10 @@ class SrdGenerationTest {
                 "image": "ai/bless.webp"
               }
             ]
-        """.trimIndent()
+        """
 
-        val spellsFile = File.createTempFile("spells", ".json").apply { writeText(spellsJson); deleteOnExit() }
-        val spellsAiFile = File.createTempFile("spells-ai", ".json").apply { writeText(spellsAiJson); deleteOnExit() }
+        val spellsFile = File.createTempFile("spells", ".json").apply { writeJson(spellsJson); deleteOnExit() }
+        val spellsAiFile = File.createTempFile("spells-ai", ".json").apply { writeJson(spellsAiJson); deleteOnExit() }
 
         val merged = SrdJsonReader.loadSpells(spellsFile, spellsAiFile)
         assertEquals(3, merged.size)

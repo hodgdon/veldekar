@@ -6,6 +6,7 @@ import com.veldekar.buildlogic.lore.Guild
 import com.veldekar.buildlogic.places.GeoJsonReader
 import com.veldekar.buildlogic.places.stringProperty
 import kotlinx.serialization.json.Json
+import org.intellij.lang.annotations.Language
 import java.io.File
 import java.util.Locale
 
@@ -47,9 +48,9 @@ object IdeaDictionaryGenerator {
      */
     fun extractWords(
         canonicalSpellingsCsvText: String,
-        veldekarGeoJsonText: String,
-        godsJsonText: String,
-        guildsJsonText: String,
+        @Language("JSON") veldekarGeoJsonText: String,
+        @Language("JSON") godsJsonText: String,
+        @Language("JSON") guildsJsonText: String,
     ): List<String> {
         val (csvValidTokens, misspellingTokens) = extractCsvTokens(canonicalSpellingsCsvText)
         val forbiddenTokens = misspellingTokens - csvValidTokens
