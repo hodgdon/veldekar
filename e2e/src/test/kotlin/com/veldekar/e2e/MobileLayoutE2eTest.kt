@@ -220,9 +220,13 @@ class MobileLayoutE2eTest {
                     page.waitForFunction("() => window.charts && Object.keys(window.charts).length > 0")
 
                     assertNoDocumentHorizontalOverflow(page, "/session-chart mobile")
+                    val indexAxis = page.evaluate(
+                        "() => Object.values(window.charts)[0].options.indexAxis"
+                    ) as String
+                    assertEquals("y", indexAxis, "Expected horizontal bar chart (indexAxis='y') on mobile")
                     val canvasBox = assertNotNull(page.locator("canvas").boundingBox())
                     assertTrue(canvasBox.width >= 300.0, "Expected mobile chart width >= 300px, got ${canvasBox.width}")
-                    assertTrue(canvasBox.height >= 240.0, "Expected mobile chart height >= 240px, got ${canvasBox.height}")
+                    assertTrue(canvasBox.height >= 450.0, "Expected mobile chart height >= 450px, got ${canvasBox.height}")
                 }
                 recorder.assertNoErrors("sessionChartsMobile@${width}x$height")
             }
@@ -241,7 +245,17 @@ class MobileLayoutE2eTest {
                 """.trimIndent()
             ) as List<*>
             assertEquals(List(5) { "horizontal-tb" }, writingModes)
-            recorder.assertNoErrors("sessionHeatmapDesktop")
+
+            page.navigate("${server.baseUrl}/session-chart")
+            page.locator("h1:has-text('Sessions per Season')").waitFor()
+            page.waitForFunction("() => window.charts && Object.keys(window.charts).length > 0")
+            assertNoDocumentHorizontalOverflow(page, "/session-chart desktop")
+            val desktopIndexAxis = page.evaluate(
+                "() => Object.values(window.charts)[0].options.indexAxis"
+            ) as String
+            assertEquals("x", desktopIndexAxis, "Expected vertical bar chart (indexAxis='x') on desktop")
+
+            recorder.assertNoErrors("sessionHeatmapAndChartDesktop")
         }
     }
 
