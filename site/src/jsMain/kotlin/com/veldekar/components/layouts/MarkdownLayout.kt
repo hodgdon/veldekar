@@ -50,8 +50,10 @@ import com.veldekar.components.widgets.IconButton
 import com.veldekar.data.TimelineData
 import com.veldekar.toSitePalette
 import kotlinx.browser.window
+import org.jetbrains.compose.web.css.CSSMediaQuery
 import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.Position
+import org.jetbrains.compose.web.css.StylePropertyValue
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.keywords.auto
 import org.jetbrains.compose.web.css.percent
@@ -65,23 +67,42 @@ val MarkdownStyle = CssStyle {
 
     cssRule("h1") {
         Modifier
-            .fontSize(3.cssRem)
+            .fontSize(2.25.cssRem)
             .fontWeight(400)
-            .margin(bottom = 2.5.cssRem)
+            .margin(bottom = 1.5.cssRem)
             .lineHeight(1.2)
+    }
+
+    cssRule(CSSMediaQuery.MediaFeature("min-width", StylePropertyValue("48rem")), "h1") {
+        Modifier
+            .fontSize(3.cssRem)
+            .margin(bottom = 2.5.cssRem)
     }
 
     cssRule("h2") {
         Modifier
-            .fontSize(3.cssRem)
+            .fontSize(1.65.cssRem)
             .fontWeight(300)
+            .margin(top = 1.5.cssRem, bottom = 1.cssRem)
+            .lineHeight(1.25)
+    }
+
+    cssRule(CSSMediaQuery.MediaFeature("min-width", StylePropertyValue("48rem")), "h2") {
+        Modifier
+            .fontSize(2.25.cssRem)
             .margin(topBottom = 2.cssRem)
     }
 
     cssRule("h3") {
         Modifier
-            .fontSize(2.4.cssRem)
+            .fontSize(1.35.cssRem)
             .fontWeight(300)
+            .margin(topBottom = 1.cssRem)
+    }
+
+    cssRule(CSSMediaQuery.MediaFeature("min-width", StylePropertyValue("48rem")), "h3") {
+        Modifier
+            .fontSize(1.75.cssRem)
             .margin(topBottom = 1.5.cssRem)
     }
 
@@ -133,7 +154,7 @@ val MarkdownStyle = CssStyle {
 
 val LoreMarkdownStyle = CssStyle {
     base {
-        Modifier.fillMaxSize().overflow { x(Overflow.Auto) }
+        Modifier.fillMaxSize()
     }
 
     cssRule("table") {

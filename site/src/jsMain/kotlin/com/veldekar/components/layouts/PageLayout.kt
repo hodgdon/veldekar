@@ -114,8 +114,8 @@ val SkipLinkStyle = CssStyle {
 }
 
 val PageContentStyle = CssStyle {
-    base { Modifier.fillMaxSize().padding(leftRight = 2.cssRem, top = 0.5.cssRem) }
-    Breakpoint.MD { Modifier.maxWidth(60.cssRem) }
+    base { Modifier.fillMaxSize().padding(leftRight = 1.cssRem, top = 0.5.cssRem) }
+    Breakpoint.MD { Modifier.maxWidth(60.cssRem).padding(leftRight = 2.cssRem, top = 0.5.cssRem) }
 }
 
 val SunderedShieldStyle = CssStyle.base {

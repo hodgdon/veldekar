@@ -22,6 +22,7 @@ import com.varabyte.kobweb.silk.init.registerStyleBase
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.addVariantBase
 import com.varabyte.kobweb.silk.style.base
+import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint
 import com.varabyte.kobweb.silk.theme.colors.palette.color
 import com.varabyte.kobweb.silk.theme.colors.palette.toPalette
 import com.varabyte.kobweb.silk.theme.modifyStyleBase
@@ -61,11 +62,16 @@ fun initSiteStyles(ctx: InitSilkContext) {
     }
 }
 
-val HeadlineTextStyle = CssStyle.base {
-    Modifier
-        .fontSize(3.cssRem)
-        .textAlign(Start)
-        .lineHeight(1.2) // 1.5x doesn't look as good on very large text
+val HeadlineTextStyle = CssStyle {
+    base {
+        Modifier
+            .fontSize(2.cssRem)
+            .textAlign(Start)
+            .lineHeight(1.2) // 1.5x doesn't look as good on very large text
+    }
+    Breakpoint.MD {
+        Modifier.fontSize(3.cssRem)
+    }
 }
 
 val SubheadlineTextStyle = CssStyle.base {
