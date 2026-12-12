@@ -86,12 +86,12 @@ val PlacesListStyle = CssStyle {
             .display(DisplayStyle.Flex)
             .flexDirection(FlexDirection.Column)
             .gap(1.cssRem)
-            .margin(top = 1.cssRem, bottom = 2.cssRem)
+            .margin(top = 1.cssRem, bottom = 0.75.cssRem)
     }
     Breakpoint.MD {
         Modifier
             .gap(0.px)
-            .margin(top = 1.5.cssRem, bottom = 2.cssRem)
+            .margin(top = 1.5.cssRem, bottom = 0.75.cssRem)
     }
 }
 
@@ -299,19 +299,6 @@ fun PlacesPage() {
             Text("Places")
         }
 
-        P(
-            Modifier
-                .fontSize(0.9.cssRem)
-                .color(ColorMode.current.toPalette().color.toRgb().copyf(alpha = 0.75f))
-                .margin(top = (-0.75).cssRem, bottom = 0.5.cssRem)
-                .toAttrs()
-        ) {
-            Span(PlaceCapitalStarStyle.toModifier().ariaHidden(true).toAttrs()) {
-                Text("★")
-            }
-            Text("Capital city")
-        }
-
         Div(PlacesListStyle.toAttrs()) {
             Div(PlacesHeaderRowStyle.toAttrs()) {
                 Div { Text("Flag") }
@@ -328,6 +315,19 @@ fun PlacesPage() {
                         eagerLoad = index < EAGER_FLAG_COUNT,
                     )
                 }
+        }
+
+        P(
+            Modifier
+                .fontSize(0.9.cssRem)
+                .color(ColorMode.current.toPalette().color.toRgb().copyf(alpha = 0.75f))
+                .margin(top = 0.25.cssRem, bottom = 1.5.cssRem)
+                .toAttrs()
+        ) {
+            Span(PlaceCapitalStarStyle.toModifier().ariaHidden(true).toAttrs()) {
+                Text("★")
+            }
+            Text("Capital city")
         }
     }
 }
