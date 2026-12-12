@@ -11,6 +11,7 @@ import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 import org.gradle.kotlin.dsl.register
+import org.intellij.lang.annotations.Language
 import java.io.File
 import java.security.MessageDigest
 import java.util.HexFormat
@@ -99,13 +100,13 @@ abstract class AddCacheBustingTask : DefaultTask() {
             return HexFormat.of().formatHex(digest.digest(), 0, HASH_BYTE_COUNT)
         }
 
-        internal fun applyCacheBustingToHtml(content: String, cacheBuster: String): String {
+        internal fun applyCacheBustingToHtml(@Language("HTML") content: String, cacheBuster: String): String {
             val replacement = Regex.escapeReplacement("""<script src="/veldekar.js?v=$cacheBuster"></script>""")
             return content.replace(SCRIPT_TAG_REGEX, replacement)
         }
 
         internal fun applyLcpHintsToHtml(
-            content: String,
+            @Language("HTML") content: String,
             relativePath: String,
             leafletVersion: String = "",
         ): String {

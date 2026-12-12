@@ -17,5 +17,9 @@
       <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("decodeFromString").withReceiver("kotlinx.serialization.StringFormat").definedInPackage("kotlinx.serialization"))]]></place>
       <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("parse").definedInClass("kotlin.js.JSON"))]]></place>
     </injection>
+    <injection language="JavaScript" injector-id="kotlin">
+      <display-name>Kotlin/JS inline js()</display-name>
+      <place><![CDATA[kotlinParameter().ofFunction(0, kotlinFunction().withName("js").definedInPackage("kotlin.js"))]]></place>
+    </injection>
   </component>
 </project>

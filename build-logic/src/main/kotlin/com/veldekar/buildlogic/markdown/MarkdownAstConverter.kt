@@ -33,6 +33,7 @@ import org.commonmark.node.StrongEmphasis
 import org.commonmark.node.Text
 import org.commonmark.node.ThematicBreak
 import org.commonmark.parser.Parser
+import org.intellij.lang.annotations.Language
 import java.util.Locale
 
 object MarkdownAstConverter {
@@ -53,7 +54,7 @@ object MarkdownAstConverter {
         "DND",
     )
 
-    fun convertToJson(markdown: String): String {
+    fun convertToJson(@Language("Markdown") markdown: String): String {
         val document = parser.parse(markdown)
         document.accept(
             object : AbstractVisitor() {

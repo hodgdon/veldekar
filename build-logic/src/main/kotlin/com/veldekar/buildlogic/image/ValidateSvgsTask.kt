@@ -10,6 +10,7 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.intellij.lang.annotations.Language
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.xml.sax.ErrorHandler
@@ -55,7 +56,7 @@ private fun parseSvgXml(content: String): Document {
     return builder.parse(InputSource(StringReader(content)))
 }
 
-internal fun validateSvgContent(displayPath: String, content: String): List<SvgViolation> {
+internal fun validateSvgContent(displayPath: String, @Language("XML") content: String): List<SvgViolation> {
     val violations = mutableListOf<SvgViolation>()
 
     val dataImageMatch = DATA_IMAGE_URI_REGEX.find(content)

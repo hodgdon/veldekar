@@ -1,5 +1,10 @@
 package com.veldekar.buildlogic.audit
 
+import com.veldekar.buildlogic.writeHtml
+import com.veldekar.buildlogic.writeJs
+import com.veldekar.buildlogic.writeJson
+import com.veldekar.buildlogic.writeMarkdown
+import com.veldekar.buildlogic.writeXml
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
@@ -11,7 +16,7 @@ class ReferenceExtractorTest {
 
     @Test
     fun `extracts html, js, markdown, robots, and sitemap references`(@TempDir dir: File) {
-        File(dir, "index.html").writeText(
+        File(dir, "index.html").writeHtml(
                 """
                 <!doctype html>
                 <html>
@@ -31,9 +36,9 @@ class ReferenceExtractorTest {
                 </html>
                 """.trimIndent(),
             )
-            File(dir, "session-1.html").writeText("<html><body><a href=\"/broken-page\">Broken</a></body></html>")
-            File(dir, "favicon.svg").writeText("<svg></svg>")
-            File(dir, "veldekar.js").writeText(
+            File(dir, "session-1.html").writeHtml("<html><body><a href=\"/broken-page\">Broken</a></body></html>")
+            File(dir, "favicon.svg").writeXml("<svg></svg>")
+            File(dir, "veldekar.js").writeJs(
                 """
                 var embeddedCss = "font-family: Georgia, 'Times New Roman', serif; /* don't break */";
                 var bigScript = "var tile = basePath + '/worldTiles/{z}/{x}/{y}.webp';\n" +
@@ -43,14 +48,14 @@ class ReferenceExtractorTest {
                 //# sourceMappingURL=veldekar.js.map
                 """.trimIndent(),
             )
-            File(dir, "Veldekar_outline.svg").writeText("<svg></svg>")
+            File(dir, "Veldekar_outline.svg").writeXml("<svg></svg>")
             File(dir, "zoneTiles/0/0").mkdirs()
             File(dir, "zoneTiles/0/0/0.webp").writeText("webp")
-            File(dir, "veldekar.js.map").writeText("{}")
+            File(dir, "veldekar.js.map").writeJson("{}")
             File(dir, "leaflet").mkdirs()
-            File(dir, "leaflet/countries.js").writeText("var f = '/flags/Freeburg.svg';")
+            File(dir, "leaflet/countries.js").writeJs("var f = '/flags/Freeburg.svg';")
             File(dir, "flags").mkdirs()
-            File(dir, "flags/Freeburg.svg").writeText("<svg></svg>")
+            File(dir, "flags/Freeburg.svg").writeXml("<svg></svg>")
             File(dir, "worldTiles/-3/0").mkdirs()
             File(dir, "worldTiles/-3/0/0.webp").writeText("webp")
             File(dir, "ai").mkdirs()
@@ -62,11 +67,11 @@ class ReferenceExtractorTest {
             File(dir, "videos").mkdirs()
             File(dir, "videos/intro.mp4").writeText("mp4")
             File(dir, "robots.txt").writeText("Sitemap: https://veldekar.com/sitemap.xml\n")
-            File(dir, "sitemap.xml").writeText(
+            File(dir, "sitemap.xml").writeXml(
                 """<urlset><url><loc>https://veldekar.com/session-1</loc></url></urlset>""",
             )
             File(dir, "llms.txt").writeText("ok")
-            File(dir, "guide.md").writeText("[Home](https://veldekar.com/) ![Pic](/images/hero.webp)")
+            File(dir, "guide.md").writeMarkdown("[Home](https://veldekar.com/) ![Pic](/images/hero.webp)")
 
             val exportedFiles = dir.walkTopDown()
                 .filter { file -> file.isFile }

@@ -12,13 +12,13 @@ class MarkdownAstConverterTest {
 
     @Test
     fun `encodes plain paragraph as bare string and formatted paragraph with inline tags`() {
-        val md = """
+        val encoded = MarkdownAstConverter.convertToJson(
+            """
             Plain paragraph text.
 
             Hello **bold**, *italic*, `code`, and [link](https://veldekar.com).
-        """.trimIndent()
-
-        val encoded = MarkdownAstConverter.convertToJson(md)
+            """.trimIndent()
+        )
         val blocks = json.parseToJsonElement(encoded).jsonArray
         assertEquals(2, blocks.size)
         assertEquals("Plain paragraph text.", blocks[0].jsonPrimitive.content)
@@ -36,15 +36,15 @@ class MarkdownAstConverterTest {
 
     @Test
     fun `encodes headings with slug ids and fenced code blocks`() {
-        val md = """
+        val encoded = MarkdownAstConverter.convertToJson(
+            """
             ## Animated Object Statistics
 
             ```
             🗡️ Sword
             ```
-        """.trimIndent()
-
-        val encoded = MarkdownAstConverter.convertToJson(md)
+            """.trimIndent()
+        )
         val blocks = json.parseToJsonElement(encoded).jsonArray
         assertEquals(2, blocks.size)
 
@@ -60,7 +60,8 @@ class MarkdownAstConverterTest {
 
     @Test
     fun `encodes tight, loose, nested, and ordered lists`() {
-        val md = """
+        val encoded = MarkdownAstConverter.convertToJson(
+            """
             - Plain item
             - **Bold** item
             - Parent
@@ -69,9 +70,8 @@ class MarkdownAstConverterTest {
             3. Third
 
             4. Fourth loose
-        """.trimIndent()
-
-        val encoded = MarkdownAstConverter.convertToJson(md)
+            """.trimIndent()
+        )
         val blocks = json.parseToJsonElement(encoded).jsonArray
         assertEquals(2, blocks.size)
 
@@ -91,13 +91,13 @@ class MarkdownAstConverterTest {
 
     @Test
     fun `encodes tables with column alignments and inline links`() {
-        val md = """
+        val encoded = MarkdownAstConverter.convertToJson(
+            """
             | Source | Item | Who |
             | :--- | :---: | ---: |
             | Tressa | [Holy Avenger](https://example.com) Long Sword | Annette |
-        """.trimIndent()
-
-        val encoded = MarkdownAstConverter.convertToJson(md)
+            """.trimIndent()
+        )
         val blocks = json.parseToJsonElement(encoded).jsonArray
         val table = blocks[0].jsonArray
         assertEquals("table", table[0].jsonPrimitive.content)
@@ -113,7 +113,8 @@ class MarkdownAstConverterTest {
 
     @Test
     fun `encodes blockquotes, NOTE, QUOTE, and custom DND callouts`() {
-        val md = """
+        val encoded = MarkdownAstConverter.convertToJson(
+            """
             > Plain quote
 
             > [!NOTE]
@@ -124,9 +125,8 @@ class MarkdownAstConverterTest {
 
             > [!DND "D&D Mechanics: Troll Regeneration"]
             > **One-Tap Model**: Fire stops regen.
-        """.trimIndent()
-
-        val encoded = MarkdownAstConverter.convertToJson(md)
+            """.trimIndent()
+        )
         val blocks = json.parseToJsonElement(encoded).jsonArray
         assertEquals(4, blocks.size)
 

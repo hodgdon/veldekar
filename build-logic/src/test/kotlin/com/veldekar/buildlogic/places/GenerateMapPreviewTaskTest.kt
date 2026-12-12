@@ -1,5 +1,6 @@
 package com.veldekar.buildlogic.places
 
+import com.veldekar.buildlogic.writeXml
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
@@ -12,7 +13,7 @@ class GenerateMapPreviewTaskTest {
         val outlineFile = File(root, "veldekar-outline.svg")
             val landCoverFile = File(root, "veldekar-land-cover.svg")
 
-            outlineFile.writeText(
+            outlineFile.writeXml(
                 """
                 <?xml version="1.0" encoding="UTF-8"?>
                 <svg xmlns="http://www.w3.org/2000/svg" width="7200" height="4861" viewBox="0 0 7200 4861">
@@ -36,7 +37,7 @@ class GenerateMapPreviewTaskTest {
                 """.trimIndent()
             )
 
-            landCoverFile.writeText(
+            landCoverFile.writeXml(
                 """
                 <?xml version="1.0" encoding="UTF-8"?>
                 <svg xmlns="http://www.w3.org/2000/svg" width="7200" height="4861" viewBox="0 0 7200 4861">

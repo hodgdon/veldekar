@@ -1,6 +1,10 @@
 package com.veldekar.buildlogic.audit
 
+import com.veldekar.buildlogic.writeHtml
+import com.veldekar.buildlogic.writeJs
 import com.veldekar.buildlogic.writeJson
+import com.veldekar.buildlogic.writeMarkdown
+import com.veldekar.buildlogic.writeXml
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
@@ -17,7 +21,7 @@ class ReachabilityAnalyzerTest {
             val publicDir = File(repoRoot, "site/src/jsMain/resources/public").apply { mkdirs() }
             val jsonDir = File(repoRoot, "site/src/json").apply { mkdirs() }
 
-            File(exportDir, "index.html").writeText(
+            File(exportDir, "index.html").writeHtml(
                 """
                 <html>
                 <head><meta property="og:image" content="https://veldekar.com/ai/home.webp"></head>
@@ -28,7 +32,7 @@ class ReachabilityAnalyzerTest {
                 </html>
                 """.trimIndent(),
             )
-            File(exportDir, "session-1.html").writeText(
+            File(exportDir, "session-1.html").writeHtml(
                 """
                 <html><body>
                   <img src="/images/shared-small.webp">
@@ -36,9 +40,9 @@ class ReachabilityAnalyzerTest {
                 </body></html>
                 """.trimIndent(),
             )
-            File(exportDir, "js-only.html").writeText("<html><body>Chart</body></html>")
-            File(exportDir, "orphan.html").writeText("<html><body>Orphan</body></html>")
-            File(exportDir, "veldekar.js").writeText(
+            File(exportDir, "js-only.html").writeHtml("<html><body>Chart</body></html>")
+            File(exportDir, "orphan.html").writeHtml("<html><body>Orphan</body></html>")
+            File(exportDir, "veldekar.js").writeJs(
                 """
                 var a = '/images/shared-small.webp';
                 var b = '/js-only';
@@ -62,8 +66,8 @@ class ReachabilityAnalyzerTest {
 
             File(exportDir, "CNAME").writeText("veldekar.com\n")
             File(exportDir, "llms.txt").writeText("- [Full Chronicle](https://veldekar.com/log.md)")
-            File(exportDir, "log.md").writeText("# Chronicle")
-            File(exportDir, "sitemap.xml").writeText(
+            File(exportDir, "log.md").writeMarkdown("# Chronicle")
+            File(exportDir, "sitemap.xml").writeXml(
                 """<urlset><url><loc>https://veldekar.com/orphan</loc></url></urlset>""",
             )
 

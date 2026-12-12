@@ -1,6 +1,8 @@
 package com.veldekar.buildlogic.audit
 
 import com.sun.net.httpserver.HttpServer
+import com.veldekar.buildlogic.writeXml
+import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -43,7 +45,8 @@ class OpenGraphAuditTest {
     private fun buildHtmlPage(spec: HtmlPageSpec = HtmlPageSpec()): String {
         val altTag = spec.ogImageAlt?.let { """<meta property="og:image:alt" content="$it">""" }.orEmpty()
         val themeTag = spec.themeColor?.let { """<meta name="theme-color" content="$it">""" }.orEmpty()
-        return """
+        @Language("HTML")
+        val html = """
             <!doctype html>
             <html>
             <head>
@@ -66,6 +69,7 @@ class OpenGraphAuditTest {
             <body><p>Hello</p></body>
             </html>
         """.trimIndent()
+        return html
     }
 
     @Test
@@ -143,7 +147,7 @@ class OpenGraphAuditTest {
         val imagesDir = File(exportDir, "images").apply { mkdirs() }
         File(imagesDir, "preview.png").writeBytes(createPngBytes(120, 63))
 
-        File(exportDir, "sitemap.xml").writeText(
+        File(exportDir, "sitemap.xml").writeXml(
             """
             <?xml version="1.0" encoding="UTF-8"?>
             <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -214,7 +218,8 @@ class OpenGraphAuditTest {
 
         server.createContext("/sitemap.xml") { exchange ->
             userAgents += exchange.requestHeaders.getFirst("User-Agent").orEmpty()
-            val body = """
+            @Language("XML")
+            val xml = """
                 <?xml version="1.0" encoding="UTF-8"?>
                 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
                   <url><loc>$baseUrl</loc></url>
@@ -222,7 +227,8 @@ class OpenGraphAuditTest {
                   <url><loc>$baseUrl/redirected</loc></url>
                   <url><loc>$baseUrl/missing</loc></url>
                 </urlset>
-            """.trimIndent().toByteArray(Charsets.UTF_8)
+            """.trimIndent()
+            val body = xml.toByteArray(Charsets.UTF_8)
             exchange.responseHeaders.add("Content-Type", "application/xml")
             exchange.sendResponseHeaders(200, body.size.toLong())
             exchange.responseBody.use { out -> out.write(body) }
