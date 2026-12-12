@@ -82,6 +82,12 @@ class MobileLayoutE2eTest {
 
             val legend = page.locator("text=Capital city")
             assertTrue(legend.isVisible(), "Expected Capital city legend to be visible on mobile")
+            val legendBox = assertNotNull(legend.boundingBox())
+            val listBox = assertNotNull(page.locator("main > div > div").first().boundingBox())
+            assertTrue(
+                legendBox.y >= listBox.y + listBox.height - 2.0,
+                "Expected Capital city legend below list on mobile (legend.y=${legendBox.y}, listBottom=${listBox.y + listBox.height})",
+            )
 
             val starCount = page.locator("main span[title='Capital']").count()
             assertTrue(starCount >= 28, "Expected capital star on every country, got $starCount")
@@ -112,13 +118,19 @@ class MobileLayoutE2eTest {
                 """.trimIndent()
             ) as List<*>
             assertEquals(listOf("Flag", "Country", "Cities"), headers)
+            val legendBox = assertNotNull(page.locator("text=Capital city").boundingBox())
+            val listBox = assertNotNull(page.locator("main > div > div").first().boundingBox())
+            assertTrue(
+                legendBox.y >= listBox.y + listBox.height - 2.0,
+                "Expected Capital city legend below list on desktop (legend.y=${legendBox.y}, listBottom=${listBox.y + listBox.height})",
+            )
             assertNoDocumentHorizontalOverflow(page, "/places desktop")
             recorder.assertNoErrors("placesDesktop")
         }
     }
 
     @Test
-    fun godsGroupsByAlignmentWithIconsAndNoClipping() =
+    fun godsGroupsByAlignmentWithIconsAndNoClipping() {
         openPage(browser, PageOptions(width = 375, height = 812, hasTouch = true)) { page, recorder ->
             page.navigate("${server.baseUrl}/gods")
             page.locator("h1:has-text('Gods')").waitFor()
@@ -144,6 +156,26 @@ class MobileLayoutE2eTest {
             assertTrue(allTextFits, "Expected all God entries to fit inside 375px mobile viewport")
             recorder.assertNoErrors("godsMobile")
         }
+
+        openPage(browser, PageOptions(width = 1280, height = 800)) { page, recorder ->
+            page.navigate("${server.baseUrl}/gods")
+            page.locator("h1:has-text('Gods')").waitFor()
+
+            val headers = page.evaluate(
+                """
+                () => Array.from(document.querySelectorAll('main > div > div > div:first-child > div'))
+                    .map(el => el.textContent.trim())
+                """.trimIndent()
+            ) as List<*>
+            assertEquals(listOf("Name", "Title"), headers)
+            assertEquals(1, page.locator("main div:text-is('Name')").count())
+            assertTrue(page.locator("h2#good:has-text('😇')").isVisible())
+            assertTrue(page.locator("h2#evil:has-text('😈')").isVisible())
+            assertTrue(page.locator("h2#neutral:has-text('☯️')").isVisible())
+            assertNoDocumentHorizontalOverflow(page, "/gods desktop")
+            recorder.assertNoErrors("godsDesktop")
+        }
+    }
 
     @Test
     fun guildsShowsCategoryIconsOnMobileAndUnifiedHeaderOnDesktop() {
@@ -260,6 +292,51 @@ class MobileLayoutE2eTest {
     }
 
     @Test
+    fun navMenuItemsSpanFullMenuWidthAndNavigateOnRightEdgeTap() {
+        openPage(browser, PageOptions(width = 1280, height = 800)) { page, recorder ->
+            page.navigate("${server.baseUrl}/")
+            page.locator("button[aria-label='Open menu']").click()
+            val dialog = page.locator("[role='dialog'][aria-label='More navigation pages']")
+            dialog.waitFor()
+            val dialogBox = assertNotNull(dialog.boundingBox())
+
+            val godsLink = dialog.locator("a[href='/gods']")
+            val guildsLink = dialog.locator("a[href='/guilds']")
+            val godsBox = assertNotNull(godsLink.boundingBox())
+            val guildsBox = assertNotNull(guildsLink.boundingBox())
+
+            assertTrue(
+                godsBox.width >= dialogBox.width - 2.0,
+                "Expected Gods link width (${godsBox.width}) to span dialog width (${dialogBox.width})",
+            )
+            assertTrue(
+                guildsBox.width >= dialogBox.width - 2.0,
+                "Expected Guilds link width (${guildsBox.width}) to span dialog width (${dialogBox.width})",
+            )
+
+            page.mouse().click(godsBox.x + godsBox.width - 6.0, godsBox.y + godsBox.height / 2.0)
+            page.waitForFunction("() => window.location.pathname === '/gods'")
+            recorder.assertNoErrors("moreMenuFullWidthDesktop")
+        }
+
+        openPage(browser, PageOptions(width = 375, height = 812, hasTouch = true)) { page, recorder ->
+            page.navigate("${server.baseUrl}/")
+            page.locator("button[aria-label='Open navigation menu']").click()
+            val drawer = page.locator("[role='dialog'][aria-label='Navigation menu']")
+            drawer.waitFor()
+
+            val godsLink = drawer.locator("a[href='/gods']")
+            godsLink.waitFor()
+            val godsBox = assertNotNull(godsLink.boundingBox())
+            assertTrue(godsBox.width >= 140.0, "Expected mobile drawer Gods link width >= 140px, got ${godsBox.width}")
+
+            page.touchscreen().tap(godsBox.x + 8.0, godsBox.y + godsBox.height / 2.0)
+            page.waitForFunction("() => window.location.pathname === '/gods'")
+            recorder.assertNoErrors("sideMenuFullWidthMobile")
+        }
+    }
+
+    @Test
     fun mapCloseButtonMeetsMobileTouchTargetSize() =
         openPage(browser, PageOptions(width = 375, height = 812, hasTouch = true)) { page, recorder ->
             page.navigate("${server.baseUrl}/map")
@@ -270,6 +347,27 @@ class MobileLayoutE2eTest {
             val box = assertNotNull(closeLink.boundingBox())
             assertTrue(box.width >= 44.0, "Expected mobile map close button width >= 44px, got ${box.width}")
             assertTrue(box.height >= 44.0, "Expected mobile map close button height >= 44px, got ${box.height}")
+            assertEquals(
+                "rgb(255, 255, 255)",
+                closeLink.evaluate("el => getComputedStyle(el).backgroundColor"),
+            )
+
+            closeLink.click()
+            page.waitForFunction("() => window.location.pathname === '/'")
+
+            page.locator("button[aria-label='Open navigation menu']").click()
+            val drawer = page.locator("[role='dialog'][aria-label='Navigation menu']")
+            drawer.waitFor()
+            drawer.locator("a[href='/map']").click()
+            waitForMapReady(page)
+            closeLink.waitFor()
+            val revisitBox = assertNotNull(closeLink.boundingBox())
+            assertTrue(revisitBox.width >= 44.0, "Expected revisit close button width >= 44px, got ${revisitBox.width}")
+            assertTrue(revisitBox.height >= 44.0, "Expected revisit close button height >= 44px, got ${revisitBox.height}")
+            assertEquals(
+                "rgb(255, 255, 255)",
+                closeLink.evaluate("el => getComputedStyle(el).backgroundColor"),
+            )
             recorder.assertNoErrors("mapMobileTouchTarget")
         }
 
