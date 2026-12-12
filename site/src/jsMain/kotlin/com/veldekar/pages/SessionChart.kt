@@ -17,7 +17,7 @@ import com.veldekar.charts.ChartResources
 import com.veldekar.components.layouts.PageLayoutData
 import com.veldekar.components.widgets.ChartJs
 import org.jetbrains.compose.web.css.cssRem
-import org.jetbrains.compose.web.dom.H2
+import org.jetbrains.compose.web.dom.H1
 import org.jetbrains.compose.web.dom.Text
 
 @InitRoute
@@ -41,7 +41,7 @@ fun initSessionBarChartPage(ctx: InitRouteContext) {
 fun SessionChartPage() {
     val chartDataList = ChartResources.sessionsByYear()
     
-    Column(Modifier.fillMaxWidth().padding(2.cssRem).gap(4.cssRem)) {
+    Column(Modifier.fillMaxWidth().padding(topBottom = 1.cssRem).gap(2.cssRem)) {
         
         // 1. Chart.js Multi-line X-Axis
         val allLabels = chartDataList.flatMap { data ->
@@ -99,7 +99,12 @@ fun SessionChartPage() {
                         content: '$label',
                         display: true,
                         position: 'start',
-                        backgroundColor: 'rgba(239, 68, 68, 0.9)'
+                        backgroundColor: 'rgba(239, 68, 68, 0.9)',
+                        font: {
+                            size: window.innerWidth < 768 ? 10 : 12,
+                            weight: 'bold'
+                        },
+                        padding: window.innerWidth < 768 ? { top: 2, bottom: 2, left: 5, right: 5 } : 6
                     }
                 }
             """
@@ -119,9 +124,19 @@ fun SessionChartPage() {
                 },
                 options: {
                     responsive: true,
+                    maintainAspectRatio: false,
                     scales: {
+                        y: {
+                            grace: '15%'
+                        },
                         x: {
                             ticks: {
+                                autoSkip: false,
+                                maxRotation: 0,
+                                minRotation: 0,
+                                font: {
+                                    size: window.innerWidth < 768 ? 10 : 12
+                                },
                                 callback: function(value, index, values) {
                                     let label = this.getLabelForValue(value);
                                     let isArray = Array.isArray(label);
@@ -131,6 +146,10 @@ fun SessionChartPage() {
                                         if (season === 'W') season = 'Winter';
                                         if (season === 'Spr') season = 'Spring';
                                         if (season === 'Sum') season = 'Summer';
+                                    } else {
+                                        if (season === 'Spr') season = 'Sp';
+                                        if (season === 'Sum') season = 'Su';
+                                        if (season === 'Fall') season = 'F';
                                     }
                                     return isArray ? [season, year] : season;
                                 }
@@ -175,7 +194,7 @@ fun SessionChartPage() {
 @Composable
 fun ChartSection(title: String, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().gap(1.cssRem)) {
-        H2(HeadlineTextStyle.toAttrs()) {
+        H1(HeadlineTextStyle.toAttrs()) {
             Text(title)
         }
         content()
