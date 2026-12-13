@@ -104,7 +104,7 @@ veldekar/
 │   └── src/main/kotlin/com/veldekar/buildlogic/
 │       ├── audit/              # SiteAuditPlugin, reachability analyzer, and R8-style whyKeep formatter
 │       ├── calendar/           # In-world VeldekarDate and real-world RealWorldSeason models
-│       ├── convention/         # KmpConventionPlugin, CacheBustingPlugin, SiteIndexingPlugin
+│       ├── convention/         # KmpConventionPlugin, HtmlPostProcessPlugin, SiteIndexingPlugin
 │       ├── dictionary/         # IntelliJ custom spellchecker dictionary generator (veldekar.dic)
 │       ├── image/              # BaseGenerateSmallImagesTask, MeasureImageDimensionsTask, SvgPlugin, OptimizeSvgsTask, ValidateSvgsTask
 │       ├── log/                # LogPlugin, session log/chart/bookmark models, tasks & generators
@@ -223,7 +223,7 @@ fun MyPage() { ... }
 | `com.veldekar.srd` | `SrdPlugin` | 5e SRD spell data/route generation (`generateSrdData`) and spell thumbnail tasks |
 | `com.veldekar.svg` | `SvgPlugin` | SVG validation (`validateSvgs`), SVGO optimization (`optimizeSvgs`), and `installGitHooks` |
 | `com.veldekar.tile-generation` | `TileGenerationPlugin` | World & zone map tile generation |
-| `com.veldekar.cache-busting` | `CacheBustingPlugin` | Appends `?v=<sha256-prefix>` to `/veldekar.js` in exported HTML |
+| `com.veldekar.html-post-process` | `HtmlPostProcessPlugin` | Post-processes exported HTML (`veldekar.js` SHA-256 cache-busting, `defer`, and LCP/Leaflet preloads) |
 | `com.veldekar.site-indexing` | `SiteIndexingPlugin` | Generates `sitemap.xml` and `llms.txt` as `jsMain` public resources |
 | `com.veldekar.site-audit` | `SiteAuditPlugin` | Static-site reachability report (`analyzeSiteReachability`), `whyKeep` queries, and OpenGraph/Discord preview audits (`auditOpenGraph`, `auditOpenGraphLive`) |
 

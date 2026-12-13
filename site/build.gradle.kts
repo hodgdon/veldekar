@@ -15,7 +15,7 @@ plugins {
     alias(libs.plugins.veldekar.srd)
     alias(libs.plugins.veldekar.svg)
     alias(libs.plugins.veldekar.tilegeneration)
-    alias(libs.plugins.veldekar.cachebusting)
+    alias(libs.plugins.veldekar.htmlpostprocess)
     alias(libs.plugins.veldekar.siteindexing)
     alias(libs.plugins.veldekar.siteaudit)
     alias(libs.plugins.ben.manes)

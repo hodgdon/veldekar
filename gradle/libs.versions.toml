@@ -52,7 +52,7 @@ detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 kobweb-application = { id = "com.varabyte.kobweb.application", version.ref = "kobweb" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-veldekar-cachebusting = { id = "com.veldekar.cache-busting" }
+veldekar-htmlpostprocess = { id = "com.veldekar.html-post-process" }
 veldekar-kmp = { id = "com.veldekar.kmp" }
 veldekar-log = { id = "com.veldekar.log" }
 veldekar-lore = { id = "com.veldekar.lore" }

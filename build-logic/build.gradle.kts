@@ -79,9 +79,9 @@ gradlePlugin {
             id = libs.plugins.veldekar.tilegeneration.get().pluginId
             implementationClass = "com.veldekar.buildlogic.tile.TileGenerationPlugin"
         }
-        register("cachebusting") {
-            id = libs.plugins.veldekar.cachebusting.get().pluginId
-            implementationClass = "com.veldekar.buildlogic.convention.CacheBustingPlugin"
+        register("html-post-process") {
+            id = libs.plugins.veldekar.htmlpostprocess.get().pluginId
+            implementationClass = "com.veldekar.buildlogic.convention.HtmlPostProcessPlugin"
         }
         register("siteindexing") {
             id = libs.plugins.veldekar.siteindexing.get().pluginId

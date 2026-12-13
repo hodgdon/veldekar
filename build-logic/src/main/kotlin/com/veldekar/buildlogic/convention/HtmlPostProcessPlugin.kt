@@ -17,13 +17,13 @@ import java.security.MessageDigest
 import java.util.HexFormat
 
 /**
- * Appends a cache-busting query parameter to `/veldekar.js` script tags in exported HTML files.
+ * Post-processes exported HTML files (`veldekar.js` cache-busting, deferred script loading, and preload hints).
  *
- * Uses the first 8 hex characters of the SHA-256 hash of the exported `veldekar.js` bundle
- * (falling back to [version] if `veldekar.js` is not present), ensuring browsers immediately
- * fetch updated JS bundles after each deployment even when browsers or CDNs serve cached responses.
+ * Appends the first 8 hex characters of the SHA-256 hash of the exported `veldekar.js` bundle
+ * (falling back to [version] if `veldekar.js` is not present) to `/veldekar.js`, marks the script
+ * as `defer`, and injects `<link rel="preload">` hints for high-priority LCP images and `/map` Leaflet assets.
  */
-abstract class AddCacheBustingTask : DefaultTask() {
+abstract class PostProcessExportedHtmlTask : DefaultTask() {
     @get:InputDirectory
     abstract val inputDir: DirectoryProperty
 
@@ -38,7 +38,7 @@ abstract class AddCacheBustingTask : DefaultTask() {
 
     init {
         group = "veldekar"
-        description = "Add cache-busting query parameters to veldekar.js in HTML files"
+        description = "Post-process exported HTML files (cache-busting, deferred script, and preload hints)"
     }
 
     @TaskAction
@@ -74,7 +74,7 @@ abstract class AddCacheBustingTask : DefaultTask() {
             }
         }
 
-        logger.lifecycle("Cache busting applied to $updatedCount HTML files with version $cacheBuster")
+        logger.lifecycle("Post-processed $updatedCount exported HTML files with cache buster $cacheBuster")
     }
 
     companion object {
@@ -150,7 +150,7 @@ abstract class AddCacheBustingTask : DefaultTask() {
     }
 }
 
-class CacheBustingPlugin : Plugin<Project> {
+class HtmlPostProcessPlugin : Plugin<Project> {
     override fun apply(project: Project) {
         val catalogLeafletVersion = project.extensions
             .findByType(VersionCatalogsExtension::class.java)
@@ -160,16 +160,16 @@ class CacheBustingPlugin : Plugin<Project> {
             ?.orElse(null)
             ?.requiredVersion
 
-        project.tasks.register<AddCacheBustingTask>("addCacheBustingToExports") {
+        project.tasks.register<PostProcessExportedHtmlTask>("postProcessExportedHtml") {
             inputDir.convention(project.layout.buildDirectory.dir("../.kobweb/site"))
             version.convention(project.version.toString())
             leafletVersion.convention(catalogLeafletVersion ?: "")
             outputDir.convention(inputDir)
         }
 
-        // Make cache busting run automatically after Kobweb's export task if it exists
+        // Make HTML post-processing run automatically after Kobweb's export task if it exists
         project.tasks.named("kobwebExport") {
-            finalizedBy("addCacheBustingToExports")
+            finalizedBy("postProcessExportedHtml")
         }
     }
 }

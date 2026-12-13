@@ -7,7 +7,7 @@ This single-module included Gradle build provides plugins, tasks, and code gener
 All sources live under `src/main/kotlin/com/veldekar/buildlogic/` (and tests under `src/test/kotlin/com/veldekar/buildlogic/`), organized by domain:
 
 - `calendar/` — In-world `VeldekarDate` and real-world `RealWorldSeason` models
-- `convention/` — `KmpConventionPlugin`, `CacheBustingPlugin`, `SiteIndexingPlugin`
+- `convention/` — `KmpConventionPlugin`, `HtmlPostProcessPlugin`, `SiteIndexingPlugin`
 - `dictionary/` — `IdeaDictionaryGenerator` and `GenerateIdeaDictionaryTask` (`.idea/dictionaries/veldekar.dic`)
 - `image/` — `BaseGenerateSmallImagesTask`, `MeasureImageDimensionsTask`, `smallImagePath()`, `findMagickPath()`
 - `log/` — `LogPlugin`, session log, full chronicle, timeline bookmarks, and session chart tasks/generators

@@ -11,10 +11,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-class CacheBustingPluginTest {
+class HtmlPostProcessPluginTest {
     @Test
     fun testApplyCacheBustingToBareScriptTag() {
-        val result = AddCacheBustingTask.applyCacheBustingToHtml(
+        val result = PostProcessExportedHtmlTask.applyCacheBustingToHtml(
             """<html><body><script src="/veldekar.js"></script></body></html>""",
             "a1b2c3d4",
         )
@@ -26,7 +26,7 @@ class CacheBustingPluginTest {
 
     @Test
     fun testApplyCacheBustingIsIdempotentWhenReplacingExistingVersion() {
-        val result = AddCacheBustingTask.applyCacheBustingToHtml(
+        val result = PostProcessExportedHtmlTask.applyCacheBustingToHtml(
             """<html><body><script src="/veldekar.js?v=1.0.0"></script></body></html>""",
             "deadbeef",
         )
@@ -47,9 +47,9 @@ class CacheBustingPluginTest {
             4
         )
 
-        val hashA1 = AddCacheBustingTask.computeSha256Prefix(fileA)
-        val hashA2 = AddCacheBustingTask.computeSha256Prefix(fileA)
-        val hashB = AddCacheBustingTask.computeSha256Prefix(fileB)
+        val hashA1 = PostProcessExportedHtmlTask.computeSha256Prefix(fileA)
+        val hashA2 = PostProcessExportedHtmlTask.computeSha256Prefix(fileA)
+        val hashB = PostProcessExportedHtmlTask.computeSha256Prefix(fileB)
 
         assertEquals(expectedA, hashA1)
         assertEquals(hashA1, hashA2)
@@ -59,7 +59,7 @@ class CacheBustingPluginTest {
 
     @Test
     fun testApplyLcpHintsDefersScriptAndPreloadsHighPriorityImage() {
-        val result = AddCacheBustingTask.applyLcpHintsToHtml(
+        val result = PostProcessExportedHtmlTask.applyLcpHintsToHtml(
             "<html><head></head><body>" +
                 """<img loading="eager" fetchpriority="high" src="images/subway-small.webp">""" +
                 """<script src="/veldekar.js?v=a1b2c3d4"></script></body></html>""",
@@ -70,12 +70,12 @@ class CacheBustingPluginTest {
         assertTrue(result.contains(expectedPreload))
         assertTrue(result.contains("""<script defer src="/veldekar.js?v=a1b2c3d4"></script>"""))
         // Idempotent on second pass
-        assertEquals(result, AddCacheBustingTask.applyLcpHintsToHtml(result, "index.html"))
+        assertEquals(result, PostProcessExportedHtmlTask.applyLcpHintsToHtml(result, "index.html"))
     }
 
     @Test
     fun testApplyLcpHintsAddsMapPreloads() {
-        val result = AddCacheBustingTask.applyLcpHintsToHtml(
+        val result = PostProcessExportedHtmlTask.applyLcpHintsToHtml(
             """<html><head></head><body><script src="/veldekar.js?v=a1b2c3d4"></script></body></html>""",
             "map.html",
             "2.0.0-beta.5",
