@@ -128,16 +128,6 @@ val PageModalBackdropStyle = CssStyle.base {
     Modifier.backgroundColor(colorMode.toSitePalette().nearBackground.toRgb().copyf(alpha = 0.8f))
 }
 
-val PageModalCardStyle = CssStyle.base {
-    val palette = colorMode.toSitePalette()
-    Modifier
-        .fillMaxWidth()
-        .padding(2.cssRem)
-        .backgroundColor(palette.nearBackground)
-        .border(1.px, Solid, palette.brand.primary)
-        .borderRadius(8.px)
-}
-
 // SunderedShield SVG graphic with radial gradient fade-out effect
 @Composable
 private fun SvgSunderedShield(modifier: Modifier) {
@@ -179,7 +169,6 @@ class PageLayoutData(
     val aiHint: String? = null,
     val includeSrdAttribution: Boolean = false,
     val isModal: Boolean = false,
-    val showModalCard: Boolean = true,
 )
 
 @Composable
@@ -249,13 +238,7 @@ fun PageLayout(ctx: PageContext, data: PageLayoutData, content: @Composable Colu
                 NavHeader(ctx.route.path)
             }
             Main(PageContentStyle.toModifier().id("main-content").tabIndex(-1).toAttrs()) {
-                if (data.isModal && data.showModalCard) {
-                    Column(PageModalCardStyle.toModifier()) {
-                        content()
-                    }
-                } else {
-                    content()
-                }
+                content()
             }
         }
         // Associate the footer with the row that will get pushed off the bottom of the page if it can't fit.

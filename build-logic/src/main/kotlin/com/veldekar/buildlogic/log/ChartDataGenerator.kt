@@ -201,11 +201,6 @@ class ChartDataGenerator {
             .addProperty(PropertySpec.builder("spring", Int::class).initializer("spring").build())
             .addProperty(PropertySpec.builder("summer", Int::class).initializer("summer").build())
             .addProperty(PropertySpec.builder("fall", Int::class).initializer("fall").build())
-            .addProperty(
-                PropertySpec.builder("total", Int::class)
-                    .getter(FunSpec.getterBuilder().addStatement("return winter + spring + summer + fall").build())
-                    .build()
-            )
             .build()
 
         val sessionYearDataClassName = ClassName(packageName, "SessionYearData")

@@ -271,7 +271,7 @@ class CountryDataGeneratorTest {
             assertTrue(content.contains("L.CountrySelect.countries = {"))
             assertTrue(content.contains("L.CountrySelect.cities = {"))
             assertTrue(content.contains("L.CountrySelect.overlays = {}"))
-            assertTrue(content.contains(""""Eblin":{"name":"Eblin","country":"Asil","x":2200.0,"y":2300.0}"""))
+            assertTrue(content.contains(""""Eblin":{"x":2200.0,"y":2300.0}"""))
             assertTrue(content.contains(""""flag":"/flags/Bondovriar.svg""""))
             assertTrue(content.contains(""""flag":"/flags/Asil.svg""""))
             assertFalse(content.contains("capital"))

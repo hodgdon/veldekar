@@ -53,7 +53,6 @@ import com.varabyte.kobweb.compose.ui.modifiers.textAlign
 import com.varabyte.kobweb.compose.ui.modifiers.translateX
 import com.varabyte.kobweb.compose.ui.modifiers.width
 import com.varabyte.kobweb.compose.ui.modifiers.zIndex
-import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.components.graphics.Image
 import com.varabyte.kobweb.silk.components.icons.CloseIcon
@@ -189,9 +188,9 @@ private fun MenuItems(
 }
 
 @Composable
-private fun PrimaryMenuItems(currentPath: String = "", onClick: (() -> Unit)? = null) {
+private fun PrimaryMenuItems(currentPath: String = "") {
     val pages = NavPage.primary().let { if (currentPath == "/") it.filter { p -> p != NavPage.HOME } else it }
-    MenuItems(pages, currentPath, onClick = onClick)
+    MenuItems(pages, currentPath)
 }
 
 @Composable
@@ -274,7 +273,6 @@ private fun MoreMenuButton(currentPath: String = "") {
                 .role("dialog")
                 .ariaLabel("More navigation pages")
                 .tabIndex(-1)
-                .styleModifier { property("aria-modal", "true") }
                 .onKeyDown { event ->
                     if (event.key == "Escape") {
                         event.stopPropagation()

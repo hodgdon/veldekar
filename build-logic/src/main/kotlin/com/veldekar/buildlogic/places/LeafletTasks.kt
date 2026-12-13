@@ -22,11 +22,6 @@ class LeafletConfigGenerator {
         val querySuffix = if (version.isNotBlank()) "?v=$version" else ""
         val objectSpec = TypeSpec.objectBuilder("LeafletConfig")
             .addProperty(
-                PropertySpec.builder("VERSION", String::class, KModifier.CONST)
-                    .initializer("%S", version)
-                    .build()
-            )
-            .addProperty(
                 PropertySpec.builder("CSS_PATH", String::class, KModifier.CONST)
                     .initializer("%S", "/leaflet/leaflet.css$querySuffix")
                     .build()

@@ -6,7 +6,6 @@ data class CountryNote(
 )
 
 data class CountryInfo(
-    val id: String,
     val name: String,
     val flagPath: String,
     val flagWidth: Int,

@@ -29,7 +29,7 @@ class MarkdownAstConverterTest {
         assertEquals("Hello ", inlines[0].jsonPrimitive.content)
         assertEquals("b", inlines[1].jsonArray[0].jsonPrimitive.content)
         assertEquals("em", inlines[3].jsonArray[0].jsonPrimitive.content)
-        assertEquals("code", inlines[5].jsonArray[0].jsonPrimitive.content)
+        assertEquals("code", inlines[5].jsonPrimitive.content)
         assertEquals("a", inlines[7].jsonArray[0].jsonPrimitive.content)
         assertEquals("https://veldekar.com", inlines[7].jsonArray[1].jsonPrimitive.content)
     }
@@ -50,8 +50,7 @@ class MarkdownAstConverterTest {
 
         val heading = blocks[0].jsonArray
         assertEquals("h", heading[0].jsonPrimitive.content)
-        assertEquals("2", heading[1].jsonPrimitive.content)
-        assertEquals("animated-object-statistics", heading[2].jsonPrimitive.content)
+        assertEquals("animated-object-statistics", heading[1].jsonPrimitive.content)
 
         val code = blocks[1].jsonArray
         assertEquals("code", code[0].jsonPrimitive.content)
@@ -86,7 +85,7 @@ class MarkdownAstConverterTest {
 
         val ol = blocks[1].jsonArray
         assertEquals("ol", ol[0].jsonPrimitive.content)
-        assertEquals("3", ol[1].jsonPrimitive.content)
+        assertEquals(2, ol[1].jsonArray.size)
     }
 
     @Test

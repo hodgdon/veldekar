@@ -5,7 +5,6 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class LogToMarkdownConverterTest {
     lateinit var converter: LogToMarkdownConverter

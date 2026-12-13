@@ -12,12 +12,10 @@ private val dateFormat = LocalDate.Format {
     day(Padding.ZERO)
 }
 
-private fun JsonLog.DndSession.route(): String {
+internal fun JsonLog.DndSession.route(): String {
     return "log_" + dateFormat.format(date)
 }
 
 internal fun JsonLog.DndSession.routePath(): String {
     return "/" + dateFormat.format(date).replace('_', '-')
 }
-
-internal fun JsonLog.DndSession.markdownFileName(): String = route() + ".md"

@@ -9,7 +9,6 @@ import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.css.px
-import org.jetbrains.compose.web.dom.A
 
 val InvertibleImageStyle = CssStyle.base {
     if (colorMode.isDark) {
@@ -22,7 +21,7 @@ val InvertibleImageStyle = CssStyle.base {
 }
 
 @Composable
-fun InvertibleImage(src: String, link: String, altText: String = "", width: Int? = null, height: Int? = null) {
+fun InvertibleImage(src: String, altText: String = "", width: Int? = null, height: Int? = null) {
     val modifier = InvertibleImageStyle.toModifier().then(
         if (width == null || height == null) {
             Modifier
@@ -34,23 +33,11 @@ fun InvertibleImage(src: String, link: String, altText: String = "", width: Int?
         }
     )
 
-    if (link.isNotEmpty() && link != src) {
-        A(href = link) {
-            LazyImg(
-                src = src,
-                alt = altText,
-                width = width,
-                height = height,
-                modifier = modifier
-            )
-        }
-    } else {
-        LazyImg(
-            src = src,
-            alt = altText,
-            width = width,
-            height = height,
-            modifier = modifier
-        )
-    }
+    LazyImg(
+        src = src,
+        alt = altText,
+        width = width,
+        height = height,
+        modifier = modifier
+    )
 }

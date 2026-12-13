@@ -217,7 +217,6 @@ class CountryDataGenerator {
             .indent()
 
         sortedFeatures.forEachIndexed { index, feature ->
-            val id = checkNotNull(feature.id)
             val name = checkNotNull(feature.stringProperty("name"))
             val flagFileName = checkNotNull(feature.stringProperty("flag"))
             val dimensions = checkNotNull(findDimensions(flagFileName, flagDimensions)) {
@@ -233,7 +232,6 @@ class CountryDataGenerator {
 
             countriesListBuilder.add("%T(\n", countryInfoType)
             countriesListBuilder.indent()
-            countriesListBuilder.add("id = %S,\n", id)
             countriesListBuilder.add("name = %S,\n", name)
             countriesListBuilder.add("flagPath = %S,\n", "/flags/$flagFileName")
             countriesListBuilder.add("flagWidth = %L,\n", dimensions.first)

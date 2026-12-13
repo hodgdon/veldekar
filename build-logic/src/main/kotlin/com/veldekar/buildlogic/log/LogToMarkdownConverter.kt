@@ -87,7 +87,7 @@ class LogToMarkdownConverter {
         imagesMetadata.find { it.image == path || path in it.altImages }
 
     private fun formatAssetUrl(path: String): String =
-        if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("/")) {
+        if (path.startsWith("/")) {
             path
         } else {
             "/$path"

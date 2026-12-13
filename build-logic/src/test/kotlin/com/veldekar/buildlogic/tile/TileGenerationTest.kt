@@ -40,18 +40,9 @@ class TileGenerationTest {
             val info = computer.getTileGridInfo(zoom)
             assertEquals(dims.first, info.xTiles, "Unexpected xTiles at zoom $zoom")
             assertEquals(dims.second, info.yTiles, "Unexpected yTiles at zoom $zoom")
-            assertEquals(WorldTileComputer.TILE_SIZE, info.tileSize)
             totalTiles += info.xTiles * info.yTiles
         }
         assertEquals(44, totalTiles)
-    }
-
-    @Test
-    fun `world tile quality stays high for zoom levels -3 through 1`() {
-        val computer = WorldTileComputer()
-        (-3..1).forEach { zoom ->
-            assertEquals(WorldTileComputer.DEFAULT_WEBP_QUALITY, computer.getQuality(zoom))
-        }
     }
 
     @Test

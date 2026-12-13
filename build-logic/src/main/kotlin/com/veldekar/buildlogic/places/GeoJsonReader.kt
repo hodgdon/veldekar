@@ -9,8 +9,6 @@ import org.intellij.lang.annotations.Language
 
 @Serializable
 data class LeafletCity(
-    val name: String,
-    val country: String,
     val x: Double,
     val y: Double,
 )
@@ -20,26 +18,6 @@ class GeoJsonReader(
 ) {
     companion object {
         private val SETTLEMENT_CATEGORIES = setOf("capital", "city", "free_city")
-
-        fun readResourceFile(fileName: String): String? {
-            val inputStream = this::class.java.classLoader.getResourceAsStream(fileName)
-            return inputStream?.bufferedReader()?.use { it.readText() }
-        }
-    }
-
-    fun parseGeoJsonText(@Language("JSON") text: String): GeoJson {
-        return json.decodeFromString(text)
-    }
-
-    fun parseGeoJsonFeatureMapResourceFile(fileName: String): GeoJson.GeoJsonMap {
-        val text = checkNotNull(readResourceFile(fileName)) {
-            "Resource file not found: $fileName"
-        }
-        return parseGeoJsonFeatureMapText(text)
-    }
-
-    fun parseGeoJsonFeatureMapText(@Language("JSON") text: String): GeoJson.GeoJsonMap {
-        return json.decodeFromString(text)
     }
 
     fun parseGeoJsonFeatureCollectionText(@Language("JSON") text: String): GeoJson.FeatureCollection {
@@ -82,8 +60,6 @@ class GeoJsonReader(
                 val coords = geometry.coordinates.lonLatMaybeElevation
                 if (coords.size < 2) return@mapNotNull null
                 name to LeafletCity(
-                    name = name,
-                    country = feature.stringProperty("country").orEmpty(),
                     x = coords[0],
                     y = coords[1],
                 )

@@ -90,10 +90,6 @@ abstract class GenerateChartCodeTask : DefaultTask() {
     @get:InputFile
     abstract val inputFile: RegularFileProperty
 
-    @get:InputFile
-    @get:Optional
-    abstract val logAiJsonFile: RegularFileProperty
-
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -103,9 +99,8 @@ abstract class GenerateChartCodeTask : DefaultTask() {
     @TaskAction
     fun generate() {
         val jsonText = inputFile.get().asFile.readText()
-        val aiJsonText = logAiJsonFile.orNull?.asFile?.takeIf { file -> file.exists() }?.readText()
         val jsonReader = LogJsonReader()
-        val jsonLog = jsonReader.parseLogText(jsonText, aiJsonText)
+        val jsonLog = jsonReader.parseLogText(jsonText)
 
         val outputDirFile = outputDir.get().asFile
         outputDirFile.mkdirs()

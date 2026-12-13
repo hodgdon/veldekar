@@ -43,7 +43,6 @@ enum class ProvenanceKind {
     UNKNOWN,
 }
 
-@Serializable
 data class ExtractedReference(
     val from: String,
     val target: String,

@@ -59,7 +59,7 @@ class SitePathResolverTest {
     @Test
     fun `reports dangling local reference when target does not exist`() {
         assertEquals(
-            SitePathResolver.ResolveResult.Dangling("images/missing.webp"),
+            SitePathResolver.ResolveResult.Dangling,
             resolver.resolve("/images/missing.webp", "index.html"),
         )
     }

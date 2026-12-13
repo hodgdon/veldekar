@@ -29,7 +29,7 @@ internal class ExtractionContext(
                     addEdge(from, result.path, edgeKind, strength, rawUrl.trim())
                 }
             }
-            is SitePathResolver.ResolveResult.Dangling -> {
+            SitePathResolver.ResolveResult.Dangling -> {
                 danglingSet.add(DanglingReference(from = from, rawReference = rawUrl.trim(), edgeKind = edgeKind))
             }
             SitePathResolver.ResolveResult.Ignored -> Unit

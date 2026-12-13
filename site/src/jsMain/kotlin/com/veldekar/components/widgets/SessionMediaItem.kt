@@ -57,7 +57,7 @@ fun SessionMediaItem(
             )
 
             if (invertForDarkMode) {
-                InvertibleImage(image, linkImage ?: "", altText = altText, width = width, height = height)
+                InvertibleImage(image, altText = altText, width = width, height = height)
             } else if (linkImage != null && linkImage != image) {
                 A(href = linkImage) {
                     LazyImg(
@@ -78,17 +78,13 @@ fun SessionMediaItem(
                 )
             }
         } else if (video != null) {
-            if (video.contains("youtube.com") || video.contains("youtu.be")) {
-                YouTubeVideo(video)
-            } else {
-                Video(
-                    attrs = {
-                        attr("src", video)
-                        attr("controls", "")
-                        attr("preload", "none")
-                    }
-                ) {}
-            }
+            Video(
+                attrs = {
+                    attr("src", video)
+                    attr("controls", "")
+                    attr("preload", "none")
+                }
+            ) {}
         }
     }
 }

@@ -6,9 +6,9 @@ import androidx.compose.runtime.Immutable
 sealed interface RichBlock {
     data class Paragraph(val inlines: List<RichInline>) : RichBlock
     data class InlineGroup(val inlines: List<RichInline>) : RichBlock
-    data class Heading(val level: Int, val id: String, val inlines: List<RichInline>) : RichBlock
+    data class Heading(val id: String, val inlines: List<RichInline>) : RichBlock
     data class BulletList(val items: List<RichListItem>) : RichBlock
-    data class OrderedList(val start: Int, val items: List<RichListItem>) : RichBlock
+    data class OrderedList(val items: List<RichListItem>) : RichBlock
     data class Blockquote(val blocks: List<RichBlock>) : RichBlock
     data class Callout(val typeId: String, val label: String?, val blocks: List<RichBlock>) : RichBlock
     data class CodeBlock(val code: String) : RichBlock
@@ -17,7 +17,6 @@ sealed interface RichBlock {
         val headers: List<List<RichInline>>,
         val rows: List<List<List<RichInline>>>,
     ) : RichBlock
-    data object HorizontalRule : RichBlock
 }
 
 @Immutable
@@ -31,10 +30,8 @@ sealed interface RichInline {
     data class Text(val value: String) : RichInline
     data class Bold(val children: List<RichInline>) : RichInline
     data class Emphasis(val children: List<RichInline>) : RichInline
-    data class Code(val value: String) : RichInline
     data class Link(val href: String, val children: List<RichInline>) : RichInline
     data object LineBreak : RichInline
-    data class Image(val src: String, val alt: String) : RichInline
 }
 
 @Suppress("UnsafeCast")
@@ -56,14 +53,12 @@ object RichContentDecoder {
             "p" -> RichBlock.Paragraph(decodeInlines(arr[1]))
             "ig" -> RichBlock.InlineGroup(decodeInlines(arr[1]))
             "h" -> RichBlock.Heading(
-                level = (arr[1] as Number).toInt(),
-                id = arr[2] as String,
-                inlines = decodeInlines(arr[3]),
+                id = arr[1] as String,
+                inlines = decodeInlines(arr[2]),
             )
             "ul" -> RichBlock.BulletList(decodeListItems(arr[1] as Array<dynamic>))
             "ol" -> RichBlock.OrderedList(
-                start = (arr[1] as Number).toInt(),
-                items = decodeListItems(arr[2] as Array<dynamic>),
+                items = decodeListItems(arr[1] as Array<dynamic>),
             )
             "bq" -> RichBlock.Blockquote(decodeBlockList(arr[1] as Array<dynamic>))
             "callout" -> RichBlock.Callout(
@@ -73,7 +68,6 @@ object RichContentDecoder {
             )
             "code" -> RichBlock.CodeBlock(arr[1] as String)
             "table" -> decodeTable(arr)
-            "hr" -> RichBlock.HorizontalRule
             else -> error("Unknown RichBlock tag: ${arr[0]}")
         }
     }
@@ -123,10 +117,8 @@ object RichContentDecoder {
         return when (arr[0] as String) {
             "b" -> RichInline.Bold(decodeInlines(arr[1]))
             "em" -> RichInline.Emphasis(decodeInlines(arr[1]))
-            "code" -> RichInline.Code(arr[1] as String)
             "a" -> RichInline.Link(href = arr[1] as String, children = decodeInlines(arr[2]))
             "br" -> RichInline.LineBreak
-            "img" -> RichInline.Image(src = arr[1] as String, alt = arr[2] as String)
             else -> error("Unknown RichInline tag: ${arr[0]}")
         }
     }
