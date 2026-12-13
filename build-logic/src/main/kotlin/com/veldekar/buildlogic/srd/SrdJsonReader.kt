@@ -8,7 +8,6 @@ object SrdJsonReader {
     private val srdJson = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
-        prettyPrint = true
     }
 
     fun loadSpells(file: File, aiFile: File? = null): List<Spell> {

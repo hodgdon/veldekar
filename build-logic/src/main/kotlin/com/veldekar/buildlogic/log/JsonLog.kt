@@ -59,7 +59,6 @@ data class JsonLogAiEntry(
     val title: String? = null,
     val description: String? = null,
     val image: String? = null,
-    val aiHint: String? = null,
 )
 
 internal object VeldekarDateSerializer : KSerializer<VeldekarDate> {

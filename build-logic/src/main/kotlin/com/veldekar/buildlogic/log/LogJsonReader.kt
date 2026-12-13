@@ -23,7 +23,6 @@ class LogJsonReader(
                     isAiText = (session.ogTitle.isNullOrBlank() && !aiEntry.title.isNullOrBlank()) ||
                         (session.ogDescription.isNullOrBlank() && !aiEntry.description.isNullOrBlank()),
                     isAiImage = session.ogImage.isNullOrBlank() && !aiEntry.image.isNullOrBlank(),
-                    aiHint = session.aiHint ?: aiEntry.aiHint
                 )
             } else {
                 session

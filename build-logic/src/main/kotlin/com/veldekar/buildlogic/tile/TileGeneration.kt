@@ -162,8 +162,6 @@ data class ZoneId(val x: Int, val y: Int) {
     private val rowLetter: String
         get() = Rows.entries[y].name
 
-    override fun toString(): String = "$rowLetter${x + 1}"
-
     fun fileName(): String = "${rowLetter.lowercase(Locale.ROOT)}${x + 1}.jpg"
 
     companion object {
@@ -217,8 +215,6 @@ class TileComputer {
         const val TILE_SIZE = 1200
         private const val QUALITY_Z0 = 85
         private const val QUALITY_Z1 = 82
-        private const val QUALITY_Z2 = 75
-        private const val QUALITY_Z3_PLUS = 50
     }
 
     fun zoneRectInWorldMapAtZoom(zoneId: ZoneId, zoom: Int): RectD {
@@ -234,14 +230,7 @@ class TileComputer {
         )
     }
 
-    fun quality(zoom: Int): Int {
-        return when (zoom) {
-            0 -> QUALITY_Z0
-            1 -> QUALITY_Z1
-            2 -> QUALITY_Z2
-            else -> QUALITY_Z3_PLUS
-        }
-    }
+    fun quality(zoom: Int): Int = if (zoom == 0) QUALITY_Z0 else QUALITY_Z1
 
     fun buildStripMagickArgs(
         zoom: Int,
@@ -316,16 +305,12 @@ class WorldTileComputer {
         const val DEFAULT_MIN_ZOOM = -3
         const val DEFAULT_MAX_ZOOM = 0
         const val DEFAULT_WEBP_QUALITY = 85
-        private const val QUALITY_Z2 = 75
-        private const val QUALITY_Z3_PLUS = 50
         private const val PERCENT_SCALE = 100.0
         private const val HALF_PERCENT = "50%"
         private const val BACKGROUND_HEX = "#cbc9ae"
     }
 
     data class TileGridInfo(
-        val zoom: Int,
-        val tileSize: Int,
         val xTiles: Int,
         val yTiles: Int,
     )
@@ -336,15 +321,7 @@ class WorldTileComputer {
         val scaledHeight = ceil(WORLD_MAP_HEIGHT * scale).toInt()
         val xTiles = (scaledWidth + TILE_SIZE - 1) / TILE_SIZE
         val yTiles = (scaledHeight + TILE_SIZE - 1) / TILE_SIZE
-        return TileGridInfo(zoom, TILE_SIZE, xTiles, yTiles)
-    }
-
-    fun getQuality(zoom: Int): Int {
-        return when {
-            zoom <= 1 -> DEFAULT_WEBP_QUALITY
-            zoom == 2 -> QUALITY_Z2
-            else -> QUALITY_Z3_PLUS
-        }
+        return TileGridInfo(xTiles, yTiles)
     }
 
     fun buildPyramidMagickArgs(
@@ -354,33 +331,21 @@ class WorldTileComputer {
         maxZoom: Int = DEFAULT_MAX_ZOOM,
     ): List<String> {
         require(minZoom <= maxZoom) { "minZoom ($minZoom) must be <= maxZoom ($maxZoom)" }
+        require(maxZoom <= 0) { "World tiles only support zoom <= 0, got maxZoom=$maxZoom" }
 
         return buildList {
             addAll(listOf("-limit", "memory", "2GiB", "-limit", "map", "4GiB", "-limit", "thread", "2"))
             add(sourceFile.absolutePath)
             add("-strip")
 
-            if (maxZoom > 0) {
-                val topPositiveMin = maxOf(minZoom, 1)
-                for (zoom in maxZoom downTo topPositiveMin) {
-                    val isFinal = zoom == minZoom
-                    val magnifyOps = (0 until zoom).map { "-magnify" }
-                    val slicingOps = magnifyOps + buildTileSliceOps(zoom)
-                    appendStage(slicingOps, outputTilesDir, keepBaseOnStack = !isFinal, halveBaseAfter = false)
-                }
+            if (maxZoom < 0) {
+                val resizePercent = PERCENT_SCALE / 2.0.pow(-maxZoom.toDouble())
+                addAll(listOf("-resize", "$resizePercent%", "+repage"))
             }
-
-            if (minZoom <= 0) {
-                val startNegZoom = minOf(maxZoom, 0)
-                if (startNegZoom < 0) {
-                    val resizePercent = PERCENT_SCALE / 2.0.pow(-startNegZoom.toDouble())
-                    addAll(listOf("-resize", "$resizePercent%", "+repage"))
-                }
-                for (zoom in startNegZoom downTo minZoom) {
-                    val isFinal = zoom == minZoom
-                    val slicingOps = buildTileSliceOps(zoom)
-                    appendStage(slicingOps, outputTilesDir, keepBaseOnStack = !isFinal, halveBaseAfter = !isFinal)
-                }
+            for (zoom in maxZoom downTo minZoom) {
+                val isFinal = zoom == minZoom
+                val slicingOps = buildTileSliceOps(zoom)
+                appendStage(slicingOps, outputTilesDir, keepBaseOnStack = !isFinal, halveBaseAfter = !isFinal)
             }
         }
     }
@@ -388,7 +353,6 @@ class WorldTileComputer {
     private fun buildTileSliceOps(zoom: Int): List<String> {
         val grid = getTileGridInfo(zoom)
         val extentSpec = "${grid.xTiles * TILE_SIZE}x${grid.yTiles * TILE_SIZE}"
-        val tileQuality = getQuality(zoom)
         return listOf(
             "-background",
             BACKGROUND_HEX,
@@ -401,7 +365,7 @@ class WorldTileComputer {
             "$zoom/%[fx:page.x/$TILE_SIZE]/%[fx:page.y/$TILE_SIZE]",
             "+repage",
             "-quality",
-            tileQuality.toString(),
+            DEFAULT_WEBP_QUALITY.toString(),
             "+adjoin",
         )
     }

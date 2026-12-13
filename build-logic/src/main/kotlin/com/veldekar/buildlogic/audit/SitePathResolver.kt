@@ -9,12 +9,13 @@ class SitePathResolver(
     siteUrl: String,
     private val exportedFiles: Set<String>,
 ) {
-    private val normalizedOrigin: String = siteUrl.trim().trimEnd('/').lowercase(Locale.ROOT)
-    private val originHost: String? = runCatching { URI(normalizedOrigin).host?.lowercase(Locale.ROOT) }.getOrNull()
+    private val originHost: String? = runCatching {
+        URI(siteUrl.trim().trimEnd('/').lowercase(Locale.ROOT)).host?.lowercase(Locale.ROOT)
+    }.getOrNull()
 
     sealed interface ResolveResult {
         data class Matched(val path: String) : ResolveResult
-        data class Dangling(val normalizedPath: String) : ResolveResult
+        data object Dangling : ResolveResult
         data object Ignored : ResolveResult
     }
 
@@ -29,7 +30,7 @@ class SitePathResolver(
         return if (matchedPath != null) {
             ResolveResult.Matched(matchedPath)
         } else {
-            ResolveResult.Dangling(candidate.trimEnd('/'))
+            ResolveResult.Dangling
         }
     }
 

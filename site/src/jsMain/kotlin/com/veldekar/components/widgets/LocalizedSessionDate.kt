@@ -27,19 +27,6 @@ private fun formatLocalizedDate(date: LocalDate): String = try {
  * The date is localized to the user's browser locale using a shared
  * `Intl.DateTimeFormat` instance.
  *
- * @param isoDate The date in ISO 8601 format (e.g., "2026-01-19")
- */
-@Composable
-fun LocalizedSessionDate(isoDate: String, modifier: Modifier = Modifier) {
-    LocalizedSessionDate(LocalDate.parse(isoDate), modifier)
-}
-
-/**
- * Renders a session date with localization support using browser's Intl API.
- *
- * The date is localized to the user's browser locale using a shared
- * `Intl.DateTimeFormat` instance.
- *
  * @param date The date to display
  */
 @Composable

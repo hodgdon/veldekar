@@ -40,23 +40,6 @@ enum class Component {
     MATERIAL
 }
 
-enum class SpellComponent(val initial: String, val definition: String) {
-    VERBAL(
-        "V",
-        "A verbal component is a spoken incantation. To provide a verbal component, a character must be able to speak in a strong voice."
-    ),
-    SOMATIC(
-        "S",
-        "A somatic component is a measured and precise movement of the hand or some other part of the body. " +
-            "To provide a somatic component, a caster must have at least one hand free."
-    ),
-    MATERIAL(
-        "M",
-        "A material component is a particular object consumed or transformed by the spell's casting, or a focus used to channel the magic. " +
-            "The spell description specifies the required materials."
-    )
-}
-
 @Serializable
 enum class DcSuccess {
     @SerialName("none")
@@ -73,15 +56,12 @@ enum class DcSuccess {
 data class SrdDc(
     @SerialName("dc_type") val dcType: SrdReference,
     @SerialName("dc_success") val dcSuccess: DcSuccess,
-    @SerialName("desc") val desc: String? = null
 )
 
 @Serializable
 data class AbilityScore(
     @SerialName("index") val index: String,
     @SerialName("name") val name: String,
-    @SerialName("full_name") val fullName: String,
-    @SerialName("desc") val desc: List<String>
 )
 
 @Serializable
@@ -95,7 +75,6 @@ data class DiceRollPart(
         text != null -> text
         numDice > 0 && dieType > 0 -> {
             if (modifier > 0) "${numDice}d$dieType + $modifier"
-            else if (modifier < 0) "${numDice}d$dieType - ${-modifier}"
             else "${numDice}d$dieType"
         }
         else -> modifier.toString()
@@ -151,21 +130,16 @@ data class SrdSpell(
     @SerialName("range") val range: String,
     @SerialName("components") val components: List<Component>,
     @SerialName("material") val material: String? = null,
-    @SerialName("ritual") val ritual: Boolean,
     @SerialName("duration") val duration: String,
     @SerialName("concentration") val concentration: Boolean,
     @SerialName("casting_time") val castingTime: String,
     @SerialName("level") val level: Int,
-    @SerialName("attack_type") val attackType: String? = null,
     @Serializable(with = SrdDamageListSerializer::class)
     @SerialName("damage") val damage: List<SrdDamage>? = null,
     @SerialName("dc") val dc: SrdDc? = null,
     @SerialName("heal_at_slot_level") val healAtSlotLevel: Map<String, DiceRoll>? = null,
     @SerialName("area_of_effect") val areaOfEffect: SrdAreaOfEffect? = null,
     @SerialName("school") val school: SrdReference? = null,
-    @SerialName("classes") val classes: List<SrdReference>? = null,
-    @SerialName("subclasses") val subclasses: List<SrdReference>? = null,
-    @SerialName("url") val url: String? = null
 )
 
 object SrdDamageListSerializer : JsonTransformingSerializer<List<SrdDamage>>(ListSerializer(SrdDamage.serializer())) {
@@ -184,5 +158,4 @@ data class SrdDamage(
 data class SrdReference(
     @SerialName("index") val index: String,
     @SerialName("name") val name: String,
-    @SerialName("url") val url: String? = null
 )

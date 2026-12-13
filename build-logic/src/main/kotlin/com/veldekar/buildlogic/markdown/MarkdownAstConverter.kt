@@ -21,7 +21,6 @@ import org.commonmark.node.Emphasis
 import org.commonmark.node.FencedCodeBlock
 import org.commonmark.node.HardLineBreak
 import org.commonmark.node.Heading
-import org.commonmark.node.Image
 import org.commonmark.node.IndentedCodeBlock
 import org.commonmark.node.Link
 import org.commonmark.node.ListItem
@@ -31,7 +30,6 @@ import org.commonmark.node.Paragraph
 import org.commonmark.node.SoftLineBreak
 import org.commonmark.node.StrongEmphasis
 import org.commonmark.node.Text
-import org.commonmark.node.ThematicBreak
 import org.commonmark.parser.Parser
 import org.intellij.lang.annotations.Language
 import java.util.Locale
@@ -41,16 +39,11 @@ object MarkdownAstConverter {
     private val parser: Parser = Parser.builder()
         .extensions(listOf(AutolinkExtension.create(), TablesExtension.create()))
         .build()
-    private val calloutRegex = Regex("""\[!([^ ]+)( "(.*)")?( \{(.*)})?]""")
+    private val calloutRegex = Regex("""\[!([^ ]+)( "(.*)")?]""")
     private val nonSlugRegex = Regex("""[^a-z0-9]+""")
     private val supportedCalloutTypes = setOf(
-        "CAUTION",
-        "IMPORTANT",
         "NOTE",
-        "QUESTION",
         "QUOTE",
-        "TIP",
-        "WARNING",
         "DND",
     )
 
@@ -93,7 +86,6 @@ object MarkdownAstConverter {
         is Paragraph -> encodeParagraph(node, inlineGroupTag = "p")
         is Heading -> buildJsonArray {
             add(JsonPrimitive("h"))
-            add(JsonPrimitive(node.level))
             val slug = extractPlainText(node)
                 .lowercase(Locale.ROOT)
                 .replace(nonSlugRegex, "-")
@@ -107,7 +99,6 @@ object MarkdownAstConverter {
         }
         is OrderedList -> buildJsonArray {
             add(JsonPrimitive("ol"))
-            add(JsonPrimitive(node.markerStartNumber ?: 1))
             add(encodeListItems(node.firstChild, node.isTight))
         }
         is BlockQuote -> encodeBlockQuote(node)
@@ -120,9 +111,6 @@ object MarkdownAstConverter {
             add(JsonPrimitive(node.literal))
         }
         is TableBlock -> encodeTable(node)
-        is ThematicBreak -> buildJsonArray {
-            add(JsonPrimitive("hr"))
-        }
         else -> null
     }
 
@@ -279,10 +267,6 @@ object MarkdownAstConverter {
                     add(JsonPrimitive("em"))
                     add(encodeInlines(child.firstChild))
                 }
-                is Code -> buildJsonArray {
-                    add(JsonPrimitive("code"))
-                    add(JsonPrimitive(child.literal))
-                }
                 is Link -> buildJsonArray {
                     add(JsonPrimitive("a"))
                     add(JsonPrimitive(child.destination))
@@ -290,11 +274,6 @@ object MarkdownAstConverter {
                 }
                 is HardLineBreak -> buildJsonArray {
                     add(JsonPrimitive("br"))
-                }
-                is Image -> buildJsonArray {
-                    add(JsonPrimitive("img"))
-                    add(JsonPrimitive(child.destination))
-                    add(JsonPrimitive(extractPlainText(child)))
                 }
                 else -> JsonPrimitive(extractPlainText(child))
             }

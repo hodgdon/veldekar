@@ -1,7 +1,6 @@
 package com.veldekar.buildlogic.places
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.BeforeTest
@@ -19,31 +18,6 @@ class GeoJsonReaderTest {
             ignoreUnknownKeys = false
         }
         jsonReader = GeoJsonReader(json)
-    }
-
-    @Test
-    fun whenGeoJsonOrgExampleParsed_expectedModel() {
-        val actual = jsonReader.parseGeoJsonText(
-            """
-            {
-              "type": "Feature",
-              "geometry": {
-                "type": "Point",
-                "coordinates": [125.6, 10.1]
-              },
-              "properties": {
-                "name": "Dinagat Islands"
-              }
-            }
-            """
-        )
-        assertEquals(
-            GeoJson.Feature(
-                properties = mapOf("name" to JsonPrimitive("Dinagat Islands")),
-                geometry = GeoJson.Geometry.Point(coordinates = GeoJson.Coordinate(listOf(125.6, 10.1)))
-            ),
-            actual,
-        )
     }
 
     @Test

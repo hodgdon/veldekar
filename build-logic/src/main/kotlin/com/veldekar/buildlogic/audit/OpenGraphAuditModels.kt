@@ -75,7 +75,6 @@ data class ImageAuditInfo(
     val error: String? = null,
 )
 
-@Serializable
 data class OpenGraphTarget(
     val route: String,
     val canonicalUrl: String,

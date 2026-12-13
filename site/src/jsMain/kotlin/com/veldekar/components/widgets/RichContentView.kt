@@ -13,13 +13,7 @@ import org.jetbrains.compose.web.dom.B
 import org.jetbrains.compose.web.dom.Br
 import org.jetbrains.compose.web.dom.Code
 import org.jetbrains.compose.web.dom.Em
-import org.jetbrains.compose.web.dom.H1
 import org.jetbrains.compose.web.dom.H2
-import org.jetbrains.compose.web.dom.H3
-import org.jetbrains.compose.web.dom.H4
-import org.jetbrains.compose.web.dom.H5
-import org.jetbrains.compose.web.dom.H6
-import org.jetbrains.compose.web.dom.Hr
 import org.jetbrains.compose.web.dom.Li
 import org.jetbrains.compose.web.dom.Ol
 import org.jetbrains.compose.web.dom.P
@@ -43,13 +37,7 @@ fun RichBlocks(blocks: List<RichBlock>) {
             is RichBlock.BulletList -> Ul {
                 block.items.forEach { item -> RichListItemView(item) }
             }
-            is RichBlock.OrderedList -> Ol(
-                attrs = if (block.start != 1) {
-                    { attr("start", block.start.toString()) }
-                } else {
-                    null
-                }
-            ) {
+            is RichBlock.OrderedList -> Ol {
                 block.items.forEach { item -> RichListItemView(item) }
             }
             is RichBlock.Blockquote -> GenericTag("blockquote") {
@@ -66,23 +54,20 @@ fun RichBlocks(blocks: List<RichBlock>) {
                 Code { Text(block.code) }
             }
             is RichBlock.Table -> RichTable(block)
-            RichBlock.HorizontalRule -> Hr()
         }
     }
 }
 
 @Composable
 private fun RichHeading(heading: RichBlock.Heading) {
-    val headingAttrs: org.jetbrains.compose.web.attributes.AttrsScope<org.w3c.dom.HTMLHeadingElement>.() -> Unit = {
-        if (heading.id.isNotEmpty()) id(heading.id)
-    }
-    when (heading.level) {
-        1 -> H1(attrs = headingAttrs) { RichInlines(heading.inlines) }
-        2 -> H2(attrs = headingAttrs) { RichInlines(heading.inlines) }
-        3 -> H3(attrs = headingAttrs) { RichInlines(heading.inlines) }
-        4 -> H4(attrs = headingAttrs) { RichInlines(heading.inlines) }
-        5 -> H5(attrs = headingAttrs) { RichInlines(heading.inlines) }
-        else -> H6(attrs = headingAttrs) { RichInlines(heading.inlines) }
+    H2(
+        attrs = if (heading.id.isNotEmpty()) {
+            { id(heading.id) }
+        } else {
+            null
+        }
+    ) {
+        RichInlines(heading.inlines)
     }
 }
 
@@ -147,22 +132,15 @@ fun RichInlines(inlines: List<RichInline>) {
             is RichInline.Text -> Text(inline.value)
             is RichInline.Bold -> B { RichInlines(inline.children) }
             is RichInline.Emphasis -> Em { RichInlines(inline.children) }
-            is RichInline.Code -> Code { Text(inline.value) }
             is RichInline.Link -> Link(inline.href) { RichInlines(inline.children) }
             RichInline.LineBreak -> Br()
-            is RichInline.Image -> LazyImg(src = inline.src, alt = inline.alt)
         }
     }
 }
 
 private fun resolveCalloutType(typeId: String): CalloutType = when (typeId) {
     "DND" -> DndCalloutType
-    "CAUTION" -> CalloutType.CAUTION
-    "IMPORTANT" -> CalloutType.IMPORTANT
     "NOTE" -> CalloutType.NOTE
-    "QUESTION" -> CalloutType.QUESTION
     "QUOTE" -> CalloutType.QUOTE
-    "TIP" -> CalloutType.TIP
-    "WARNING" -> CalloutType.WARNING
     else -> CalloutType.NOTE
 }

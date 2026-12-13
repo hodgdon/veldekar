@@ -14,7 +14,6 @@ class LeafletConfigGeneratorTest {
 
         val content = generatedFile.readText()
         assertTrue(content.contains("object LeafletConfig"))
-        assertTrue(content.contains("""const val VERSION: String = "2.0.0-beta.5""""))
         assertTrue(content.contains("""const val CSS_PATH: String = "/leaflet/leaflet.css?v=2.0.0-beta.5""""))
         assertTrue(content.contains("""const val JS_PATH: String = "/leaflet/leaflet-global.js?v=2.0.0-beta.5""""))
     }

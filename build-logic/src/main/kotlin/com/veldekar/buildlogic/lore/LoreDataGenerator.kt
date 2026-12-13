@@ -140,22 +140,10 @@ object LoreDataGenerator {
                 orderedSections.forEachIndexed { secIdx, (guildType, typeGuilds) ->
                     val heading = "${guildType.displayText()} Guilds"
                     val hasSpecialty = typeGuilds.any { guild -> guild.magicType != null }
-                    val specialtyHeader = if (hasSpecialty) {
-                        when (guildType) {
-                            MAGIC -> "Magic Type"
-                            THIEF -> "Thief Type"
-                            else -> "Type"
-                        }
-                    } else {
-                        null
-                    }
                     add("%T(\n", guildSectionClass)
                     indent()
                     add("id = %S,\n", slugify(heading))
                     add("heading = %S,\n", heading)
-                    if (specialtyHeader != null) {
-                        add("specialtyHeader = %S,\n", specialtyHeader)
-                    }
                     add("guilds = %M(\n", listOfMember)
                     indent()
                     typeGuilds.forEachIndexed { rowIdx, guild ->

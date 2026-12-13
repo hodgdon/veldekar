@@ -58,8 +58,8 @@ import org.jetbrains.compose.web.dom.H1
 private fun isDesktopBreakpoint(): Boolean = window.matchMedia("(min-width: 48rem)").matches
 
 @Composable
-fun LabeledData(label: String, data: String, modifier: Modifier = Modifier) {
-    Row(modifier.gap(0.5.cssRem)) {
+fun LabeledData(label: String, data: String) {
+    Row(Modifier.gap(0.5.cssRem)) {
         SpanText("$label:", Modifier.fontWeight(700))
         SpanText(data)
     }
@@ -204,8 +204,6 @@ fun SpellCardContent(
     imageWidth: Int? = null,
     imageHeight: Int? = null,
     isAiImage: Boolean = false,
-    eagerImage: Boolean = true,
-    highPriorityImage: Boolean = true,
     headerExtra: (@Composable () -> Unit)?,
     metadata: @Composable () -> Unit,
     content: @Composable () -> Unit,
@@ -232,8 +230,8 @@ fun SpellCardContent(
                     imageWidth = imageWidth,
                     imageHeight = imageHeight,
                     isAiImage = isAiImage,
-                    eagerImage = eagerImage,
-                    highPriorityImage = highPriorityImage,
+                    eagerImage = true,
+                    highPriorityImage = true,
                     onImageContextMenu = onImageContextMenu,
                 )
                 Column(Modifier.gap(0.25.cssRem).flexGrow(1f).minWidth(0.px)) {

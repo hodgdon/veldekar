@@ -3,20 +3,17 @@ package com.veldekar.components.widgets
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.dom.svg.Path
 import com.varabyte.kobweb.compose.dom.svg.ViewBox
-import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.graphics.Color
 import com.varabyte.kobweb.compose.ui.graphics.Colors
-import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.components.display.CalloutType
 import com.varabyte.kobweb.silk.components.icons.IconRenderStyle
 import com.varabyte.kobweb.silk.components.icons.createIcon
 
 @Composable
-fun D20Icon(modifier: Modifier = Modifier) {
+fun D20Icon() {
     createIcon(
         viewBox = ViewBox.sized(480, 512),
         renderStyle = IconRenderStyle.Fill(),
-        attrs = modifier.toAttrs(),
     ) {
         Path {
             d(

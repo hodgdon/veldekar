@@ -19,7 +19,6 @@ fun IconButton(
     onClick: () -> Unit,
     ariaLabel: String? = null,
     ariaExpanded: Boolean? = null,
-    modifier: Modifier = Modifier,
     onButtonRef: ((HTMLButtonElement) -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
@@ -28,8 +27,7 @@ fun IconButton(
         modifier = Modifier
             .setVariable(ButtonVars.FontSize, 1.em)
             .minWidth(48.px)
-            .minHeight(48.px)
-            .then(modifier),
+            .minHeight(48.px),
         variant = CircleButtonVariant.then(UncoloredButtonVariant),
         ref = if (ariaLabel != null || ariaExpanded != null || onButtonRef != null) {
             refScope<HTMLButtonElement> {

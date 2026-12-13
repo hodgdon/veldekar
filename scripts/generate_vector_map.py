@@ -371,7 +371,6 @@ def load_geojson_lookup(geojson_path="site/src/json/veldekar.geojson"):
             xs = [p[0] for p in ring]
             ys = [p[1] for p in ring]
             lookup["countries"].append({
-                "id": feat.get("id", ""),
                 "name": props.get("name", ""),
                 "ring": ring,
                 "bbox": (min(xs), min(ys), max(xs), max(ys)),
@@ -379,7 +378,7 @@ def load_geojson_lookup(geojson_path="site/src/json/veldekar.geojson"):
         elif geom.get("type") == "Point":
             coords = geom["coordinates"]
             name = props.get("name") or props.get("text") or feat.get("id", "")
-            entry = {"id": feat.get("id", ""), "name": name, "x": coords[0], "y": coords[1]}
+            entry = {"name": name, "x": coords[0], "y": coords[1]}
             if cat == "terrain":
                 lookup["terrain"].append(entry)
             elif cat == "lake":
@@ -548,10 +547,6 @@ def get_layer_paths(img_path, name, color, trace_mode, min_area, precomputed_mas
         mask_fg = extract_binary_mask(img_path, min_area=min_area)
         if mask_fg is None:
             return None
-        if trace_mode == "continent_shape":
-            mask_fg = fill_continent_outlines(mask_fg)
-        elif trace_mode == "lake_shape":
-            mask_fg = fill_lake_outlines(mask_fg)
 
     mask = cv2.bitwise_not(mask_fg)
     if cv2.countNonZero(cv2.bitwise_not(mask)) == 0:
@@ -615,7 +610,6 @@ def get_layer_paths(img_path, name, color, trace_mode, min_area, precomputed_mas
         "id": group_id,
         "elements": named_elements,
         "color": color,
-        "trace_mode": trace_mode,
     }
 
 

@@ -6,8 +6,6 @@ class CountrySelect extends L.Control {
 	static defaultOptions = {
 		position: 'topright',
 		title: 'Country',
-		exclude: [],
-		include: [],
 		countries: countriesData,
 	};
 
@@ -24,16 +22,11 @@ class CountrySelect extends L.Control {
 			content += '<option></option>';
 		}
 
-		var countries = (Array.isArray(this.options.include) && this.options.include.length > 0)
-			? this.options.include
-			: this.options.countries;
-
+		var countries = this.options.countries;
 		var countryKeys = Object.keys(countries).sort();
 		for (var i = 0; i < countryKeys.length; i++) {
 			var key = countryKeys[i];
-			if (this.options.exclude.indexOf(key) === -1) {
-				content += '<option class="left" data-icon="' + countries[key].properties['flag'] + '">' + key + '</option>';
-			}
+			content += '<option class="left" data-icon="' + countries[key].properties['flag'] + '">' + key + '</option>';
 		}
 
 		this.select.innerHTML = content;
@@ -46,11 +39,6 @@ class CountrySelect extends L.Control {
 		if (type === 'change') {
 			this.onChange = handler;
 			L.DomEvent.on(this.select, 'change', this._onChange, this);
-		} else if (type === 'click') {
-			this.onClick = handler;
-			L.DomEvent.on(this.select, 'click', this.onClick, this);
-		} else {
-			console.log('CountrySelect - cannot handle ' + type + ' events.');
 		}
 	}
 
@@ -65,7 +53,3 @@ L.CountrySelect = CountrySelect;
 L.CountrySelect.countries = countriesData;
 L.CountrySelect.cities = citiesData;
 L.CountrySelect.overlays = overlaysData;
-
-L.countrySelect = function(options) {
-	return new L.CountrySelect(options);
-};

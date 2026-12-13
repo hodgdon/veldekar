@@ -18,8 +18,7 @@ class SitePalette(
     val brand: Brand,
 ) {
     class Brand(
-        val primary: Color = Color.rgb(0x3C83EF),
-        val accent: Color = Color.rgb(0xF3DB5B),
+        val primary: Color,
     )
 }
 
@@ -29,7 +28,6 @@ object SitePalettes {
         cobweb = Colors.LightGray,
         brand = SitePalette.Brand(
             primary = Color.rgb(0x3C83EF),
-            accent = Color.rgb(0xFCBA03),
         )
     )
     val dark = SitePalette(
@@ -37,7 +35,6 @@ object SitePalettes {
         cobweb = Colors.LightGray.inverted(),
         brand = SitePalette.Brand(
             primary = Color.rgb(0x3C83EF),
-            accent = Color.rgb(0xF3DB5B),
         )
     )
 }

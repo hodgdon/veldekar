@@ -177,7 +177,6 @@ fun SpellDetailPage(ctx: PageContext, spellOrdinal: Int) {
         ogImageAlt = if (spell.ogImage != null) "Illustration of the spell ${spell.name}" else null,
         includeSrdAttribution = true,
         isModal = true,
-        showModalCard = false,
     )
     PageLayout(ctx, data) {
         Column(SpellDetailPageContainerStyle.toModifier()) {

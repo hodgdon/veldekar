@@ -105,7 +105,6 @@ abstract class LogPlugin : Plugin<Project> {
 
             val generateChartCodeTask = tasks.register<GenerateChartCodeTask>("generateChartCode") {
                 inputFile.convention(extension.inputFile)
-                logAiJsonFile.convention(extension.logAiJsonFile)
                 outputDir.convention(extension.chartCodeOutputDir)
                 imageOutputDir.convention(extension.chartImageOutputDir)
             }

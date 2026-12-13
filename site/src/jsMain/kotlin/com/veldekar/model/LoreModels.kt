@@ -26,6 +26,5 @@ data class GuildRow(
 data class GuildSection(
     val id: String,
     val heading: String,
-    val specialtyHeader: String? = null,
     val guilds: List<GuildRow>,
 )

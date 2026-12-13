@@ -2,7 +2,6 @@ package com.veldekar.components.layouts
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,7 +16,6 @@ import com.varabyte.kobweb.compose.ui.Alignment.TopEnd
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
 import com.varabyte.kobweb.compose.ui.modifiers.border
-import com.varabyte.kobweb.compose.ui.modifiers.borderBottom
 import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
 import com.varabyte.kobweb.compose.ui.modifiers.color
 import com.varabyte.kobweb.compose.ui.modifiers.display
@@ -93,26 +91,6 @@ val MarkdownStyle = CssStyle {
             .margin(topBottom = 2.cssRem)
     }
 
-    cssRule("h3") {
-        Modifier
-            .fontSize(1.35.cssRem)
-            .fontWeight(300)
-            .margin(topBottom = 1.cssRem)
-    }
-
-    cssRule(CSSMediaQuery.MediaFeature("min-width", StylePropertyValue("48rem")), "h3") {
-        Modifier
-            .fontSize(1.75.cssRem)
-            .margin(topBottom = 1.5.cssRem)
-    }
-
-    cssRule("h4") {
-        Modifier
-            .fontSize(1.2.cssRem)
-            .fontWeight(Bolder)
-            .margin(top = 1.cssRem, bottom = 0.5.cssRem)
-    }
-
     cssRule("ul") {
         Modifier.fillMaxWidth().overflowWrap(OverflowWrap.BreakWord)
     }
@@ -152,45 +130,6 @@ val MarkdownStyle = CssStyle {
     }
 }
 
-val LoreMarkdownStyle = CssStyle {
-    base {
-        Modifier.fillMaxSize()
-    }
-
-    cssRule("table") {
-        Modifier
-            .fillMaxWidth()
-            .margin(topBottom = 1.5.cssRem)
-            .styleModifier {
-                property("border-collapse", "collapse")
-            }
-    }
-
-    cssRule("thead") {
-        Modifier
-            .borderBottom(2.px, Solid, colorMode.toPalette().color.toRgb().copyf(alpha = 0.2f))
-    }
-
-    cssRule("th") {
-        Modifier
-            .padding(0.75.cssRem)
-            .styleModifier {
-                property("text-align", "left")
-            }
-            .fontWeight(Bold)
-    }
-
-    cssRule("td") {
-        Modifier
-            .padding(0.75.cssRem)
-            .borderBottom(1.px, Solid, colorMode.toPalette().color.toRgb().copyf(alpha = 0.1f))
-    }
-
-    cssRule("tbody tr:nth-child(even)") {
-        Modifier.backgroundColor(colorMode.toPalette().color.toRgb().copyf(alpha = 0.05f))
-    }
-}
-
 val LogMarkdownStyle = CssStyle {
     base {
         Modifier.fillMaxSize()
@@ -218,10 +157,6 @@ val LogMarkdownStyle = CssStyle {
             .maxWidth(100.percent)
             .height(auto)
             .display(DisplayStyle.Block)
-    }
-
-    cssRule("p > img") {
-        Modifier.margin(topBottom = 0.5.cssRem)
     }
 
     cssRule("video") {
@@ -306,7 +241,7 @@ private fun SessionLogControls() {
 @Layout(".components.layouts.PageLayout")
 fun LoreMarkdownLayout(ctx: PageContext, content: @Composable () -> Unit) {
     val data = ctx.data.getValue<PageLayoutData>()
-    Div(attrs = listOf(MarkdownStyle, LoreMarkdownStyle).toAttrs()) {
+    Div(attrs = MarkdownStyle.toAttrs()) {
         H1 { Text(data.title) }
         content()
     }

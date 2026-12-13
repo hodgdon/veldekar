@@ -117,13 +117,8 @@ idea {
     }
 }
 
-dependencies {
-    detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:${libs.versions.detekt.get()}")
-}
-
 detekt {
     buildUponDefaultConfig = true
-    autoCorrect = true
     allRules = false
     config.setFrom(files("$rootDir/detekt.yml"))
 }

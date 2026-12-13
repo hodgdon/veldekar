@@ -45,10 +45,6 @@ sealed interface GeoJson {
         @Serializable
         @SerialName("Polygon")
         data class Polygon(val coordinates: List<LinearRing>) : Geometry
-
-        @Serializable
-        @SerialName("MultiPolygon")
-        data class MultiPolygon(val coordinates: List<GeoJson.Polygon>) : Geometry
     }
 
     /**
@@ -63,10 +59,6 @@ sealed interface GeoJson {
     @Serializable
     @JvmInline
     value class LinearRing(val value: List<Coordinate>)
-
-    @Serializable
-    @JvmInline
-    value class Polygon(val value: List<LinearRing>)
 
     @Serializable
     @JvmInline
