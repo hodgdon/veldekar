@@ -14,11 +14,17 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonTransformingSerializer
 
 @Serializable
+data class SpellLabeledImage(
+    @SerialName("label") val label: String,
+    @SerialName("image") val image: String,
+)
+
+@Serializable
 data class Spell(
     @SerialName("index") val index: String,
     @SerialName("veldekar") val veldekar: String,
     @SerialName("image") val image: String? = null,
-    @SerialName("ogImage") val ogImage: String? = null,
+    @SerialName("additionalImages") val additionalImages: List<SpellLabeledImage> = emptyList(),
     val isAiImage: Boolean = false
 )
 

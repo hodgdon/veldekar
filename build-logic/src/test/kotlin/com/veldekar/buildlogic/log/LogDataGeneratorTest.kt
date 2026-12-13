@@ -49,8 +49,8 @@ class LogDataGeneratorTest {
             )
         )
         val dimensions = mapOf(
-            "images/remaining-shards-small.webp" to ImageDimension(1080, 805),
-            "images/remaining-shards-small-small.webp" to ImageDimension(520, 388),
+            "images/remaining-shards-small.webp" to ImageDimension(1200, 630),
+            "images/remaining-shards-small-small.webp" to ImageDimension(520, 273),
         )
 
         LogDataGenerator().generate(
@@ -70,10 +70,10 @@ class LogDataGeneratorTest {
         assertFalse(dataContent.contains("anchorId ="))
         assertFalse(dataContent.contains("ogDescription ="))
         assertFalse(dataContent.contains("cardDescription ="))
+        assertFalse(dataContent.contains("ogImageSize ="))
+        assertFalse(dataContent.contains("cardImageSize ="))
         assertTrue(dataContent.contains("description = \"The heroes pinpoint the seven remaining shard locations.\""))
         assertTrue(dataContent.contains("ogImage = \"images/remaining-shards-small.webp\""))
-        assertTrue(dataContent.contains("ogImageSize = ImageSize(1_080, 805)") || dataContent.contains("ogImageSize = ImageSize(1080, 805)"))
-        assertTrue(dataContent.contains("cardImageSize = ImageSize(520, 388)"))
         assertTrue(
             dataContent.contains(
                 "customOgImageAlt = \"A hand-drawn map of Veldekar identifying the remaining shards.\""
@@ -206,5 +206,73 @@ class LogDataGeneratorTest {
         assertTrue(message.contains("ogTitle/title"))
         assertTrue(message.contains("ogDescription/description"))
         assertTrue(message.contains("ogImage/image"))
+    }
+
+    @Test
+    fun `generate fails when ogImage dimensions are not 1200x630`(@TempDir tempDir: File) {
+        val session = JsonLog.DndSession(
+            date = LocalDate(2026, 5, 9),
+            days = listOf(
+                JsonLog.DndSession.Day(
+                    date = VeldekarDate(VeldekarDate.Season.SHIMMER, 31),
+                    text = "Session log text",
+                )
+            ),
+            ogTitle = "Non-Standard OG",
+            ogDescription = "Non-standard OG dimensions",
+            ogImage = "images/eye-camera.webp",
+        )
+        val dimensions = mapOf(
+            "images/eye-camera.webp" to ImageDimension(1200, 725),
+            "images/eye-camera-small.webp" to ImageDimension(520, 273),
+        )
+
+        val error = assertFailsWith<IllegalStateException> {
+            LogDataGenerator().generate(
+                jsonLog = JsonLog(listOf(session)),
+                imagesMetadata = emptyList(),
+                outputDir = tempDir,
+                imageDimensions = dimensions,
+            )
+        }
+        val message = error.message.orEmpty()
+        assertTrue(message.contains("2026-05-09"))
+        assertTrue(message.contains("images/eye-camera.webp"))
+        assertTrue(message.contains("1200x725"))
+        assertTrue(message.contains("1200x630"))
+    }
+
+    @Test
+    fun `generate fails when card thumbnail dimensions are not 520x273`(@TempDir tempDir: File) {
+        val session = JsonLog.DndSession(
+            date = LocalDate(2026, 5, 9),
+            days = listOf(
+                JsonLog.DndSession.Day(
+                    date = VeldekarDate(VeldekarDate.Season.SHIMMER, 31),
+                    text = "Session log text",
+                )
+            ),
+            ogTitle = "Non-Standard Thumbnail",
+            ogDescription = "Non-standard thumbnail dimensions",
+            ogImage = "images/eye-camera.webp",
+        )
+        val dimensions = mapOf(
+            "images/eye-camera.webp" to ImageDimension(1200, 630),
+            "images/eye-camera-small.webp" to ImageDimension(520, 314),
+        )
+
+        val error = assertFailsWith<IllegalStateException> {
+            LogDataGenerator().generate(
+                jsonLog = JsonLog(listOf(session)),
+                imagesMetadata = emptyList(),
+                outputDir = tempDir,
+                imageDimensions = dimensions,
+            )
+        }
+        val message = error.message.orEmpty()
+        assertTrue(message.contains("2026-05-09"))
+        assertTrue(message.contains("images/eye-camera-small.webp"))
+        assertTrue(message.contains("520x314"))
+        assertTrue(message.contains("520x273"))
     }
 }

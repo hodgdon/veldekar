@@ -1,8 +1,5 @@
 package com.veldekar.buildlogic.srd
 
-import com.veldekar.buildlogic.image.ImageDimension
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.decodeFromStream
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
@@ -33,20 +30,11 @@ abstract class GenerateSrdDataTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val abilityScoresJson: RegularFileProperty
 
-    @get:InputFile
-    @get:Optional
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val dimensionsJson: RegularFileProperty
-
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
     @TaskAction
     fun generate() {
-        val imageDimensions = dimensionsJson.orNull?.asFile?.inputStream()?.use { stream ->
-            Json.decodeFromStream<Map<String, ImageDimension>>(stream)
-        } ?: emptyMap()
-
         val spells = SrdJsonReader.loadSpells(spellsJson.get().asFile, spellsAiJson.orNull?.asFile)
         val srdSpellsMap = SrdJsonReader.loadSrdSpells(srdSpellsJson.get().asFile)
         val abilityScoresMap = SrdJsonReader.loadAbilityScores(abilityScoresJson.get().asFile)
@@ -60,7 +48,6 @@ abstract class GenerateSrdDataTask : DefaultTask() {
             srdSpellsMap = srdSpellsMap,
             abilityScoresMap = abilityScoresMap,
             outputDir = outDir,
-            imageDimensions = imageDimensions,
         )
     }
 }

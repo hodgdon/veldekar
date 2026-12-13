@@ -58,7 +58,7 @@ class LogDataGenerator {
         imagesMetadata: List<JsonImage>,
         imageDimensions: Map<String, ImageDimension>,
     ): FileSpec {
-        validateSessions(sortedSessions)
+        validateSessions(sortedSessions, imageDimensions)
 
         val rawDayBodies = mutableListOf<String>()
         val sessionsBuilder = CodeBlock.builder()
@@ -132,7 +132,10 @@ class LogDataGenerator {
             .build()
     }
 
-    private fun validateSessions(sessions: List<JsonLog.DndSession>) {
+    private fun validateSessions(
+        sessions: List<JsonLog.DndSession>,
+        imageDimensions: Map<String, ImageDimension>,
+    ) {
         val missingMetadata = sessions.mapNotNull { session ->
             val missingFields = buildList {
                 if (session.ogTitle.isNullOrBlank()) add("ogTitle/title")
@@ -149,6 +152,39 @@ class LogDataGenerator {
             "Every session must provide non-blank title, description, and image across log.json and log-ai.json:\n" +
                 missingMetadata.joinToString("\n")
         }
+
+        if (imageDimensions.isNotEmpty()) {
+            val dimensionErrors = sessions.flatMap { session ->
+                val ogImage = requireNotNull(session.ogImage)
+                val ogDim = resolveDimension(ogImage, imageDimensions)
+                val cardImagePath = smallImagePath(ogImage)
+                val cardDim = resolveDimension(cardImagePath, imageDimensions)
+                buildList {
+                    if (ogDim == null) {
+                        add(
+                            "  - ${session.date}: $ogImage missing measured dimensions " +
+                                "(expected ${STANDARD_OG_WIDTH}x$STANDARD_OG_HEIGHT)"
+                        )
+                    } else if (ogDim.width != STANDARD_OG_WIDTH || ogDim.height != STANDARD_OG_HEIGHT) {
+                        add(
+                            "  - ${session.date}: $ogImage is ${ogDim.width}x${ogDim.height} " +
+                                "(expected ${STANDARD_OG_WIDTH}x$STANDARD_OG_HEIGHT)"
+                        )
+                    }
+                    if (cardDim != null && (cardDim.width != STANDARD_CARD_WIDTH || cardDim.height != STANDARD_CARD_HEIGHT)) {
+                        add(
+                            "  - ${session.date}: $cardImagePath is ${cardDim.width}x${cardDim.height} " +
+                                "(expected ${STANDARD_CARD_WIDTH}x$STANDARD_CARD_HEIGHT)"
+                        )
+                    }
+                }
+            }
+            check(dimensionErrors.isEmpty()) {
+                "Every session ogImage must be ${STANDARD_OG_WIDTH}x$STANDARD_OG_HEIGHT " +
+                    "(and its thumbnail ${STANDARD_CARD_WIDTH}x$STANDARD_CARD_HEIGHT):\n" +
+                    dimensionErrors.joinToString("\n")
+            }
+        }
     }
 
     private fun appendSessionEntry(
@@ -162,9 +198,6 @@ class LogDataGenerator {
         val description = requireNotNull(session.ogDescription)
         val ogImage = requireNotNull(session.ogImage)
         val ogImageMetadata = findImageMetadata(ogImage, imagesMetadata)
-        val cardImagePath = smallImagePath(ogImage)
-        val cardDimensions = resolveDimension(cardImagePath, imageDimensions) ?: resolveDimension(ogImage, imageDimensions)
-        val ogDimensions = resolveDimension(ogImage, imageDimensions)
         val customOgImageAlt = ogImageMetadata?.description
 
         builder.add("%T(\n", sessionDataClass)
@@ -212,15 +245,6 @@ class LogDataGenerator {
             }
             builder.unindent()
             builder.add("),\n")
-        }
-        if (ogDimensions != null && (ogDimensions.width != STANDARD_OG_WIDTH || ogDimensions.height != STANDARD_OG_HEIGHT)) {
-            builder.add("ogImageSize = %T(%L, %L),\n", imageSizeClass, ogDimensions.width, ogDimensions.height)
-        }
-        if (
-            cardDimensions != null &&
-            (cardDimensions.width != STANDARD_CARD_WIDTH || cardDimensions.height != STANDARD_CARD_HEIGHT)
-        ) {
-            builder.add("cardImageSize = %T(%L, %L),\n", imageSizeClass, cardDimensions.width, cardDimensions.height)
         }
 
         builder.unindent()
