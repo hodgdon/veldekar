@@ -1,5 +1,7 @@
 package com.veldekar.model
 
+import androidx.compose.runtime.Immutable
+
 enum class SpellComponent(val initial: String, val definition: String) {
     VERBAL(
         "V",
@@ -18,24 +20,27 @@ enum class SpellComponent(val initial: String, val definition: String) {
     ),
 }
 
+@Immutable
 data class SpellScalingEntry(
     val level: String,
     val dice: String,
 )
 
+@Immutable
+data class SpellImageLink(
+    val label: String,
+    val url: String,
+)
+
+@Immutable
 data class SpellData(
     val index: String,
     val name: String,
     val subtitle: String,
     val veldekar: String,
     val spellOrdinal: Int,
-    val image: String = "",
-    val fullImage: String = "",
-    val imageWidth: Int? = null,
-    val imageHeight: Int? = null,
-    val ogImage: String? = null,
-    val ogImageWidth: Int? = null,
-    val ogImageHeight: Int? = null,
+    val image: String,
+    val additionalImages: List<SpellImageLink> = emptyList(),
     val isAiImage: Boolean = false,
     val castingTime: String,
     val range: String,
@@ -48,4 +53,14 @@ data class SpellData(
     val aoe: String? = null,
     val concentration: Boolean = false,
     val damageLabel: String = "Damage",
-)
+) {
+    val cardImage: String
+        get() {
+            val dotIndex = image.lastIndexOf('.')
+            return if (dotIndex != -1) {
+                "${image.substring(0, dotIndex)}-small${image.substring(dotIndex)}"
+            } else {
+                "$image-small"
+            }
+        }
+}

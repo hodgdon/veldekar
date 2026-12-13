@@ -33,6 +33,9 @@ import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.H2
 
+private const val SESSION_CARD_IMAGE_WIDTH = 520
+private const val SESSION_CARD_IMAGE_HEIGHT = 273
+
 @Composable
 private fun AiTextSparkle() {
     SpanText(
@@ -107,8 +110,8 @@ fun SessionListItem(
                 LazyImg(
                     src = session.cardImage,
                     alt = "",
-                    width = session.cardImageSize.width,
-                    height = session.cardImageSize.height,
+                    width = SESSION_CARD_IMAGE_WIDTH,
+                    height = SESSION_CARD_IMAGE_HEIGHT,
                     eager = eagerImage,
                     highPriority = highPriorityImage,
                     modifier = SessionListItemImgElementStyle.toModifier(),

@@ -122,6 +122,9 @@ abstract class LogPlugin : Plugin<Project> {
                 tasks.matching { task -> task.name == "check" || task.name == "jsProcessResources" }.configureEach {
                     dependsOn(validateAssetNamesTask)
                 }
+                tasks.matching { task -> task.name == "check" }.configureEach {
+                    dependsOn(validateTask)
+                }
             }
         }
     }

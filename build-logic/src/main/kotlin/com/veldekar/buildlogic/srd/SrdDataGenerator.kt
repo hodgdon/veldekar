@@ -10,15 +10,8 @@ import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeSpec
-import com.veldekar.buildlogic.image.ImageDimension
-import com.veldekar.buildlogic.image.smallImagePath
 import com.veldekar.buildlogic.markdown.MarkdownAstConverter
 import java.io.File
-
-internal data class SpellRenderContext(
-    val abilityScoresMap: Map<String, AbilityScore>,
-    val imageDimensions: Map<String, ImageDimension>,
-)
 
 internal data class ComputedSpellMetadata(
     val subtitle: String,
@@ -33,6 +26,7 @@ object SrdDataGenerator {
     private val spellDataClass = ClassName("com.veldekar.model", "SpellData")
     private val spellComponentClass = ClassName("com.veldekar.model", "SpellComponent")
     private val spellScalingEntryClass = ClassName("com.veldekar.model", "SpellScalingEntry")
+    private val spellImageLinkClass = ClassName("com.veldekar.model", "SpellImageLink")
     private val richBlockClass = ClassName("com.veldekar.model", "RichBlock")
     private val richContentDecoderClass = ClassName("com.veldekar.model", "RichContentDecoder")
     private val listClass = ClassName("kotlin.collections", "List")
@@ -51,13 +45,12 @@ object SrdDataGenerator {
         srdSpellsMap: Map<String, SrdSpell>,
         abilityScoresMap: Map<String, AbilityScore>,
         outputDir: File,
-        imageDimensions: Map<String, ImageDimension> = emptyMap(),
     ) {
         val validEntries = spells.mapNotNull { spell ->
             val srdSpell = srdSpellsMap[spell.index] ?: return@mapNotNull null
             spell to srdSpell
         }
-        createSpellRepositoryFileSpec(validEntries, abilityScoresMap, imageDimensions)
+        createSpellRepositoryFileSpec(validEntries, abilityScoresMap)
             .writeTo(outputDir)
         createSpellRoutesFileSpec(validEntries).writeTo(outputDir)
     }
@@ -65,9 +58,13 @@ object SrdDataGenerator {
     internal fun createSpellRepositoryFileSpec(
         entries: List<Pair<Spell, SrdSpell>>,
         abilityScoresMap: Map<String, AbilityScore>,
-        imageDimensions: Map<String, ImageDimension> = emptyMap(),
     ): FileSpec {
-        val context = SpellRenderContext(abilityScoresMap, imageDimensions)
+        val missingImages = entries.filter { (spell, _) -> spell.image.isNullOrBlank() }.map { (spell, _) -> spell.index }
+        check(missingImages.isEmpty()) {
+            "Every spell must provide a non-blank image across spells.json and spells-ai.json:\n" +
+                missingImages.joinToString("\n") { index -> "  - $index" }
+        }
+
         val rawDescriptions = mutableListOf<String>()
         val spellsBuilder = CodeBlock.builder()
             .add("%M(\n", listOfMember)
@@ -81,7 +78,7 @@ object SrdDataGenerator {
                 spell = spell,
                 srdSpell = srdSpell,
                 ordinal = ordinal,
-                context = context,
+                abilityScoresMap = abilityScoresMap,
             )
             if (ordinal < entries.size - 1) spellsBuilder.add(",")
             spellsBuilder.add("\n")
@@ -174,24 +171,10 @@ object SrdDataGenerator {
         spell: Spell,
         srdSpell: SrdSpell,
         ordinal: Int,
-        context: SpellRenderContext,
+        abilityScoresMap: Map<String, AbilityScore>,
     ) {
-        val meta = computeMetadata(srdSpell, context.abilityScoresMap)
-        val displayImage = spell.image?.let(::smallImagePath)
-        val dimensions = if (spell.image != null && displayImage != null) {
-            resolveDimension(displayImage, context.imageDimensions)
-                ?: resolveDimension(spell.image, context.imageDimensions)
-                ?: error("Image dimensions not found for ${spell.image}. Ensure the image exists in the directories configured for srd.")
-        } else {
-            null
-        }
-        val socialImage = spell.ogImage ?: spell.image
-        val ogDimensions = if (socialImage != null) {
-            resolveDimension(socialImage, context.imageDimensions)
-                ?: error("Image dimensions not found for $socialImage. Ensure the image exists in the directories configured for srd.")
-        } else {
-            null
-        }
+        val meta = computeMetadata(srdSpell, abilityScoresMap)
+        val image = requireNotNull(spell.image)
 
         builder.add("%T(\n", spellDataClass)
         builder.indent()
@@ -200,22 +183,22 @@ object SrdDataGenerator {
         builder.add("subtitle = %S,\n", meta.subtitle)
         builder.add("veldekar = %S,\n", spell.veldekar)
         builder.add("spellOrdinal = %L,\n", ordinal)
-        if (!displayImage.isNullOrEmpty()) {
-            builder.add("image = %S,\n", displayImage)
-        }
-        if (!spell.image.isNullOrEmpty()) {
-            builder.add("fullImage = %S,\n", spell.image)
-        }
-        dimensions?.let { dim ->
-            builder.add("imageWidth = %L,\n", dim.width)
-            builder.add("imageHeight = %L,\n", dim.height)
-        }
-        socialImage?.let { img ->
-            builder.add("ogImage = %S,\n", img)
-            ogDimensions?.let { dim ->
-                builder.add("ogImageWidth = %L,\n", dim.width)
-                builder.add("ogImageHeight = %L,\n", dim.height)
+        builder.add("image = %S,\n", image)
+        if (spell.additionalImages.isNotEmpty()) {
+            builder.add("additionalImages = %M(\n", listOfMember)
+            builder.indent()
+            spell.additionalImages.forEachIndexed { imgIdx, labeledImage ->
+                builder.add(
+                    "%T(label = %S, url = %S)",
+                    spellImageLinkClass,
+                    labeledImage.label,
+                    labeledImage.image,
+                )
+                if (imgIdx < spell.additionalImages.size - 1) builder.add(",")
+                builder.add("\n")
             }
+            builder.unindent()
+            builder.add("),\n")
         }
         if (spell.isAiImage) {
             builder.add("isAiImage = true,\n")
@@ -353,9 +336,6 @@ object SrdDataGenerator {
         }
         return null to emptyList()
     }
-
-    private fun resolveDimension(path: String, imageDimensions: Map<String, ImageDimension>): ImageDimension? =
-        imageDimensions[path] ?: imageDimensions["site/src/jsMain/resources/public/$path"]
 
     private fun String.toCamelCase(): String = split("-").joinToString("") { part ->
         part.replaceFirstChar { ch -> if (ch.isLowerCase()) ch.titlecase() else ch.toString() }

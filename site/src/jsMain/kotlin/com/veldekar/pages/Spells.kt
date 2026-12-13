@@ -41,15 +41,19 @@ import com.veldekar.components.srd.SpellDetailCloseLinkStyle
 import com.veldekar.components.srd.SpellDetailPageContainerStyle
 import com.veldekar.components.srd.SpellItem
 import com.veldekar.components.srd.SpellMetadata
+import com.veldekar.components.srd.buildSpellImageMenuItems
 import com.veldekar.components.widgets.ImageContextMenu
 import com.veldekar.components.widgets.ImageContextMenuState
 import com.veldekar.components.widgets.ImageContextMenuTrigger
-import com.veldekar.components.widgets.ImageMenuItem
 import com.veldekar.components.widgets.RichBlocks
 import com.veldekar.data.SpellRepository
 import kotlinx.browser.document
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.dom.H1
+
+private const val EAGER_SPELL_IMAGE_COUNT = 3
+private const val SPELL_OG_IMAGE_WIDTH = 1200
+private const val SPELL_OG_IMAGE_HEIGHT = 630
 
 @InitRoute
 fun initSpellsPage(ctx: InitRouteContext) {
@@ -107,41 +111,24 @@ fun SpellsPage() {
             }
 
             Column(Modifier.fillMaxWidth().gap(1.cssRem)) {
-                var spellImageIndex = 0
-                spells.forEach { spell ->
-                    val hasDisplayImage = spell.image.isNotEmpty()
-                    val eagerImage = hasDisplayImage && spellImageIndex < 3
-                    val highPriorityImage = hasDisplayImage && spellImageIndex == 0
-                    if (hasDisplayImage) {
-                        spellImageIndex++
+                spells.forEachIndexed { idx, spell ->
+                    val imageMenuItems = remember(spell) { buildSpellImageMenuItems(spell) }
+                    val onImageContextMenu: (Double, Double, ImageContextMenuTrigger) -> Unit = remember(imageMenuItems) {
+                        { x, y, trigger ->
+                            contextMenuState = ImageContextMenuState(
+                                x,
+                                y,
+                                imageMenuItems,
+                                trigger,
+                            )
+                        }
                     }
 
-                    val onImageContextMenu: ((Double, Double, ImageContextMenuTrigger) -> Unit)? =
-                        if (spell.fullImage.isNotEmpty()) {
-                            { x, y, trigger ->
-                                contextMenuState = ImageContextMenuState(
-                                    x,
-                                    y,
-                                    listOf(ImageMenuItem(label = "Full Sized Image", url = spell.fullImage)),
-                                    trigger,
-                                )
-                            }
-                        } else {
-                            null
-                        }
-
                     SpellItem(
-                        name = spell.name,
-                        subtitle = spell.subtitle,
-                        veldekar = spell.veldekar,
-                        image = spell.image,
-                        imageWidth = spell.imageWidth,
-                        imageHeight = spell.imageHeight,
-                        isAiImage = spell.isAiImage,
-                        eagerImage = eagerImage,
-                        highPriorityImage = highPriorityImage,
+                        spell = spell,
+                        eagerImage = idx < EAGER_SPELL_IMAGE_COUNT,
+                        highPriorityImage = idx == 0,
                         onImageContextMenu = onImageContextMenu,
-                        index = spell.index,
                         expanded = expandedSpells.contains(spell.index),
                         onToggle = {
                             expandedSpells = if (expandedSpells.contains(spell.index)) {
@@ -171,24 +158,17 @@ fun SpellDetailPage(ctx: PageContext, spellOrdinal: Int) {
         title = spell.name,
         ogTitle = spell.name,
         ogDescription = spell.veldekar,
-        ogImage = spell.ogImage,
-        ogImageWidth = spell.ogImageWidth,
-        ogImageHeight = spell.ogImageHeight,
-        ogImageAlt = if (spell.ogImage != null) "Illustration of the spell ${spell.name}" else null,
+        ogImage = spell.image,
+        ogImageWidth = SPELL_OG_IMAGE_WIDTH,
+        ogImageHeight = SPELL_OG_IMAGE_HEIGHT,
+        ogImageAlt = "Illustration of the spell ${spell.name}",
         includeSrdAttribution = true,
         isModal = true,
     )
     PageLayout(ctx, data) {
         Column(SpellDetailPageContainerStyle.toModifier()) {
             SpellCardContent(
-                name = spell.name,
-                subtitle = spell.subtitle,
-                veldekar = spell.veldekar,
-                image = spell.image,
-                fullImage = spell.fullImage,
-                imageWidth = spell.imageWidth,
-                imageHeight = spell.imageHeight,
-                isAiImage = spell.isAiImage,
+                spell = spell,
                 headerExtra = {
                     Link(
                         path = "/spells#${spell.index}",

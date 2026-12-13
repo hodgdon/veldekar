@@ -24,8 +24,6 @@ value class ImageSize(val packedValue: Int) {
 
     companion object {
         val Unspecified: ImageSize = ImageSize(0)
-        val StandardOg: ImageSize = ImageSize(1200, 630)
-        val StandardCard: ImageSize = ImageSize(520, 273)
     }
 }
 

@@ -16,6 +16,9 @@ import org.jetbrains.compose.web.css.em
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.H1
 
+private const val SESSION_OG_IMAGE_WIDTH = 1200
+private const val SESSION_OG_IMAGE_HEIGHT = 630
+
 /**
  * A specialized layout for session log pages that wraps [PageLayout] and [LogPageContent].
  * This reduces boilerplate in generated session files.
@@ -33,8 +36,8 @@ fun SessionPageLayout(
             ogTitle = session.title,
             ogDescription = session.description,
             ogImage = session.ogImage,
-            ogImageWidth = session.ogImageSize.width,
-            ogImageHeight = session.ogImageSize.height,
+            ogImageWidth = SESSION_OG_IMAGE_WIDTH,
+            ogImageHeight = SESSION_OG_IMAGE_HEIGHT,
             ogImageAlt = session.ogImageAlt,
             aiHint = session.aiHint,
         )

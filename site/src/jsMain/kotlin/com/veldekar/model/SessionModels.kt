@@ -46,8 +46,6 @@ data class SessionData(
     val customOgImageAlt: String? = null,
     val media: List<SessionMediaData> = emptyList(),
     val additionalImages: List<SessionImageLink> = emptyList(),
-    val ogImageSize: ImageSize = ImageSize.StandardOg,
-    val cardImageSize: ImageSize = ImageSize.StandardCard,
 ) {
     val path: String get() = "/$date"
     val cardImage: String

@@ -67,7 +67,13 @@
   {
     "index": "fireball",
     "veldekar": "A favorite of Tuesday, Dirk, and Annette. You may not even see Tuesday flying high above you, and your fire resistance is no match for his metamagics (just ask the armored goons who ate a Lightning Fireball, or the Slaad hit with a Poison one).",
-    "image": "images/mushroom-cloud.webp"
+    "image": "images/mushroom-cloud-preview.webp",
+    "additionalImages": [
+      {
+        "label": "Taller Image",
+        "image": "images/mushroom-cloud.webp"
+      }
+    ]
   },
   {
     "index": "flame-strike",
@@ -112,8 +118,13 @@
   {
     "index": "polymorph",
     "veldekar": "Tuesday's favorite spell. Turns friends into T-Rexes (most famously Caper and Bigglesworth stomping Drow), Giant Apes, or Giant Fruit Bats. Ludwig Voss was turned into a quokka, and Obraxus was turned into a frog and dropped from the sky.",
-    "image": "images/quokka-in-handcuffs.webp",
-    "ogImage": "images/quokka-in-handcuffs-preview.webp"
+    "image": "images/quokka-in-handcuffs-preview.webp",
+    "additionalImages": [
+      {
+        "label": "Taller Image",
+        "image": "images/quokka-in-handcuffs.webp"
+      }
+    ]
   },
   {
     "index": "prestidigitation",

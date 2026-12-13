@@ -1,12 +1,12 @@
 package com.veldekar.buildlogic.srd
 
-import com.veldekar.buildlogic.image.ImageDimension
 import com.veldekar.buildlogic.image.smallImagePath
 import com.veldekar.buildlogic.writeJson
 import org.intellij.lang.annotations.Language
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -113,7 +113,7 @@ class SrdGenerationTest {
 
     @Test
     fun `verify spell repository and route generation logic`() {
-        val spell = Spell("fireball", "Boom!", "images/fireball.png")
+        val spell = Spell("fireball", "Boom!", "images/mushroom-cloud-preview.webp")
         val srdSpell = SrdSpell(
             index = "fireball",
             name = "Fireball",
@@ -126,14 +126,9 @@ class SrdGenerationTest {
             level = 3
         )
 
-        val imageDimensions = mapOf(
-            "images/fireball.png" to ImageDimension(400, 300),
-            "images/fireball-small.png" to ImageDimension(400, 300),
-        )
         val repoSpec = SrdDataGenerator.createSpellRepositoryFileSpec(
             listOf(spell to srdSpell),
             emptyMap(),
-            imageDimensions,
         )
         val routesSpec = SrdDataGenerator.createSpellRoutesFileSpec(listOf(spell to srdSpell))
 
@@ -141,8 +136,13 @@ class SrdGenerationTest {
         assertEquals("com.veldekar.data", repoSpec.packageName)
 
         val repoCode = repoSpec.toString()
-        assertTrue(repoCode.contains("ogImageWidth = 400"))
-        assertTrue(repoCode.contains("ogImageHeight = 300"))
+        assertTrue(repoCode.contains("""image = "images/mushroom-cloud-preview.webp""""))
+        assertFalse(repoCode.contains("fullImage ="))
+        assertFalse(repoCode.contains("ogImage ="))
+        assertFalse(repoCode.contains("imageWidth ="))
+        assertFalse(repoCode.contains("imageHeight ="))
+        assertFalse(repoCode.contains("ogImageWidth ="))
+        assertFalse(repoCode.contains("ogImageHeight ="))
         assertTrue(repoCode.contains("SpellComponent.VERBAL"))
 
         assertEquals("SpellRoutes", routesSpec.name)
@@ -153,7 +153,7 @@ class SrdGenerationTest {
     }
 
     @Test
-    fun `verify spell without image omits ogImage`() {
+    fun `verify spell without image fails codegen`() {
         val spell = Spell("bless", "Falorn blesses his allies.", image = null)
         val srdSpell = SrdSpell(
             index = "bless",
@@ -167,12 +167,13 @@ class SrdGenerationTest {
             level = 1
         )
 
-        val repoCode = SrdDataGenerator.createSpellRepositoryFileSpec(
-            listOf(spell to srdSpell),
-            emptyMap(),
-        ).toString()
-        assertFalse(repoCode.contains("ogImage ="))
-        assertFalse(repoCode.contains("fullImage ="))
+        val error = assertFailsWith<IllegalStateException> {
+            SrdDataGenerator.createSpellRepositoryFileSpec(
+                listOf(spell to srdSpell),
+                emptyMap(),
+            )
+        }
+        assertTrue(error.message.orEmpty().contains("bless"))
     }
 
     @Test
@@ -417,13 +418,21 @@ class SrdGenerationTest {
     }
 
     @Test
-    fun `verify smallSpellImagePath, small display image, ogImage preservation, and isAiImage propagation`() {
+    fun `verify smallSpellImagePath, additionalImages, and isAiImage propagation`() {
         assertEquals("", smallImagePath(""))
         assertEquals("ai/bless-small.webp", smallImagePath("ai/bless.webp"))
-        assertEquals("images/mushroom-cloud-small.webp", smallImagePath("images/mushroom-cloud.webp"))
+        assertEquals("images/mushroom-cloud-preview-small.webp", smallImagePath("images/mushroom-cloud-preview.webp"))
 
         val aiSpell = Spell("bless", "Falorn blesses his allies.", image = "ai/bless.webp", isAiImage = true)
-        val handSpell = Spell("fireball", "Boom!", image = "images/mushroom-cloud.webp", isAiImage = false)
+        val handSpell = Spell(
+            index = "fireball",
+            veldekar = "Boom!",
+            image = "images/mushroom-cloud-preview.webp",
+            additionalImages = listOf(
+                SpellLabeledImage(label = "Taller Image", image = "images/mushroom-cloud.webp")
+            ),
+            isAiImage = false,
+        )
         val blessSrd = SrdSpell(
             index = "bless",
             name = "Bless",
@@ -447,29 +456,20 @@ class SrdGenerationTest {
             level = 3
         )
 
-        val dimensions = mapOf(
-            "ai/bless.webp" to ImageDimension(1200, 630),
-            "ai/bless-small.webp" to ImageDimension(520, 273),
-            "images/mushroom-cloud.webp" to ImageDimension(1315, 1068),
-            "images/mushroom-cloud-small.webp" to ImageDimension(520, 422)
-        )
-
         val repoCode = SrdDataGenerator.createSpellRepositoryFileSpec(
             listOf(aiSpell to blessSrd, handSpell to fireballSrd),
             emptyMap(),
-            dimensions,
         ).toString()
 
-        assertTrue(repoCode.contains("""ogImage = "ai/bless.webp""""))
-        assertTrue(repoCode.contains("ogImageWidth = 1_200") || repoCode.contains("ogImageWidth = 1200"))
-        assertTrue(repoCode.contains("ogImageHeight = 630"))
-        assertTrue(repoCode.contains("""image = "ai/bless-small.webp""""))
-        assertTrue(repoCode.contains("""fullImage = "ai/bless.webp""""))
-        assertTrue(repoCode.contains("imageWidth = 520"))
-        assertTrue(repoCode.contains("imageHeight = 273"))
+        assertTrue(repoCode.contains("""image = "ai/bless.webp""""))
         assertTrue(repoCode.contains("isAiImage = true"))
-        assertTrue(repoCode.contains("""ogImage = "images/mushroom-cloud.webp""""))
-        assertTrue(repoCode.contains("""image = "images/mushroom-cloud-small.webp""""))
-        assertTrue(repoCode.contains("""fullImage = "images/mushroom-cloud.webp""""))
+        assertTrue(repoCode.contains("""image = "images/mushroom-cloud-preview.webp""""))
+        assertTrue(repoCode.contains("""SpellImageLink(label = "Taller Image", url = "images/mushroom-cloud.webp")"""))
+        assertFalse(repoCode.contains("fullImage ="))
+        assertFalse(repoCode.contains("ogImage ="))
+        assertFalse(repoCode.contains("imageWidth ="))
+        assertFalse(repoCode.contains("imageHeight ="))
+        assertFalse(repoCode.contains("ogImageWidth ="))
+        assertFalse(repoCode.contains("ogImageHeight ="))
     }
 }

@@ -55,7 +55,18 @@ import org.jetbrains.compose.web.dom.Button
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.H1
 
+private const val SPELL_CARD_IMAGE_WIDTH = 520
+private const val SPELL_CARD_IMAGE_HEIGHT = 273
+
 private fun isDesktopBreakpoint(): Boolean = window.matchMedia("(min-width: 48rem)").matches
+
+internal fun buildSpellImageMenuItems(spell: SpellData): List<ImageMenuItem> =
+    buildList(1 + spell.additionalImages.size) {
+        add(ImageMenuItem(label = "Full Sized Image", url = spell.image))
+        spell.additionalImages.forEach { additional ->
+            add(ImageMenuItem(label = additional.label, url = additional.url))
+        }
+    }
 
 @Composable
 fun LabeledData(label: String, data: String) {
@@ -148,8 +159,6 @@ fun SpellMetadata(spell: SpellData) {
 @Composable
 private fun SpellThumbnail(
     image: String,
-    imageWidth: Int?,
-    imageHeight: Int?,
     isAiImage: Boolean,
     eagerImage: Boolean,
     highPriorityImage: Boolean,
@@ -158,88 +167,75 @@ private fun SpellThumbnail(
     onTap: ((metaOrCtrlKey: Boolean) -> Unit)? = null,
     onMiddleClick: (() -> Unit)? = null,
 ) {
-    if (image.isNotEmpty()) {
-        val imgSrc = if (image.startsWith("/")) image else "/$image"
-        ImageContextMenuTarget(
-            onOpen = onImageContextMenu,
-            modifier = SpellImageStyle.toModifier().then(modifier),
-            contentAlignment = Alignment.BottomEnd,
-            onTap = onTap,
-            onMiddleClick = onMiddleClick,
-        ) {
-            LazyImg(
-                src = imgSrc,
-                width = imageWidth,
-                height = imageHeight,
-                eager = eagerImage,
-                highPriority = highPriorityImage,
-                modifier = SpellImageElementStyle.toModifier(),
+    val imgSrc = if (image.startsWith("/")) image else "/$image"
+    ImageContextMenuTarget(
+        onOpen = onImageContextMenu,
+        modifier = SpellImageStyle.toModifier().then(modifier),
+        contentAlignment = Alignment.BottomEnd,
+        onTap = onTap,
+        onMiddleClick = onMiddleClick,
+    ) {
+        LazyImg(
+            src = imgSrc,
+            width = SPELL_CARD_IMAGE_WIDTH,
+            height = SPELL_CARD_IMAGE_HEIGHT,
+            eager = eagerImage,
+            highPriority = highPriorityImage,
+            modifier = SpellImageElementStyle.toModifier(),
+        )
+        if (isAiImage) {
+            SpanText(
+                "✨",
+                modifier = Modifier
+                    .ariaHidden(true)
+                    .fontSize(2.4.cssRem)
+                    .margin(bottom = (-0.65).cssRem, right = 0.cssRem)
+                    .styleModifier {
+                        property(
+                            "text-shadow",
+                            "0 0 2px black, 0 0 2px black, 0 0 2px black, 0 0 2px black"
+                        )
+                    }
             )
-            if (isAiImage) {
-                SpanText(
-                    "✨",
-                    modifier = Modifier
-                        .ariaHidden(true)
-                        .fontSize(2.4.cssRem)
-                        .margin(bottom = (-0.65).cssRem, right = 0.cssRem)
-                        .styleModifier {
-                            property(
-                                "text-shadow",
-                                "0 0 2px black, 0 0 2px black, 0 0 2px black, 0 0 2px black"
-                            )
-                        }
-                )
-            }
         }
     }
 }
 
 @Composable
 fun SpellCardContent(
-    name: String,
-    subtitle: String,
-    veldekar: String,
-    image: String,
-    fullImage: String = "",
-    imageWidth: Int? = null,
-    imageHeight: Int? = null,
-    isAiImage: Boolean = false,
+    spell: SpellData,
     headerExtra: (@Composable () -> Unit)?,
     metadata: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
     var contextMenuState by remember { mutableStateOf<ImageContextMenuState?>(null) }
-    val onImageContextMenu: ((Double, Double, ImageContextMenuTrigger) -> Unit)? =
-        if (fullImage.isNotEmpty()) {
-            { x, y, trigger ->
-                contextMenuState = ImageContextMenuState(
-                    x,
-                    y,
-                    listOf(ImageMenuItem(label = "Full Sized Image", url = fullImage)),
-                    trigger,
-                )
-            }
-        } else {
-            null
+    val imageMenuItems = remember(spell) { buildSpellImageMenuItems(spell) }
+    val onImageContextMenu: (Double, Double, ImageContextMenuTrigger) -> Unit = remember(imageMenuItems) {
+        { x, y, trigger ->
+            contextMenuState = ImageContextMenuState(
+                x,
+                y,
+                imageMenuItems,
+                trigger,
+            )
         }
+    }
     Column(Modifier.fillMaxWidth().gap(1.cssRem)) {
         Div(SpellDetailHeaderStyle.toModifier().toAttrs()) {
             Div(SpellHeaderContainerStyle.toModifier().toAttrs()) {
                 SpellThumbnail(
-                    image = image,
-                    imageWidth = imageWidth,
-                    imageHeight = imageHeight,
-                    isAiImage = isAiImage,
+                    image = spell.cardImage,
+                    isAiImage = spell.isAiImage,
                     eagerImage = true,
                     highPriorityImage = true,
                     onImageContextMenu = onImageContextMenu,
                 )
                 Column(Modifier.gap(0.25.cssRem).flexGrow(1f).minWidth(0.px)) {
                     H1(HeadlineTextStyle.toModifier().fontSize(2.cssRem).margin(0.px).toAttrs()) {
-                        SpanText(name)
+                        SpanText(spell.name)
                     }
-                    SpanText(subtitle, Modifier.fontStyle(FontStyle.Italic).fontSize(0.9.cssRem))
-                    SpanText(veldekar, Modifier.fontSize(0.9.cssRem))
+                    SpanText(spell.subtitle, Modifier.fontStyle(FontStyle.Italic).fontSize(0.9.cssRem))
+                    SpanText(spell.veldekar, Modifier.fontSize(0.9.cssRem))
                 }
             }
             headerExtra?.invoke()
@@ -258,25 +254,18 @@ fun SpellCardContent(
 
 @Composable
 fun SpellItem(
-    name: String,
-    subtitle: String,
-    veldekar: String,
-    image: String,
-    imageWidth: Int? = null,
-    imageHeight: Int? = null,
-    isAiImage: Boolean = false,
+    spell: SpellData,
     eagerImage: Boolean = false,
     highPriorityImage: Boolean = false,
     onImageContextMenu: ((Double, Double, ImageContextMenuTrigger) -> Unit)? = null,
-    index: String,
     expanded: Boolean,
     onToggle: () -> Unit,
     metadata: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val ctx = rememberPageContext()
-    val spellPath = "/spell-$index"
-    Column(SpellItemCardStyle.toModifier().id(index)) {
+    val spellPath = "/spell-${spell.index}"
+    Column(SpellItemCardStyle.toModifier().id(spell.index)) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -290,10 +279,8 @@ fun SpellItem(
         ) {
             Div(SpellHeaderContainerStyle.toModifier().toAttrs()) {
                 SpellThumbnail(
-                    image = image,
-                    imageWidth = imageWidth,
-                    imageHeight = imageHeight,
-                    isAiImage = isAiImage,
+                    image = spell.cardImage,
+                    isAiImage = spell.isAiImage,
                     eagerImage = eagerImage,
                     highPriorityImage = highPriorityImage,
                     onImageContextMenu = onImageContextMenu,
@@ -328,7 +315,7 @@ fun SpellItem(
                         modifier = SpellItemTitleLinkStyle.toModifier().onClick { it.stopPropagation() },
                     ) {
                         SpanText(
-                            name,
+                            spell.name,
                             if (expanded) {
                                 SpellItemExpandedTitleTextStyle.toModifier()
                             } else {
@@ -338,21 +325,21 @@ fun SpellItem(
                     }
                     if (expanded) {
                         SpanText(
-                            subtitle,
+                            spell.subtitle,
                             Modifier
                                 .fontStyle(FontStyle.Italic)
                                 .fontSize(0.9.cssRem)
                                 .displayIfAtLeast(Breakpoint.MD),
                         )
                     }
-                    SpanText(veldekar, Modifier.fontSize(0.9.cssRem))
+                    SpanText(spell.veldekar, Modifier.fontSize(0.9.cssRem))
                 }
             }
         }
         if (expanded) {
             Column(
                 Modifier
-                    .id("$index-details")
+                    .id("${spell.index}-details")
                     .fillMaxWidth()
                     .padding(top = 1.cssRem)
                     .displayIfAtLeast(Breakpoint.MD)
