@@ -32,8 +32,6 @@ class ValidateAssetNamesTaskTest {
     fun `validateAssetTree accepts valid kebab-case files ignored paths and DS_Store`(@TempDir root: File) {
         File(root, ".DS_Store").writeText("")
         File(root, "robots.txt").writeText("")
-        File(root, "leaflet").mkdirs()
-        File(root, "leaflet/Leaflet.CountrySelect.js").writeText("")
         File(root, "images").mkdirs()
         File(root, "images/workshop-happy.gif").writeText("")
         File(root, "images/workshop-happy-small.gif").writeText("")

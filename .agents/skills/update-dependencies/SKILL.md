@@ -31,7 +31,7 @@ This skill guides you through safely updating the project's dependencies, with a
        `https://github.com/varabyte/kobweb/blob/main/COMPATIBILITY.md`
      - Carefully review the compatibility table for the target Kobweb version. You must strictly align versions for Kotlin, Compose HTML / Multiplatform, and any other listed ecosystem libraries to match what is supported by the Kobweb version.
      - When bumping Kobweb, Kotlin, Compose HTML, or Compose Runtime, also update the matching `allowedVersions` caps in `.github/renovate.json`, and verify `playwright` (and its Renovate cap) still matches `./gradlew -q :site:kobwebBrowserCacheId`.
-   - **Check Leaflet Release Notes:** Before updating `leaflet`, inspect `https://github.com/Leaflet/Leaflet/releases` for breaking changes (especially across `2.0.0-beta.*` releases) affecting `site/src/jsMain/kotlin/com/veldekar/pages/Map.kt`, `site/src/jsMain/resources/public/leaflet/Leaflet.CountrySelect.js`, and the self-hosted `dist/leaflet-global.js` / `dist/leaflet.css` bundle entries.
+   - **Check Leaflet Release Notes:** Before updating `leaflet`, inspect `https://github.com/Leaflet/Leaflet/releases` for breaking changes (especially across `2.0.0-beta.*` releases) affecting `site/src/jsMain/kotlin/com/veldekar/pages/Map.kt` and the self-hosted `dist/leaflet-global.js` / `dist/leaflet.css` bundle entries.
 
 4. **Apply Updates:**
    Update the versions in `gradle/libs.versions.toml` (and matching `allowedVersions` caps in `.github/renovate.json` when Kobweb ecosystem or `playwright` versions change).

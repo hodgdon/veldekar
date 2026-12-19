@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import java.nio.file.Path
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -309,14 +310,27 @@ class MobileLayoutE2eTest {
             page.navigate("${server.baseUrl}/map")
             waitForMapReady(page)
 
-            val closeLink = page.locator("a[aria-label='Close and return to home']")
-            closeLink.waitFor()
-            val box = assertNotNull(closeLink.boundingBox())
-            assertTrue(box.width >= 44.0, "Expected mobile map close button width >= 44px, got ${box.width}")
-            assertTrue(box.height >= 44.0, "Expected mobile map close button height >= 44px, got ${box.height}")
-            assertThat(closeLink).hasCSS("background-color", "rgb(255, 255, 255)")
+            val searchBar = page.locator(".map-search-bar")
+            val homeLink = searchBar.locator("a[aria-label='Back to Veldekar home page']")
+            val layersControl = page.locator(".leaflet-control-layers")
+            homeLink.waitFor()
+            val homeBox = assertNotNull(homeLink.boundingBox())
+            val barBox = assertNotNull(searchBar.boundingBox())
+            val layersBox = assertNotNull(layersControl.boundingBox())
+            assertTrue(abs(barBox.height - 40.0) <= 1.0, "Expected mobile map search bar height ~40px, got ${barBox.height}")
+            assertTrue(homeBox.height >= 38.0, "Expected mobile map home link height >= 38px inside 40px bar, got ${homeBox.height}")
+            assertTrue(homeBox.width >= 48.0, "Expected mobile map home link width >= 48px, got ${homeBox.width}")
+            assertThat(searchBar).hasCSS("background-color", "rgba(253, 250, 243, 0.92)")
+            assertTrue(
+                barBox.x + barBox.width + 8.0 <= layersBox.x,
+                "Expected mobile search bar to sit beside layers control without overlap (bar=$barBox, layers=$layersBox)"
+            )
+            assertTrue(
+                abs(barBox.y - layersBox.y) <= 1.0,
+                "Expected mobile search bar and layers control aligned on top row (bar=$barBox, layers=$layersBox)"
+            )
 
-            closeLink.click()
+            homeLink.click()
             assertThat(page).hasURL("${server.baseUrl}/")
 
             page.locator("button[aria-label='Open navigation menu']").click()
@@ -324,11 +338,13 @@ class MobileLayoutE2eTest {
             drawer.waitFor()
             drawer.locator("a[href='/map']").click()
             waitForMapReady(page)
-            closeLink.waitFor()
-            val revisitBox = assertNotNull(closeLink.boundingBox())
-            assertTrue(revisitBox.width >= 44.0, "Expected revisit close button width >= 44px, got ${revisitBox.width}")
-            assertTrue(revisitBox.height >= 44.0, "Expected revisit close button height >= 44px, got ${revisitBox.height}")
-            assertThat(closeLink).hasCSS("background-color", "rgb(255, 255, 255)")
+            homeLink.waitFor()
+            val revisitBox = assertNotNull(homeLink.boundingBox())
+            val revisitBarBox = assertNotNull(searchBar.boundingBox())
+            assertTrue(abs(revisitBarBox.height - 40.0) <= 1.0, "Expected revisit search bar height ~40px, got ${revisitBarBox.height}")
+            assertTrue(revisitBox.height >= 38.0, "Expected revisit home link height >= 38px inside 40px bar, got ${revisitBox.height}")
+            assertTrue(revisitBox.width >= 48.0, "Expected revisit home link width >= 48px, got ${revisitBox.width}")
+            assertThat(searchBar).hasCSS("background-color", "rgba(253, 250, 243, 0.92)")
             recorder.assertNoErrors("mapMobileTouchTarget")
         }
 

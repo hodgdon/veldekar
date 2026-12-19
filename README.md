@@ -68,7 +68,7 @@ All published web assets (`site/src/jsMain/resources/public/`, `site/src/svg/`, 
 - **Build-generated 520px thumbnails:** `smallImagePath()` appends `-small` automatically (e.g., `ai/2023-01-14-small.webp`, `images/mushroom-cloud-small.webp`). Avoid using `-small` on `ogImage` crops so the build does not emit `*-small-small.webp`.
 - **No export/process jargon in published filenames:** avoid `-optimized`, `-plain`, `-crop`, `-resize`, `-transparent`, or `%` / `percent` suffixes.
 - **Source SVGs in `images/`:** omit `_inkscape` / `-inkscape` unless both a plain SVG and an Inkscape SVG coexist (`sundered-shield.svg` and `sundered-shield-inkscape.svg`), and keep all `xlink:href` and `inkscape:export-filename` links lowercase kebab-case.
-- **Intentional exceptions:** standard root crawler file (`robots.txt`), third-party `leaflet/Leaflet.CountrySelect.js`, and build-generated `worldTiles/` / `zoneTiles/`.
+- **Intentional exceptions:** standard root crawler file (`robots.txt`) and build-generated `worldTiles/` / `zoneTiles/`.
 
 ## World Map Vector & Preview Generation
 

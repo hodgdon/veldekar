@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import java.nio.file.Path
 import java.util.regex.Pattern
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -72,6 +73,51 @@ class MapE2eTest {
         bastion.click()
         page.locator(".leaflet-popup-content").waitFor()
         assertTrue(page.locator(".leaflet-popup-content").innerText().isNotBlank())
+
+        // Verify modern web map corner layout and removal of legacy detached controls
+        assertEquals(0, page.locator(".leaflet-control-close-btn").count())
+        assertEquals(0, page.locator(".country-select-container").count())
+        assertEquals(0, page.locator("#country-select").count())
+
+        val searchBar = page.locator(".leaflet-top.leaflet-left .map-search-bar")
+        assertTrue(searchBar.isVisible())
+        val searchBarBox = assertNotNull(searchBar.boundingBox())
+        assertTrue(abs(searchBarBox.height - 40.0) <= 1.0, "Expected .map-search-bar height ~40px, got ${searchBarBox.height}")
+
+        val homeLink = searchBar.locator("a.map-home-link[aria-label='Back to Veldekar home page'][title='Back to Veldekar']")
+        assertTrue(homeLink.isVisible())
+        val emblemLoaded = page.evaluate(
+            """
+            () => {
+                const img = document.querySelector('a.map-home-link img.map-home-emblem');
+                return Boolean(img && img.src.includes('favicon.svg') && img.complete && img.naturalWidth > 0);
+            }
+            """.trimIndent()
+        ) as Boolean
+        assertTrue(emblemLoaded, "Expected loaded favicon.svg emblem inside home link")
+        assertEquals(
+            "Search places & countries...",
+            searchBar.locator("#place-search-input").getAttribute("placeholder")
+        )
+
+        val layersControl = page.locator(".leaflet-top.leaflet-right .leaflet-control-layers")
+        assertTrue(layersControl.isVisible())
+        val layersBox = assertNotNull(layersControl.boundingBox())
+        assertTrue(abs(layersBox.height - 40.0) <= 1.0, "Expected collapsed layers control height ~40px, got ${layersBox.height}")
+        assertFalse(layersControl.locator(".layers-active-badge").isVisible())
+
+        val zoomControl = page.locator(".leaflet-bottom.leaflet-right .leaflet-control-zoom")
+        val attribution = page.locator(".leaflet-bottom.leaflet-right .leaflet-control-attribution")
+        assertTrue(zoomControl.isVisible())
+        assertTrue(attribution.isVisible())
+        val zoomBox = assertNotNull(zoomControl.boundingBox())
+        val attrBox = assertNotNull(attribution.boundingBox())
+        assertTrue(
+            zoomBox.y + zoomBox.height <= attrBox.y + 1.0,
+            "Expected bottom-right zoom stacked above attribution (zoomBottom=${zoomBox.y + zoomBox.height}, attrTop=${attrBox.y})"
+        )
+        assertTrue(attribution.innerText().contains("Veldekar"))
+
         recorder.assertNoErrors("initialRenderLoadsVectorLayersAndDefaultOverlays")
     }
 
@@ -122,6 +168,12 @@ class MapE2eTest {
 
         page.locator(".leaflet-control-layers-overlays label", hasText("Shards of Concar")).locator("input").click()
         page.locator(".veldekar-waypoint-icon").nth(1).waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+
+        // Collapse layers control by clicking map and verify active optional overlays badge shows "2"
+        page.locator("#map").click(Locator.ClickOptions().setPosition(100.0, 200.0))
+        val layersBadge = page.locator(".leaflet-control-layers .layers-active-badge")
+        layersBadge.waitFor()
+        assertThat(layersBadge).hasText("2")
 
         page.locator(".veldekar-waypoint-icon[aria-label*='Lord Fox']").first().click()
         page.locator(".leaflet-popup-content").waitFor()
@@ -175,18 +227,45 @@ class MapE2eTest {
         page.navigate("${server.baseUrl}/map")
         waitForMapReady(page)
 
-        page.locator(".country-select-button").click()
-        page.waitForSelector(".country-select-dropdown.show")
-        val options = page.locator(".country-select-dropdown .country-option")
-        assertTrue(options.count() > 5)
+        val searchInput = page.locator("#place-search-input")
+        val chevronBtn = page.locator(".place-search-chevron")
+        val clearBtn = page.locator("button[aria-label='Clear search']")
+        assertTrue(chevronBtn.isVisible())
+        assertFalse(clearBtn.isVisible())
 
-        val asilOption = page.locator(".country-select-dropdown .country-option[data-value='Asil']")
+        searchInput.focus()
+        page.waitForSelector("#place-search-listbox.show")
+        assertThat(page.locator("#place-search-listbox .place-search-section-header")).hasText("COUNTRIES")
+        val options = page.locator("#place-search-listbox .place-search-country-option")
+        assertEquals(28, options.count())
+
+        val firstBox = assertNotNull(options.nth(0).boundingBox())
+        val secondBox = assertNotNull(options.nth(1).boundingBox())
+        assertTrue(
+            abs(firstBox.y - secondBox.y) <= 2.0 && secondBox.x > firstBox.x,
+            "Expected 2-column grid for COUNTRIES dropdown (first=$firstBox, second=$secondBox)"
+        )
+
+        val asilOption = page.locator("#place-search-listbox .place-search-country-option[data-country='Asil']")
         assertThat(asilOption.locator(".country-option-flag")).hasCSS("background-image", Pattern.compile("asil\\.svg"))
 
         asilOption.click()
-        assertThat(page.locator(".country-select-dropdown")).not().containsClass("show")
-        assertEquals("Asil", page.locator(".country-select-button span").innerText().trim())
-        page.waitForSelector("#map .leaflet-overlay-pane path.leaflet-interactive")
+        assertThat(page.locator("#place-search-listbox")).not().containsClass("show")
+        val isStillFocused = page.evaluate(
+            "() => Boolean(document.activeElement && document.activeElement.id === 'place-search-input')"
+        ) as Boolean
+        assertFalse(isStillFocused, "Expected search input to blur after selecting a country")
+        assertEquals("Asil", searchInput.inputValue())
+        assertTrue(clearBtn.isVisible())
+        assertFalse(chevronBtn.isVisible())
+        page.waitForSelector("#map .leaflet-overlay-pane path.leaflet-interactive:not(.freeburg-city-hotspot)")
+
+        clearBtn.click()
+        assertEquals("", searchInput.inputValue())
+        assertTrue(chevronBtn.isVisible())
+        assertFalse(clearBtn.isVisible())
+        page.waitForSelector("#place-search-listbox.show .place-search-section-header")
+        assertThat(page).hasURL("${server.baseUrl}/map")
         recorder.assertNoErrors("countryDropdownSelectsAndHighlightsCountry")
     }
 
@@ -194,7 +273,8 @@ class MapE2eTest {
     fun urlQueryParametersConfigureMapState() = openPage(browser) { page, recorder ->
         page.navigate("${server.baseUrl}/map?country=Bondovriar")
         waitForMapReady(page)
-        assertEquals("Bondōvriar", page.locator(".country-select-button span").innerText().trim())
+        assertEquals("Bondōvriar", page.locator("#place-search-input").inputValue())
+        page.waitForSelector("#map .leaflet-overlay-pane path.leaflet-interactive:not(.freeburg-city-hotspot)")
 
         page.navigate("${server.baseUrl}/map?city=Freeburg")
         waitForMapReady(page)
@@ -209,6 +289,7 @@ class MapE2eTest {
             """.trimIndent()
         )
         page.locator(".veldekar-waypoint-icon").nth(1).waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        assertThat(page.locator(".leaflet-control-layers .layers-active-badge")).hasText("2")
         page.waitForFunction(
             """
             () => Array.from(document.querySelectorAll('#map img.leaflet-image-layer'))
@@ -276,7 +357,7 @@ class MapE2eTest {
 
             page.locator("a[href='/map']").first().click()
             waitForMapReady(page)
-            page.locator(".leaflet-control-close-btn a").click()
+            page.locator("a.map-home-link").click()
             assertThat(page).hasURL("${server.baseUrl}/")
             recorder.assertNoErrors("clientSideNavigationMountUnmountRemountHasNoErrors")
         }
@@ -297,15 +378,28 @@ class MapE2eTest {
             page.navigate("${server.baseUrl}/map")
             waitForMapReady(page)
 
+            val barBox = assertNotNull(page.locator(".map-search-bar").boundingBox())
+            val layersBox = assertNotNull(page.locator(".leaflet-control-layers").boundingBox())
+            assertTrue(
+                barBox.x + barBox.width + 8.0 <= layersBox.x,
+                "Expected mobile search bar to avoid colliding with layers control (bar=$barBox, layers=$layersBox)"
+            )
+            assertTrue(
+                abs(barBox.y - layersBox.y) <= 1.0,
+                "Expected mobile search bar and layers control aligned on top row (bar=$barBox, layers=$layersBox)"
+            )
+
             expandLayersControl(page, isTouch = true)
             page.locator(".leaflet-control-layers-base label", hasText("Hand-drawn")).locator("input").click()
             page.waitForTimeout(150.0)
 
-            page.locator(".country-select-button").click()
-            page.waitForSelector(".country-select-dropdown.show")
-            page.locator(".country-select-dropdown .country-option").first().click()
-
             val searchInput = page.locator("#place-search-input")
+            searchInput.tap()
+            page.waitForSelector("#place-search-listbox.show .place-search-country-option")
+            page.locator("#place-search-listbox .place-search-country-option").first().tap()
+            assertThat(page.locator("#place-search-listbox")).not().containsClass("show")
+
+            page.locator("button[aria-label='Clear search']").tap()
             searchInput.fill("asil")
             page.waitForSelector("#place-search-listbox.show")
             page.locator("#place-search-listbox .place-search-option", hasText("Asil")).first().tap()
@@ -347,26 +441,26 @@ class MapE2eTest {
     fun countryHighlightFadesAndCleansUrlAndBlocksMapClick() = openPage(browser) { page, recorder ->
         page.navigate("${server.baseUrl}/map?country=Asil")
         waitForMapReady(page)
-        assertEquals("Asil", page.locator(".country-select-button span").innerText().trim())
+        val searchInput = page.locator("#place-search-input")
+        assertEquals("Asil", searchInput.inputValue())
 
         assertThat(page).hasURL("${server.baseUrl}/map")
-        assertThat(page.locator(".country-select-button span")).hasText("Country")
 
         page.evaluate(
             """
             () => {
                 window.__mapClickCount = 0;
                 document.getElementById('map').addEventListener('click', (e) => {
-                    if (!e.target.closest('.country-select-container')) {
+                    if (!e.target.closest('.place-search-container')) {
                         window.__mapClickCount += 1;
                     }
                 });
             }
             """.trimIndent()
         )
-        page.locator(".country-select-button").click()
-        page.waitForSelector(".country-select-dropdown.show")
-        page.locator(".country-select-dropdown .country-option[data-value='Asil']").click()
+        page.locator("button[aria-label='Clear search']").click()
+        page.waitForSelector("#place-search-listbox.show .place-search-country-option")
+        page.locator("#place-search-listbox .place-search-country-option[data-country='Asil']").click()
         page.waitForTimeout(150.0)
         val mapClicks = (page.evaluate("() => window.__mapClickCount") as Number).toInt()
         assertEquals(0, mapClicks, "Country dropdown click leaked onto #map")
@@ -383,13 +477,12 @@ class MapE2eTest {
         page.waitForSelector("#place-search-listbox.show")
         val bondovOptions = page.locator("#place-search-listbox .place-search-option", hasText("Bondōvriar"))
         assertEquals(1, bondovOptions.count(), "Expected deduplicated Free City entry for Bondōvriar")
-        assertTrue(bondovOptions.first().innerText().contains("Free City"))
+        assertThat(bondovOptions.first().locator(".place-search-type-badge")).hasText("Free City")
 
         searchInput.press("ArrowDown")
         searchInput.press("Enter")
         assertThat(page.locator("#place-search-listbox")).not().containsClass("show")
         assertEquals("Bondōvriar", searchInput.inputValue())
-        assertEquals("Bondōvriar", page.locator(".country-select-button span").innerText().trim())
         page.waitForSelector("#map .leaflet-overlay-pane path.leaflet-interactive:not(.freeburg-city-hotspot)")
 
         page.locator("button[aria-label='Clear search']").click()
@@ -410,6 +503,7 @@ class MapE2eTest {
         searchInput.fill("lake ennison")
         page.waitForSelector("#place-search-listbox.show")
         val ennisonOpt = page.locator("#place-search-listbox .place-search-option", hasText("L. Ennison"))
+        assertThat(ennisonOpt.first().locator(".place-search-type-badge")).hasText("Lake")
         ennisonOpt.first().click()
         assertEquals("L. Ennison", searchInput.inputValue())
         page.waitForSelector("#map .leaflet-overlay-pane path.leaflet-interactive:not(.freeburg-city-hotspot)")
@@ -420,7 +514,7 @@ class MapE2eTest {
         page.waitForSelector("#place-search-listbox.show")
         val seaOpt = page.locator("#place-search-listbox .place-search-option", hasText("Sea of Stars"))
         assertEquals(1, seaOpt.count())
-        assertTrue(seaOpt.first().innerText().contains("Ocean"))
+        assertThat(seaOpt.first().locator(".place-search-type-badge")).hasText("Ocean")
         seaOpt.first().click()
         assertEquals("Sea of Stars", searchInput.inputValue())
 
