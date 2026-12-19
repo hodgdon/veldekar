@@ -69,11 +69,86 @@ def bridge_open_coastline_tips(barrier, max_gap=65):
     return bridged
 
 
+def zhang_suen_thinning(binary_mask):
+    """
+    Topology-preserving Zhang-Suen thinning returning a 1px 8-connected medial
+    centerline skeleton (uint8 0/255).
+    """
+    img = (binary_mask > 0).astype(np.uint8)
+    img = np.pad(img, 1, mode="constant")
+    while True:
+        changed = False
+        for step in (0, 1):
+            p2, p3, p4, p5 = img[:-2, 1:-1], img[:-2, 2:], img[1:-1, 2:], img[2:, 2:]
+            p6, p7, p8, p9 = img[2:, 1:-1], img[2:, :-2], img[1:-1, :-2], img[:-2, :-2]
+            b_sum = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9
+            transitions = (
+                ((p2 == 0) & (p3 == 1)).astype(np.uint8)
+                + ((p3 == 0) & (p4 == 1)).astype(np.uint8)
+                + ((p4 == 0) & (p5 == 1)).astype(np.uint8)
+                + ((p5 == 0) & (p6 == 1)).astype(np.uint8)
+                + ((p6 == 0) & (p7 == 1)).astype(np.uint8)
+                + ((p7 == 0) & (p8 == 1)).astype(np.uint8)
+                + ((p8 == 0) & (p9 == 1)).astype(np.uint8)
+                + ((p9 == 0) & (p2 == 1)).astype(np.uint8)
+            )
+            m1 = p2 * p4 * p6 if step == 0 else p2 * p4 * p8
+            m2 = p4 * p6 * p8 if step == 0 else p2 * p6 * p8
+            cond = (img[1:-1, 1:-1] == 1) & (b_sum >= 2) & (b_sum <= 6) & (transitions == 1) & (m1 == 0) & (m2 == 0)
+            if np.any(cond):
+                img[1:-1, 1:-1][cond] = 0
+                changed = True
+        if not changed:
+            break
+    return (img[1:-1, 1:-1] * 255).astype(np.uint8)
+
+
+def fill_centerline_outlines(mask, min_area=40):
+    """
+    Fills closed outline strokes up to their 1px medial centerline using
+    topology-preserving Zhang-Suen thinning + 4-connected exterior flood-fill,
+    while preserving small solid-filled blobs (eroded by 1px half-stroke).
+    Returns (filled_centerline, filled_outer).
+    """
+    h, w = mask.shape
+    ff_outer_m = np.zeros((h + 2, w + 2), dtype=np.uint8)
+    ff_outer = cv2.bitwise_not(mask)
+    cv2.floodFill(ff_outer, ff_outer_m, (0, 0), 128, flags=4)
+    filled_outer = (ff_outer != 128).astype(np.uint8) * 255
+
+    thin = zhang_suen_thinning(mask)
+    ff_cl_m = np.zeros((h + 2, w + 2), dtype=np.uint8)
+    ff_cl = cv2.bitwise_not(thin)
+    cv2.floodFill(ff_cl, ff_cl_m, (0, 0), 128, flags=4)
+    filled_cl = (ff_cl != 128).astype(np.uint8) * 255
+    filled_cl = cv2.morphologyEx(filled_cl, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+
+    num_c, lbl_c, st_c, _ = cv2.connectedComponentsWithStats(filled_outer, connectivity=8)
+    k3 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+    for i in range(1, num_c):
+        if st_c[i, cv2.CC_STAT_AREA] < min_area:
+            continue
+        x0, y0, cw, ch = st_c[i, 0], st_c[i, 1], st_c[i, 2], st_c[i, 3]
+        sub_comp = lbl_c[y0:y0 + ch, x0:x0 + cw] == i
+        sub_mask = mask[y0:y0 + ch, x0:x0 + cw]
+        if not np.any(sub_mask[sub_comp] == 0):
+            padded = np.pad(sub_comp.astype(np.uint8) * 255, 1, mode="constant")
+            eroded = cv2.erode(padded, k3)[1:-1, 1:-1]
+            if np.count_nonzero(eroded) < min_area // 2:
+                eroded = sub_comp.astype(np.uint8) * 255
+            filled_cl[y0:y0 + ch, x0:x0 + cw] = cv2.bitwise_or(filled_cl[y0:y0 + ch, x0:x0 + cw], eroded)
+
+    return (
+        remove_small_artifacts(filled_cl, min_area=min_area),
+        remove_small_artifacts(filled_outer, min_area=min_area),
+    )
+
+
 def fill_continent_outlines(mask, max_gap=65):
     """
-    Converts a coastline outline mask into solid filled continent/island shapes
-    by closing coastline gaps, flood-filling the exterior ocean from (0, 0),
-    and absorbing any interior stray lines or artifacts.
+    Converts a nearly-closed outline mask (currently used for coastal_shelf while
+    its remaining gaps are open in water_extracted.png) into solid filled shapes
+    by closing gaps, flood-filling the exterior ocean from (0, 0), and inverting.
     """
     k7 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
     barrier = cv2.dilate(mask, k7)
@@ -141,7 +216,7 @@ def extract_deep_sea_mask(stroke_mask):
     return cv2.dilate(deep_mask, k5)
 
 
-def extract_binary_mask(img_path, min_area=50):
+def extract_binary_mask(img_path, min_area=50, alpha_threshold=96):
     """
     Reads an image and extracts a cleaned white-on-black (255 = foreground) binary mask.
     """
@@ -150,7 +225,7 @@ def extract_binary_mask(img_path, min_area=50):
         return None
     if img.shape[2] == 4:
         alpha = img[:, :, 3]
-        _, mask = cv2.threshold(alpha, 1, 255, cv2.THRESH_BINARY)
+        _, mask = cv2.threshold(alpha, alpha_threshold, 255, cv2.THRESH_BINARY)
         return remove_small_artifacts(mask, min_area=min_area)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     _, mask = cv2.threshold(gray, 240, 255, cv2.THRESH_BINARY)
@@ -171,10 +246,36 @@ def point_in_poly(x, y, poly):
     return inside
 
 
-def parse_subpaths(d_str):
+def parse_transform_attr(transform_str):
+    """
+    Parses translate(tx[, ty]) and scale(sx[, sy]) components from an SVG transform
+    attribute string (applying them in outer-to-inner order as Potrace writes them).
+    """
+    tx = ty = 0.0
+    sx = sy = 1.0
+    if not transform_str:
+        return tx, ty, sx, sy
+    for func, args_str in re.findall(r"(translate|scale)\s*\(([^)]*)\)", transform_str):
+        nums = [float(v) for v in re.findall(r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?", args_str)]
+        if func == "translate" and nums:
+            dx = nums[0]
+            dy = nums[1] if len(nums) > 1 else 0.0
+            tx += sx * dx
+            ty += sy * dy
+        elif func == "scale" and nums:
+            nsx = nums[0]
+            nsy = nums[1] if len(nums) > 1 else nsx
+            sx *= nsx
+            sy *= nsy
+    return tx, ty, sx, sy
+
+
+def parse_subpaths(d_str, tx=0.0, ty=0.0, sx=1.0, sy=1.0):
     """
     Splits a compound SVG path string into standalone absolute-M subpath objects:
     { "d": "M...", "pts": [(x, y), ...], "bbox": (minx, miny, maxx, maxy) }
+    while flattening an optional translate/scale transform (tx + sx*x, ty + sy*y)
+    in a single pass.
     """
     tokens = re.findall(r"[A-Za-z]|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?", d_str)
     i = 0
@@ -184,6 +285,10 @@ def parse_subpaths(d_str):
     subpaths = []
     cur_tokens = []
     cur_pts = []
+    flip_sweep = (sx * sy) < 0
+
+    def tx_pt(x, y):
+        return (tx + sx * x, ty + sy * y)
 
     def fmt(val):
         s = f"{val:.2f}".rstrip("0").rstrip(".")
@@ -225,81 +330,102 @@ def parse_subpaths(d_str):
                 cx, cy = dx, dy
                 cmd = "L"
             sub_start = (cx, cy)
-            cur_tokens.append(f"M{fmt(cx)} {fmt(cy)}")
-            cur_pts.append((cx, cy))
+            px, py = tx_pt(cx, cy)
+            cur_tokens.append(f"M{fmt(px)} {fmt(py)}")
+            cur_pts.append((px, py))
         elif cmd in ("L", "l"):
             dx, dy = float(tokens[i]), float(tokens[i + 1])
             i += 2
             if cmd == "l":
-                cur_tokens.append(f"l{fmt(dx)} {fmt(dy)}")
+                cur_tokens.append(f"l{fmt(sx * dx)} {fmt(sy * dy)}")
                 cx += dx
                 cy += dy
             else:
-                cur_tokens.append(f"L{fmt(dx)} {fmt(dy)}")
+                px, py = tx_pt(dx, dy)
+                cur_tokens.append(f"L{fmt(px)} {fmt(py)}")
                 cx, cy = dx, dy
-            cur_pts.append((cx, cy))
+            cur_pts.append(tx_pt(cx, cy))
         elif cmd in ("H", "h"):
             dx = float(tokens[i])
             i += 1
             if cmd == "h":
-                cur_tokens.append(f"h{fmt(dx)}")
+                cur_tokens.append(f"h{fmt(sx * dx)}")
                 cx += dx
             else:
-                cur_tokens.append(f"H{fmt(dx)}")
+                cur_tokens.append(f"H{fmt(tx + sx * dx)}")
                 cx = dx
-            cur_pts.append((cx, cy))
+            cur_pts.append(tx_pt(cx, cy))
         elif cmd in ("V", "v"):
             dy = float(tokens[i])
             i += 1
             if cmd == "v":
-                cur_tokens.append(f"v{fmt(dy)}")
+                cur_tokens.append(f"v{fmt(sy * dy)}")
                 cy += dy
             else:
-                cur_tokens.append(f"V{fmt(dy)}")
+                cur_tokens.append(f"V{fmt(ty + sy * dy)}")
                 cy = dy
-            cur_pts.append((cx, cy))
+            cur_pts.append(tx_pt(cx, cy))
         elif cmd in ("C", "c"):
             v = [float(tokens[i + k]) for k in range(6)]
             i += 6
-            cur_tokens.append(f"{cmd}{fmt(v[0])} {fmt(v[1])} {fmt(v[2])} {fmt(v[3])} {fmt(v[4])} {fmt(v[5])}")
             if cmd == "c":
-                cur_pts.extend([(cx + v[0], cy + v[1]), (cx + v[2], cy + v[3]), (cx + v[4], cy + v[5])])
+                cur_tokens.append(
+                    f"c{fmt(sx * v[0])} {fmt(sy * v[1])} {fmt(sx * v[2])} {fmt(sy * v[3])} {fmt(sx * v[4])} {fmt(sy * v[5])}"
+                )
+                cur_pts.extend([
+                    tx_pt(cx + v[0], cy + v[1]),
+                    tx_pt(cx + v[2], cy + v[3]),
+                    tx_pt(cx + v[4], cy + v[5]),
+                ])
                 cx += v[4]
                 cy += v[5]
             else:
-                cur_pts.extend([(v[0], v[1]), (v[2], v[3]), (v[4], v[5])])
+                p1, p2, p3 = tx_pt(v[0], v[1]), tx_pt(v[2], v[3]), tx_pt(v[4], v[5])
+                cur_tokens.append(f"C{fmt(p1[0])} {fmt(p1[1])} {fmt(p2[0])} {fmt(p2[1])} {fmt(p3[0])} {fmt(p3[1])}")
+                cur_pts.extend([p1, p2, p3])
                 cx, cy = v[4], v[5]
         elif cmd in ("S", "s", "Q", "q"):
             v = [float(tokens[i + k]) for k in range(4)]
             i += 4
-            cur_tokens.append(f"{cmd}{fmt(v[0])} {fmt(v[1])} {fmt(v[2])} {fmt(v[3])}")
             if cmd in ("s", "q"):
-                cur_pts.extend([(cx + v[0], cy + v[1]), (cx + v[2], cy + v[3])])
+                cur_tokens.append(f"{cmd}{fmt(sx * v[0])} {fmt(sy * v[1])} {fmt(sx * v[2])} {fmt(sy * v[3])}")
+                cur_pts.extend([tx_pt(cx + v[0], cy + v[1]), tx_pt(cx + v[2], cy + v[3])])
                 cx += v[2]
                 cy += v[3]
             else:
-                cur_pts.extend([(v[0], v[1]), (v[2], v[3])])
+                p1, p2 = tx_pt(v[0], v[1]), tx_pt(v[2], v[3])
+                cur_tokens.append(f"{cmd}{fmt(p1[0])} {fmt(p1[1])} {fmt(p2[0])} {fmt(p2[1])}")
+                cur_pts.extend([p1, p2])
                 cx, cy = v[2], v[3]
         elif cmd in ("T", "t"):
             dx, dy = float(tokens[i]), float(tokens[i + 1])
             i += 2
-            cur_tokens.append(f"{cmd}{fmt(dx)} {fmt(dy)}")
             if cmd == "t":
+                cur_tokens.append(f"t{fmt(sx * dx)} {fmt(sy * dy)}")
                 cx += dx
                 cy += dy
             else:
+                px, py = tx_pt(dx, dy)
+                cur_tokens.append(f"T{fmt(px)} {fmt(py)}")
                 cx, cy = dx, dy
-            cur_pts.append((cx, cy))
+            cur_pts.append(tx_pt(cx, cy))
         elif cmd in ("A", "a"):
             v = [float(tokens[i + k]) for k in range(7)]
             i += 7
-            cur_tokens.append(f"{cmd}{' '.join(fmt(x) for x in v)}")
+            rx, ry = abs(sx) * v[0], abs(sy) * v[1]
+            rot = v[2]
+            large_arc = int(v[3])
+            sweep = (1 - int(v[4])) if flip_sweep else int(v[4])
             if cmd == "a":
+                dx, dy = sx * v[5], sy * v[6]
+                cur_tokens.append(f"a{fmt(rx)} {fmt(ry)} {fmt(rot)} {large_arc} {sweep} {fmt(dx)} {fmt(dy)}")
                 cx += v[5]
                 cy += v[6]
             else:
+                px, py = tx_pt(v[5], v[6])
+                cur_tokens.append(f"A{fmt(rx)} {fmt(ry)} {fmt(rot)} {large_arc} {sweep} {fmt(px)} {fmt(py)}")
                 cx, cy = v[5], v[6]
-            cur_pts.append((cx, cy))
+            cur_pts.append(tx_pt(cx, cy))
         else:
             i += 1
     flush()
@@ -534,10 +660,11 @@ def run_svgo(svg_file, config_file=None):
         print(f"Warning: svgo failed or unavailable ({exc}).")
 
 
-def get_layer_paths(img_path, name, color, trace_mode, min_area, precomputed_mask, svgo_flatten_cfg, lookup, used_counts):
+def get_layer_paths(img_path, name, color, trace_mode, min_area, precomputed_mask, lookup, used_counts):
     """
-    Vectorizes a layer with potrace or autotrace, normalizes coordinates to 7200x4861
-    with svgo, splits disconnected subpaths, and assigns semantic IDs.
+    Vectorizes a layer with potrace or autotrace, flattens parent <g> transforms
+    directly into 7200x4861 pixel space, splits disconnected subpaths, and assigns
+    semantic IDs.
     """
     print(f"Processing {name} layer (mode={trace_mode}, filtering components < {min_area}px)...")
 
@@ -560,22 +687,38 @@ def get_layer_paths(img_path, name, color, trace_mode, min_area, precomputed_mas
 
     if trace_mode == "centerline":
         subprocess.run(
-            ["autotrace", "-centerline", "-color-count", "2", "-output-format", "svg", "-output-file", svg_path, bmp_path],
+            [
+                "autotrace", "-centerline", "-color-count", "2",
+                "-error-threshold", "0.8", "-filter-iterations", "2", "-line-threshold", "0.4",
+                "-output-format", "svg", "-output-file", svg_path, bmp_path,
+            ],
             check=True,
         )
     else:
-        subprocess.run(["potrace", "-s", "-o", svg_path, bmp_path], check=True)
-
-    run_svgo(svg_path, svgo_flatten_cfg)
+        subprocess.run(
+            ["potrace", "-s", "-O", "0.08", "-a", "1.0", "-u", "20", "-o", svg_path, bmp_path],
+            check=True,
+        )
 
     tree = ET.parse(svg_path)
     root = tree.getroot()
+    parent_map = {child: parent for parent in root.iter() for child in parent}
 
     raw_subpaths = []
     for el in root.findall(".//{http://www.w3.org/2000/svg}path"):
         d_str = el.attrib.get("d", "")
-        if d_str.strip():
-            raw_subpaths.extend(parse_subpaths(d_str))
+        if not d_str.strip():
+            continue
+        ancestors = []
+        node = el
+        while node is not None:
+            t_attr = node.attrib.get("transform", "")
+            if t_attr:
+                ancestors.append(t_attr)
+            node = parent_map.get(node)
+        combined_transform = " ".join(reversed(ancestors))
+        tx, ty, sx, sy = parse_transform_attr(combined_transform)
+        raw_subpaths.extend(parse_subpaths(d_str, tx=tx, ty=ty, sx=sx, sy=sy))
 
     if os.path.exists(bmp_path):
         os.remove(bmp_path)
@@ -680,17 +823,6 @@ def generate_svg(input_xcf, output_svg_outline, output_svg_land_cover):
     os.makedirs(temp_dir, exist_ok=True)
     subprocess.run(["magick", input_xcf, os.path.join(temp_dir, "temp_layer_%d.png")], check=True)
 
-    svgo_flatten_cfg = os.path.join(temp_dir, "svgo.flatten.mjs")
-    with open(svgo_flatten_cfg, "w") as f:
-        f.write(
-            "export default {\n"
-            "  plugins: [{\n"
-            "    name: 'preset-default',\n"
-            "    params: { overrides: { mergePaths: false, cleanupIds: false } },\n"
-            "  }],\n"
-            "};\n"
-        )
-
     svgo_preserve_cfg = os.path.join(temp_dir, "svgo.preserve.mjs")
     with open(svgo_preserve_cfg, "w") as f:
         f.write(
@@ -729,52 +861,81 @@ def generate_svg(input_xcf, output_svg_outline, output_svg_land_cover):
 
     outline_layers = []
     land_cover_layers = []
+    raw_land_mask = None
     filled_land_mask = None
+    filled_land_outer_mask = None
+    raw_lakes_mask = None
     filled_lakes_mask = None
     inner_deep_sea_mask = None
 
-    for i in reversed(range(len(layer_names))):
-        name = layer_names[i].lower()
-        png_path = os.path.join(temp_dir, f"temp_layer_{i}.png")
+    extracted_layers = [
+        (i, layer_names[i].lower(), os.path.join(temp_dir, f"temp_layer_{i}.png"))
+        for i in reversed(range(len(layer_names)))
+    ]
 
-        if "inner_sea" in name or "brij_deep" in name:
-            raw_deep = extract_binary_mask(png_path, min_area=50)
-            if raw_deep is not None:
-                deep_mask = extract_deep_sea_mask(raw_deep)
-                if inner_deep_sea_mask is None:
-                    inner_deep_sea_mask = deep_mask
-                else:
-                    inner_deep_sea_mask = cv2.bitwise_or(inner_deep_sea_mask, deep_mask)
-            if os.path.exists(png_path):
-                os.remove(png_path)
-            continue
+    try:
+        # Phase 1: Build base land, lake, and deep-sea masks regardless of XCF stack order.
+        for _, name, png_path in extracted_layers:
+            if "inner_sea" in name or "brij_deep" in name:
+                raw_deep = extract_binary_mask(png_path, min_area=50)
+                if raw_deep is not None:
+                    deep_mask = extract_deep_sea_mask(raw_deep)
+                    if inner_deep_sea_mask is None:
+                        inner_deep_sea_mask = deep_mask
+                    else:
+                        inner_deep_sea_mask = cv2.bitwise_or(inner_deep_sea_mask, deep_mask)
+            elif "land" in name:
+                raw_land_mask = extract_binary_mask(png_path, min_area=25)
+                if raw_land_mask is not None:
+                    filled_land_mask, filled_land_outer_mask = fill_centerline_outlines(raw_land_mask, min_area=40)
+            elif "lakes" in name:
+                raw_lakes_mask = extract_binary_mask(png_path, min_area=50)
+                if raw_lakes_mask is not None:
+                    filled_lakes_mask, _ = fill_centerline_outlines(raw_lakes_mask, min_area=60)
 
-        config = next((special_layers_config[k] for k in special_layers_config if k in name), None)
-        if config:
+        k3 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+        lake_cutout = None
+        if filled_lakes_mask is not None:
+            lake_cutout = (
+                cv2.bitwise_or(filled_lakes_mask, cv2.dilate(raw_lakes_mask, k3))
+                if raw_lakes_mask is not None
+                else filled_lakes_mask
+            )
+
+        # Phase 2: Vectorize all layers with consistent land/lake clipping.
+        for _, name, png_path in extracted_layers:
+            if "inner_sea" in name or "brij_deep" in name:
+                continue
+
+            config = next((special_layers_config[k] for k in special_layers_config if k in name), None)
+            if not config:
+                continue
+
             color, trace_mode, layer_type = config
             precomputed_mask = None
 
             if trace_mode == "continent_shape":
-                raw_land = extract_binary_mask(png_path, min_area=50)
-                if raw_land is not None:
-                    filled_land_mask = fill_continent_outlines(raw_land)
-                    precomputed_mask = filled_land_mask
+                precomputed_mask = filled_land_mask
+                if precomputed_mask is None:
+                    continue
             elif trace_mode == "lake_shape":
-                raw_lakes = extract_binary_mask(png_path, min_area=50)
-                if raw_lakes is not None:
-                    filled_lakes_mask = fill_lake_outlines(raw_lakes)
-                    precomputed_mask = filled_lakes_mask
+                precomputed_mask = filled_lakes_mask
+                if precomputed_mask is None:
+                    continue
             elif "water" in name:
                 raw_water = extract_binary_mask(png_path, min_area=1)
                 if raw_water is not None:
-                    if filled_land_mask is not None:
+                    if filled_land_outer_mask is not None and filled_land_mask is not None and raw_land_mask is not None:
                         # Extract shallow coastal shelf contour from the ocean portion of water_extracted.png
-                        in_ocean = cv2.bitwise_and(raw_water, cv2.bitwise_not(filled_land_mask))
-                        combined_shelf = cv2.bitwise_or(filled_land_mask, in_ocean)
-                        filled_shelf_mask = fill_continent_outlines(combined_shelf, max_gap=95)
+                        in_ocean = cv2.bitwise_and(raw_water, cv2.bitwise_not(filled_land_outer_mask))
+                        k5 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+                        shelf_strokes = cv2.morphologyEx(cv2.bitwise_or(raw_land_mask, in_ocean), cv2.MORPH_CLOSE, k5)
+                        filled_shelf_mask, _ = fill_centerline_outlines(shelf_strokes, min_area=100)
+                        filled_shelf_mask = cv2.bitwise_or(filled_shelf_mask, filled_land_mask)
                         if inner_deep_sea_mask is not None:
                             deep_cutout = cv2.bitwise_and(inner_deep_sea_mask, cv2.bitwise_not(filled_land_mask))
                             filled_shelf_mask = cv2.bitwise_and(filled_shelf_mask, cv2.bitwise_not(deep_cutout))
+                        filled_shelf_mask = remove_small_artifacts(filled_shelf_mask, min_area=150)
                         shelf_layer = get_layer_paths(
                             png_path,
                             "coastal_shelf",
@@ -782,17 +943,30 @@ def generate_svg(input_xcf, output_svg_outline, output_svg_land_cover):
                             trace_mode="coastal_shelf_shape",
                             min_area=50,
                             precomputed_mask=filled_shelf_mask,
-                            svgo_flatten_cfg=svgo_flatten_cfg,
                             lookup=lookup,
                             used_counts=used_counts,
                         )
                         if shelf_layer:
                             outline_layers.append(shelf_layer)
-                        # Clip rivers strictly inside land mask
+                        # Clip rivers strictly inside centerline land mask
                         raw_water = cv2.bitwise_and(raw_water, filled_land_mask)
-                    if filled_lakes_mask is not None:
-                        raw_water = cv2.bitwise_and(raw_water, cv2.bitwise_not(filled_lakes_mask))
+                    if lake_cutout is not None:
+                        raw_water = cv2.bitwise_and(raw_water, cv2.bitwise_not(lake_cutout))
                     precomputed_mask = remove_small_artifacts(raw_water, min_area=50)
+            elif "borders" in name:
+                raw_borders = extract_binary_mask(png_path, min_area=50)
+                if raw_borders is None:
+                    continue
+                if filled_land_mask is not None:
+                    raw_borders = cv2.bitwise_and(raw_borders, filled_land_mask)
+                precomputed_mask = remove_small_artifacts(raw_borders, min_area=50)
+            elif layer_type == "land_cover":
+                raw_cover = extract_binary_mask(png_path, min_area=50)
+                if raw_cover is None:
+                    continue
+                if filled_land_mask is not None:
+                    raw_cover = cv2.bitwise_and(raw_cover, filled_land_mask)
+                precomputed_mask = remove_small_artifacts(raw_cover, min_area=50)
 
             layer_data = get_layer_paths(
                 png_path,
@@ -801,7 +975,6 @@ def generate_svg(input_xcf, output_svg_outline, output_svg_land_cover):
                 trace_mode=trace_mode,
                 min_area=50,
                 precomputed_mask=precomputed_mask,
-                svgo_flatten_cfg=svgo_flatten_cfg,
                 lookup=lookup,
                 used_counts=used_counts,
             )
@@ -810,9 +983,10 @@ def generate_svg(input_xcf, output_svg_outline, output_svg_land_cover):
                     outline_layers.append(layer_data)
                 else:
                     land_cover_layers.append(layer_data)
-
-        if os.path.exists(png_path):
-            os.remove(png_path)
+    finally:
+        for _, _, png_path in extracted_layers:
+            if os.path.exists(png_path):
+                os.remove(png_path)
 
     def layer_z_order(layer):
         lid = layer["id"]
