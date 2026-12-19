@@ -75,37 +75,37 @@
       ]
     },
     {
-      "description": "Cap Kotlin to <= 2.4.10 per Kobweb 0.25.1 COMPATIBILITY.md.",
+      "description": "Cap Kotlin to <= 2.5.0 per Kobweb 0.26.0 COMPATIBILITY.md.",
       "matchManagers": [
         "gradle"
       ],
       "matchPackageNames": [
         "/^org\\.jetbrains\\.kotlin[:.]/"
       ],
-      "allowedVersions": "(,2.4.10]"
+      "allowedVersions": "(,2.5.0]"
     },
     {
-      "description": "Cap Compose HTML to <= 1.11.1 per Kobweb 0.25.1 COMPATIBILITY.md.",
+      "description": "Cap Compose HTML to <= 1.13.0 per Kobweb 0.26.0 COMPATIBILITY.md.",
       "matchManagers": [
         "gradle"
       ],
       "matchPackageNames": [
         "/^org\\.jetbrains\\.compose[:.]/"
       ],
-      "allowedVersions": "(,1.11.1]"
+      "allowedVersions": "(,1.13.0]"
     },
     {
-      "description": "Cap Compose Runtime to <= 1.12.0 per Kobweb 0.25.1 COMPATIBILITY.md.",
+      "description": "Cap Compose Runtime to <= 1.13.1 per Kobweb 0.26.0 COMPATIBILITY.md.",
       "matchManagers": [
         "gradle"
       ],
       "matchPackageNames": [
         "/^androidx\\.compose\\.runtime[:.]/"
       ],
-      "allowedVersions": "(,1.12.0]"
+      "allowedVersions": "(,1.13.1]"
     },
     {
-      "description": "Cap Playwright to <= 1.61.0 to match Kobweb 0.25.1's :site:kobwebBrowserCacheId browser binary.",
+      "description": "Cap Playwright to <= 1.61.0 to match Kobweb 0.26.0's :site:kobwebBrowserCacheId browser binary.",
       "matchManagers": [
         "gradle"
       ],
