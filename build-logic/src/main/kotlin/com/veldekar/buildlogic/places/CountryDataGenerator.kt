@@ -36,12 +36,14 @@ class CountryDataGenerator {
         val serializedCountries = with(jsonReader) { leafletMap.toText() }
         val serializedCities = jsonReader.toLeafletCitiesJsonText(featureCollection)
         val serializedOverlays = jsonReader.toLeafletOverlaysJsonText(featureCollection)
+        val serializedPlaces = jsonReader.toLeafletPlacesJsonText(featureCollection)
         outputFile.parentFile?.mkdirs()
         outputFile.writeText(
             "L.CountrySelect = L.CountrySelect || {};\n" +
                 "L.CountrySelect.countries = $serializedCountries;\n" +
                 "L.CountrySelect.cities = $serializedCities;\n" +
-                "L.CountrySelect.overlays = $serializedOverlays;\n"
+                "L.CountrySelect.overlays = $serializedOverlays;\n" +
+                "L.CountrySelect.places = $serializedPlaces;\n"
         )
     }
 

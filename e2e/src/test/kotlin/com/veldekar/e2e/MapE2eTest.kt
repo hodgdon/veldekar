@@ -224,6 +224,12 @@ class MapE2eTest {
         page.navigate("${server.baseUrl}/map?freeburg=1")
         waitForMapReady(page)
         page.waitForSelector(".freeburg-modal-backdrop.open .freeburg-modal-body svg")
+
+        page.navigate("${server.baseUrl}/map?place=Gideon%20Forest")
+        waitForMapReady(page)
+        assertEquals("Gideon Forest", page.locator("#place-search-input").inputValue())
+        page.waitForSelector("#map .leaflet-overlay-pane path.leaflet-interactive:not(.freeburg-city-hotspot)")
+        assertThat(page).hasURL("${server.baseUrl}/map")
         recorder.assertNoErrors("urlQueryParametersConfigureMapState")
     }
 
@@ -299,6 +305,13 @@ class MapE2eTest {
             page.waitForSelector(".country-select-dropdown.show")
             page.locator(".country-select-dropdown .country-option").first().click()
 
+            val searchInput = page.locator("#place-search-input")
+            searchInput.fill("asil")
+            page.waitForSelector("#place-search-listbox.show")
+            page.locator("#place-search-listbox .place-search-option", hasText("Asil")).first().tap()
+            assertThat(page.locator("#place-search-listbox")).not().containsClass("show")
+            assertEquals("Asil", searchInput.inputValue())
+
             page.locator(".leaflet-control-zoom-in").click()
             page.locator(".leaflet-control-zoom-out").click()
             page.waitForTimeout(200.0)
@@ -358,6 +371,63 @@ class MapE2eTest {
         val mapClicks = (page.evaluate("() => window.__mapClickCount") as Number).toInt()
         assertEquals(0, mapClicks, "Country dropdown click leaked onto #map")
         recorder.assertNoErrors("countryHighlightFadesAndCleansUrlAndBlocksMapClick")
+    }
+
+    @Test
+    fun placeSearchFindsHighlightsAndIsolatesMapEvents() = openPage(browser) { page, recorder ->
+        page.navigate("${server.baseUrl}/map")
+        waitForMapReady(page)
+
+        val searchInput = page.locator("#place-search-input")
+        searchInput.fill("bondov")
+        page.waitForSelector("#place-search-listbox.show")
+        val bondovOptions = page.locator("#place-search-listbox .place-search-option", hasText("Bondōvriar"))
+        assertEquals(1, bondovOptions.count(), "Expected deduplicated Free City entry for Bondōvriar")
+        assertTrue(bondovOptions.first().innerText().contains("Free City"))
+
+        searchInput.press("ArrowDown")
+        searchInput.press("Enter")
+        assertThat(page.locator("#place-search-listbox")).not().containsClass("show")
+        assertEquals("Bondōvriar", searchInput.inputValue())
+        assertEquals("Bondōvriar", page.locator(".country-select-button span").innerText().trim())
+        page.waitForSelector("#map .leaflet-overlay-pane path.leaflet-interactive:not(.freeburg-city-hotspot)")
+
+        page.locator("button[aria-label='Clear search']").click()
+        assertEquals("", searchInput.inputValue())
+
+        page.evaluate(
+            """
+            () => {
+                window.__placeSearchMapClicks = 0;
+                document.getElementById('map').addEventListener('click', (e) => {
+                    if (!e.target.closest('.place-search-container')) {
+                        window.__placeSearchMapClicks += 1;
+                    }
+                });
+            }
+            """.trimIndent()
+        )
+        searchInput.fill("lake ennison")
+        page.waitForSelector("#place-search-listbox.show")
+        val ennisonOpt = page.locator("#place-search-listbox .place-search-option", hasText("L. Ennison"))
+        ennisonOpt.first().click()
+        assertEquals("L. Ennison", searchInput.inputValue())
+        page.waitForSelector("#map .leaflet-overlay-pane path.leaflet-interactive:not(.freeburg-city-hotspot)")
+        val mapClicks = (page.evaluate("() => window.__placeSearchMapClicks") as Number).toInt()
+        assertEquals(0, mapClicks, "Place search result click leaked onto #map")
+
+        searchInput.fill("sea of stars")
+        page.waitForSelector("#place-search-listbox.show")
+        val seaOpt = page.locator("#place-search-listbox .place-search-option", hasText("Sea of Stars"))
+        assertEquals(1, seaOpt.count())
+        assertTrue(seaOpt.first().innerText().contains("Ocean"))
+        seaOpt.first().click()
+        assertEquals("Sea of Stars", searchInput.inputValue())
+
+        searchInput.fill("zzzznotaplace")
+        page.waitForSelector("#place-search-listbox.show .place-search-empty")
+        assertThat(page.locator("#place-search-listbox .place-search-empty")).hasText("No matching places found")
+        recorder.assertNoErrors("placeSearchFindsHighlightsAndIsolatesMapEvents")
     }
 
     private fun hasText(text: String) =
