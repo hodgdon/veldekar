@@ -29,7 +29,7 @@ jobs:
       - name: Check upstream COMPATIBILITY.md for updates
         env:
           GH_TOKEN: ${{ github.token }}
-          BASELINE_SHA: 'fccf8bbabb9aa79a38c4cb5b18712f7d9892d4b6'
+          BASELINE_SHA: '9a9c79764246aa8e5e7bdb94fef0251d74259df7'
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
