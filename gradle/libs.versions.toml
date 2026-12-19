@@ -12,7 +12,7 @@ jsoup = "1.24.1"
 kobweb = "0.25.1"
 kobweb-cli = "0.9.23" # renovate: datasource=github-releases depName=varabyte/kobweb-cli
 kotlin = "2.4.10"
-kotlinpoet = "2.4.0"
+kotlinpoet = "2.5.0"
 kotlinx-datetime = "0.9.0"
 kotlinx-serialization = "1.13.0"
 leaflet = "2.0.0-beta.6" # renovate: datasource=npm depName=leaflet
