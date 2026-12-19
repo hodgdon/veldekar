@@ -234,7 +234,11 @@ private fun preloadResource(href: String, asType: String, crossOrigin: String? =
 
 private fun loadLeafletAndInitializeMap() {
     // Check if Leaflet and CountrySelect data/plugin are already loaded
-    if (js("Boolean(typeof window.L !== 'undefined' && window.L.CountrySelect && window.L.CountrySelect.overlays)") as Boolean) {
+    val isLeafletReady = js(
+        "Boolean(typeof window.L !== 'undefined' && window.L.CountrySelect " +
+            "&& window.L.CountrySelect.overlays && window.L.CountrySelect.places)"
+    ) as Boolean
+    if (isLeafletReady) {
         initializeMap()
         return
     }
@@ -491,7 +495,15 @@ private fun initializeMap() {
             });
             params.forEach(function(val, key) {
                 var normKey = normalizeLayerKey(key);
-                if (normKey === 'country' || normKey === 'city' || normKey === 'enable' || normKey === 'disable') {
+                if (
+                    normKey === 'country' ||
+                    normKey === 'city' ||
+                    normKey === 'place' ||
+                    normKey === 'q' ||
+                    normKey === 'search' ||
+                    normKey === 'enable' ||
+                    normKey === 'disable'
+                ) {
                     return;
                 }
                 var slug = resolveLayerSlug(key);
@@ -564,6 +576,8 @@ private fun initializeMap() {
         var freeburgSvgLoading = false;
         var onFreeburgKeyDown = null;
         var onCountryDropdownClick = null;
+        var onPlaceSearchClick = null;
+        var onPlaceSearchKeyDown = null;
 
         function ensureFreeburgModal() {
             if (freeburgModalBackdrop) {
@@ -837,19 +851,139 @@ private fun initializeMap() {
             }
         })();
 
-        var select = new L.CountrySelect({});
-        select.addTo(map);
+        var PLACE_CATEGORY_ORDER = {
+            country: 0,
+            free_city: 1,
+            capital: 2,
+            city: 3,
+            terrain: 4,
+            island: 5,
+            lake: 6,
+            river: 7,
+            ocean: 8
+        };
+
+        function resolveIconUrl(iconPath) {
+            return iconPath.startsWith('/') ? basePath + iconPath : iconPath;
+        }
+
+        function normalizeSearch(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/['’]/g, '')
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim();
+        }
+
+        var indexedPlaces = (Array.isArray(L.CountrySelect && L.CountrySelect.places) ? L.CountrySelect.places : []).map(function(place) {
+            var normName = normalizeSearch(place.name);
+            var normSubtitle = normalizeSearch(place.subtitle);
+            var normCountry = normalizeSearch(place.country || '');
+            var normCategory = normalizeSearch((place.category || '').replace(/_/g, ' '));
+            var rawAliases = Array.isArray(place.searchTerms) ? place.searchTerms : [];
+            var normAliases = rawAliases.map(normalizeSearch).filter(Boolean);
+            var allParts = [normName, normSubtitle, normCountry, normCategory].concat(normAliases).filter(Boolean);
+            return {
+                place: place,
+                normName: normName,
+                nameWords: normName ? normName.split(' ') : [],
+                normSubtitle: normSubtitle,
+                normAliases: normAliases,
+                allText: allParts.join(' '),
+                catOrder: Object.prototype.hasOwnProperty.call(PLACE_CATEGORY_ORDER, place.category)
+                    ? PLACE_CATEGORY_ORDER[place.category]
+                    : 99
+            };
+        });
+
+        function searchIndexedPlaces(rawQuery) {
+            var normQuery = normalizeSearch(rawQuery);
+            if (!normQuery) {
+                return [];
+            }
+            var tokens = normQuery.split(' ').filter(Boolean);
+            var matches = [];
+            for (var i = 0; i < indexedPlaces.length; i++) {
+                var entry = indexedPlaces[i];
+                var allMatched = true;
+                for (var t = 0; t < tokens.length; t++) {
+                    if (entry.allText.indexOf(tokens[t]) === -1) {
+                        allMatched = false;
+                        break;
+                    }
+                }
+                if (!allMatched) {
+                    continue;
+                }
+                var score = 6;
+                var nameOrAliasText = [entry.normName].concat(entry.normAliases).filter(Boolean).join(' ');
+                var allInNameOrAlias = tokens.every(function(tok) {
+                    return nameOrAliasText.indexOf(tok) !== -1;
+                });
+                if (entry.normName === normQuery) {
+                    score = 0;
+                } else if (entry.normAliases.indexOf(normQuery) !== -1) {
+                    score = 1;
+                } else if (entry.normName.indexOf(normQuery) === 0) {
+                    score = 2;
+                } else if (entry.nameWords.some(function(w) { return w.indexOf(normQuery) === 0; })) {
+                    score = 3;
+                } else if (allInNameOrAlias) {
+                    score = 4;
+                } else if (entry.normName.indexOf(normQuery) !== -1) {
+                    score = 5;
+                }
+                matches.push({ entry: entry, score: score });
+            }
+            matches.sort(function(a, b) {
+                if (a.score !== b.score) return a.score - b.score;
+                if (a.entry.catOrder !== b.entry.catOrder) return a.entry.catOrder - b.entry.catOrder;
+                return a.entry.place.name.localeCompare(b.entry.place.name);
+            });
+            return matches.map(function(m) { return m.entry.place; });
+        }
+
+        function findPlaceForQuery(rawQuery) {
+            var normQuery = normalizeSearch(rawQuery);
+            if (!normQuery) return null;
+            var exact = indexedPlaces.find(function(entry) {
+                return entry.normName === normQuery;
+            });
+            if (exact) return exact.place;
+            var aliasMatch = indexedPlaces.find(function(entry) {
+                return entry.normAliases.indexOf(normQuery) !== -1;
+            });
+            if (aliasMatch) return aliasMatch.place;
+            return null;
+        }
 
         var highlightFadeTimeout = null;
         var highlightClearTimeout = null;
-        var activeCityMarker = null;
+        var activePlaceMarkers = [];
         var resetDropdownCallback = null;
+        var setCountryDropdownDisplay = null;
+        var closeCountryDropdownCallback = null;
+        var closePlaceSearchDropdownCallback = null;
+        var setPlaceSearchInputCallback = null;
+
+        function clearActivePlaceMarkers() {
+            while (activePlaceMarkers.length > 0) {
+                map.removeLayer(activePlaceMarkers.pop());
+            }
+        }
 
         function clearUrlLocationParams() {
             var url = new URL(window.location.href);
-            if (url.searchParams.has('country') || url.searchParams.has('city')) {
-                url.searchParams.delete('country');
-                url.searchParams.delete('city');
+            var paramsToDelete = ['country', 'city', 'place', 'q', 'search'];
+            var changed = false;
+            paramsToDelete.forEach(function(param) {
+                if (url.searchParams.has(param)) {
+                    url.searchParams.delete(param);
+                    changed = true;
+                }
+            });
+            if (changed) {
                 var remaining = url.searchParams.toString();
                 var cleanUrl = url.pathname + (remaining ? '?' + remaining : '') + url.hash;
                 window.history.replaceState({}, '', cleanUrl);
@@ -869,14 +1003,11 @@ private fun initializeMap() {
 
         function clearActiveHighlights() {
             cancelHighlightTimers();
-            if (select.previousCountry != null) {
+            if (select && select.previousCountry != null) {
                 map.removeLayer(select.previousCountry);
                 select.previousCountry = null;
             }
-            if (activeCityMarker != null) {
-                map.removeLayer(activeCityMarker);
-                activeCityMarker = null;
-            }
+            clearActivePlaceMarkers();
             if (resetDropdownCallback) {
                 resetDropdownCallback();
             }
@@ -886,12 +1017,12 @@ private fun initializeMap() {
         function scheduleClearHighlight() {
             cancelHighlightTimers();
             highlightFadeTimeout = setTimeout(function() {
-                if (select.previousCountry != null) {
+                if (select && select.previousCountry != null) {
                     select.previousCountry.setStyle({ opacity: 0, fillOpacity: 0 });
                 }
-                if (activeCityMarker != null) {
-                    activeCityMarker.setStyle({ opacity: 0, fillOpacity: 0 });
-                }
+                activePlaceMarkers.forEach(function(marker) {
+                    marker.setStyle({ opacity: 0, fillOpacity: 0 });
+                });
                 highlightFadeTimeout = null;
             }, 2500);
             highlightClearTimeout = setTimeout(function() {
@@ -899,16 +1030,363 @@ private fun initializeMap() {
             }, 3000);
         }
 
+        function selectPlace(place) {
+            if (!place) return;
+            cancelHighlightTimers();
+            if (select && select.previousCountry != null) {
+                map.removeLayer(select.previousCountry);
+                select.previousCountry = null;
+            }
+            clearActivePlaceMarkers();
+
+            var countriesMap = L.CountrySelect && L.CountrySelect.countries ? L.CountrySelect.countries : null;
+            if (place.category === 'country') {
+                var countryKey = place.country || place.name;
+                var countryFeature = countriesMap ? countriesMap[countryKey] : null;
+                if (countryFeature) {
+                    var countryLayer = new L.GeoJSON(countryFeature);
+                    select.previousCountry = countryLayer;
+                    map.addLayer(countryLayer);
+                    if (setCountryDropdownDisplay) {
+                        setCountryDropdownDisplay(countryKey);
+                    }
+                    map.fitBounds(countryLayer.getBounds(), { maxZoom: 0 });
+                    scheduleClearHighlight();
+                }
+                return;
+            }
+
+            if (place.category === 'free_city') {
+                var freeCityKey = place.country || place.name;
+                var freeCityFeature = countriesMap ? countriesMap[freeCityKey] : null;
+                if (freeCityFeature) {
+                    var freeCityLayer = new L.GeoJSON(freeCityFeature);
+                    select.previousCountry = freeCityLayer;
+                    map.addLayer(freeCityLayer);
+                    if (setCountryDropdownDisplay) {
+                        setCountryDropdownDisplay(freeCityKey);
+                    }
+                } else if (resetDropdownCallback) {
+                    resetDropdownCallback();
+                }
+                map.setView([place.y, place.x], 1);
+                scheduleClearHighlight();
+                return;
+            }
+
+            if (resetDropdownCallback) {
+                resetDropdownCallback();
+            }
+
+            if (Array.isArray(place.points) && place.points.length > 1 && Array.isArray(place.bounds)) {
+                place.points.forEach(function(pt) {
+                    var marker = new L.CircleMarker([pt.y, pt.x], {
+                        radius: 24,
+                        color: '#3388ff',
+                        weight: 3,
+                        fillColor: '#3388ff',
+                        fillOpacity: 0.25
+                    }).addTo(map);
+                    activePlaceMarkers.push(marker);
+                });
+                map.fitBounds(
+                    [[place.bounds[1], place.bounds[0]], [place.bounds[3], place.bounds[2]]],
+                    { maxZoom: 0, padding: [80, 80] }
+                );
+                scheduleClearHighlight();
+                return;
+            }
+
+            var isSettlement = place.category === 'capital' || place.category === 'city';
+            var isOcean = place.category === 'ocean';
+            var radius = isSettlement ? 18 : (isOcean ? 34 : 24);
+            var targetZoom = isSettlement ? 1 : (isOcean ? -1 : 0);
+            var singleMarker = new L.CircleMarker([place.y, place.x], {
+                radius: radius,
+                color: '#3388ff',
+                weight: 3,
+                fillColor: '#3388ff',
+                fillOpacity: 0.25
+            }).addTo(map);
+            activePlaceMarkers.push(singleMarker);
+            map.setView([place.y, place.x], targetZoom);
+            scheduleClearHighlight();
+        }
+
+        function createPlaceIconElement(place) {
+            if ((place.category === 'country' || place.category === 'free_city') && place.flag) {
+                var flagDiv = document.createElement('div');
+                flagDiv.className = 'country-option-flag';
+                flagDiv.style.backgroundImage = 'url(' + resolveIconUrl(place.flag) + ')';
+                return flagDiv;
+            }
+            var badge = document.createElement('span');
+            badge.className = 'place-search-badge';
+            badge.setAttribute('aria-hidden', 'true');
+            if (place.category === 'capital') {
+                badge.textContent = '★';
+                badge.style.color = '#b45309';
+                badge.style.fontSize = '15px';
+            } else if (place.category === 'city') {
+                badge.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none">' +
+                    '<circle cx="10" cy="10" r="7" fill="#f4ebd0" stroke="#1f1f1f" stroke-width="2"/>' +
+                    '<circle cx="10" cy="10" r="2.5" fill="#1f1f1f"/></svg>';
+            } else if (place.category === 'ocean' || place.category === 'lake' || place.category === 'river') {
+                badge.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none">' +
+                    '<path d="M2 7c2.5-2.5 5.5 2.5 8 0s5.5 2.5 8 0M2 13c2.5-2.5 5.5 2.5 8 0s5.5 2.5 8 0" ' +
+                    'stroke="#1b4980" stroke-width="2" stroke-linecap="round"/></svg>';
+            } else {
+                badge.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none">' +
+                    '<path d="M2 16L8 5l3.5 6 2-3L18 16H2z" fill="#e7d7b8" stroke="#3b2f20" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+            }
+            return badge;
+        }
+
+        // Create PlaceSearchControl before CountrySelect so topright order is: Search -> Country -> Close
+        var searchContainer = null;
+        class PlaceSearchControl extends L.Control {
+            static defaultOptions = { position: 'topright' };
+            onAdd() {
+                var wrapper = L.DomUtil.create('div', 'leaflet-control-place-search');
+                searchContainer = L.DomUtil.create('div', 'place-search-container', wrapper);
+
+                var inputWrap = L.DomUtil.create('div', 'place-search-input-wrap', searchContainer);
+                var searchIcon = document.createElement('span');
+                searchIcon.className = 'place-search-icon';
+                searchIcon.setAttribute('aria-hidden', 'true');
+                searchIcon.innerHTML = '<svg viewBox="0 0 20 20" width="14" height="14" fill="none">' +
+                    '<circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2"/>' +
+                    '<path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+                inputWrap.appendChild(searchIcon);
+
+                var input = document.createElement('input');
+                input.type = 'text';
+                input.id = 'place-search-input';
+                input.className = 'place-search-input';
+                input.placeholder = 'Search places…';
+                input.autocomplete = 'off';
+                input.spellcheck = false;
+                input.setAttribute('role', 'combobox');
+                input.setAttribute('aria-label', 'Search places');
+                input.setAttribute('aria-expanded', 'false');
+                input.setAttribute('aria-autocomplete', 'list');
+                input.setAttribute('aria-controls', 'place-search-listbox');
+                inputWrap.appendChild(input);
+
+                var clearBtn = document.createElement('button');
+                clearBtn.type = 'button';
+                clearBtn.className = 'place-search-clear';
+                clearBtn.setAttribute('aria-label', 'Clear search');
+                clearBtn.textContent = '✕';
+                clearBtn.style.display = 'none';
+                inputWrap.appendChild(clearBtn);
+
+                var listbox = document.createElement('div');
+                listbox.id = 'place-search-listbox';
+                listbox.className = 'place-search-dropdown';
+                listbox.setAttribute('role', 'listbox');
+                listbox.setAttribute('aria-label', 'Matching places');
+                searchContainer.appendChild(listbox);
+
+                var currentMatches = [];
+                var activeIndex = -1;
+
+                function syncClearVisibility() {
+                    clearBtn.style.display = input.value.length > 0 ? 'flex' : 'none';
+                }
+
+                function closeDropdown() {
+                    listbox.classList.remove('show');
+                    input.setAttribute('aria-expanded', 'false');
+                    input.removeAttribute('aria-activedescendant');
+                    activeIndex = -1;
+                }
+
+                function updateActiveOption(newIndex) {
+                    var options = listbox.querySelectorAll('.place-search-option');
+                    options.forEach(function(opt) {
+                        opt.classList.remove('active');
+                        opt.setAttribute('aria-selected', 'false');
+                    });
+                    if (newIndex >= 0 && newIndex < options.length) {
+                        activeIndex = newIndex;
+                        var activeOpt = options[newIndex];
+                        activeOpt.classList.add('active');
+                        activeOpt.setAttribute('aria-selected', 'true');
+                        input.setAttribute('aria-activedescendant', activeOpt.id);
+                        if (activeOpt.scrollIntoView) {
+                            activeOpt.scrollIntoView({ block: 'nearest' });
+                        }
+                    } else {
+                        activeIndex = -1;
+                        input.removeAttribute('aria-activedescendant');
+                    }
+                }
+
+                function choosePlace(place) {
+                    input.value = place.name;
+                    syncClearVisibility();
+                    closeDropdown();
+                    selectPlace(place);
+                }
+
+                function renderResults() {
+                    var query = input.value.trim();
+                    listbox.innerHTML = '';
+                    activeIndex = -1;
+                    input.removeAttribute('aria-activedescendant');
+                    if (!query) {
+                        currentMatches = [];
+                        closeDropdown();
+                        return;
+                    }
+                    if (closeCountryDropdownCallback) {
+                        closeCountryDropdownCallback();
+                    }
+                    currentMatches = searchIndexedPlaces(query);
+                    if (currentMatches.length === 0) {
+                        var emptyDiv = document.createElement('div');
+                        emptyDiv.className = 'place-search-empty';
+                        emptyDiv.textContent = 'No matching places found';
+                        listbox.appendChild(emptyDiv);
+                    } else {
+                        currentMatches.forEach(function(place, idx) {
+                            var opt = document.createElement('div');
+                            opt.className = 'place-search-option';
+                            opt.id = 'place-search-option-' + idx;
+                            opt.setAttribute('role', 'option');
+                            opt.setAttribute('aria-selected', 'false');
+
+                            opt.appendChild(createPlaceIconElement(place));
+
+                            var textWrap = document.createElement('div');
+                            textWrap.className = 'place-search-option-text';
+                            var nameEl = document.createElement('div');
+                            nameEl.className = 'place-search-option-name';
+                            nameEl.textContent = place.name;
+                            var subEl = document.createElement('div');
+                            subEl.className = 'place-search-option-subtitle';
+                            subEl.textContent = place.subtitle;
+                            textWrap.appendChild(nameEl);
+                            textWrap.appendChild(subEl);
+                            opt.appendChild(textWrap);
+
+                            opt.addEventListener('click', function(e) {
+                                e.stopPropagation();
+                                choosePlace(place);
+                            });
+                            listbox.appendChild(opt);
+                        });
+                    }
+                    listbox.classList.add('show');
+                    input.setAttribute('aria-expanded', 'true');
+                }
+
+                closePlaceSearchDropdownCallback = closeDropdown;
+                setPlaceSearchInputCallback = function(value) {
+                    input.value = value || '';
+                    syncClearVisibility();
+                };
+
+                input.addEventListener('input', function() {
+                    syncClearVisibility();
+                    renderResults();
+                });
+
+                input.addEventListener('focus', function() {
+                    if (closeCountryDropdownCallback) {
+                        closeCountryDropdownCallback();
+                    }
+                    if (input.value.trim().length > 0 && !listbox.classList.contains('show')) {
+                        renderResults();
+                    }
+                });
+
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        if (!listbox.classList.contains('show') && input.value.trim().length > 0) {
+                            renderResults();
+                        }
+                        if (currentMatches.length > 0) {
+                            updateActiveOption((activeIndex + 1) % currentMatches.length);
+                        }
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        if (currentMatches.length > 0) {
+                            var nextIdx = activeIndex <= 0 ? currentMatches.length - 1 : activeIndex - 1;
+                            updateActiveOption(nextIdx);
+                        }
+                    } else if (e.key === 'Enter') {
+                        if (currentMatches.length > 0) {
+                            e.preventDefault();
+                            var pickIdx = activeIndex >= 0 ? activeIndex : 0;
+                            choosePlace(currentMatches[pickIdx]);
+                        }
+                    } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        if (listbox.classList.contains('show')) {
+                            closeDropdown();
+                        } else {
+                            input.value = '';
+                            syncClearVisibility();
+                            currentMatches = [];
+                            input.blur();
+                        }
+                    }
+                });
+
+                clearBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    input.value = '';
+                    syncClearVisibility();
+                    currentMatches = [];
+                    closeDropdown();
+                    input.focus();
+                });
+
+                L.DomEvent.disableClickPropagation(wrapper);
+                ['wheel', 'keydown', 'keyup', 'dblclick'].forEach(function(evtName) {
+                    wrapper.addEventListener(evtName, function(e) {
+                        e.stopPropagation();
+                    }, false);
+                });
+
+                onPlaceSearchClick = function(e) {
+                    if (!wrapper.contains(e.target)) {
+                        closeDropdown();
+                    }
+                };
+                document.addEventListener('click', onPlaceSearchClick);
+
+                onPlaceSearchKeyDown = function(e) {
+                    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+                    if (freeburgModalBackdrop && freeburgModalBackdrop.classList.contains('open')) return;
+                    var target = e.target;
+                    var tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+                    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) {
+                        return;
+                    }
+                    e.preventDefault();
+                    input.focus();
+                };
+                document.addEventListener('keydown', onPlaceSearchKeyDown);
+
+                return wrapper;
+            }
+        }
+        new PlaceSearchControl({ position: 'topright' }).addTo(map);
+
+        var select = new L.CountrySelect({});
+        select.addTo(map);
+
         select.on('change', function(e){
             if (e.feature === undefined){
                 clearActiveHighlights();
                 return;
             }
             cancelHighlightTimers();
-            if (activeCityMarker != null) {
-                map.removeLayer(activeCityMarker);
-                activeCityMarker = null;
-            }
+            clearActivePlaceMarkers();
             var country = new L.GeoJSON(e.feature);
             if (this.previousCountry != null){
                 map.removeLayer(this.previousCountry);
@@ -1071,6 +1549,172 @@ private fun initializeMap() {
             const style = document.createElement('style');
             style.id = 'country-select-style';
             style.textContent = `
+                .leaflet-control-place-search {
+                    z-index: 950 !important;
+                }
+
+                .leaflet-top:has(.place-search-dropdown.show) {
+                    z-index: 1002;
+                }
+
+                .place-search-container {
+                    position: relative;
+                    display: inline-block;
+                    background: white;
+                    border: 1px solid #999;
+                    border-radius: 4px;
+                    color: #333;
+                    box-sizing: border-box;
+                    max-width: calc(100vw - 84px);
+                    color-scheme: light;
+                }
+
+                .place-search-input-wrap {
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 0 6px 0 9px;
+                    min-height: 36px;
+                    box-sizing: border-box;
+                }
+
+                .place-search-icon {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: #666;
+                    flex-shrink: 0;
+                    pointer-events: none;
+                }
+
+                .place-search-input {
+                    flex: 1;
+                    min-width: 0;
+                    border: none;
+                    outline: none;
+                    background: transparent;
+                    color: #222;
+                    font-size: 14px;
+                    padding: 6px 0;
+                    font-family: inherit;
+                }
+
+                .place-search-input::placeholder {
+                    color: #777;
+                }
+
+                .place-search-clear {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border: none;
+                    background: transparent;
+                    color: #666;
+                    cursor: pointer;
+                    font-size: 13px;
+                    line-height: 1;
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 3px;
+                    padding: 0;
+                    flex-shrink: 0;
+                }
+
+                .place-search-clear:hover,
+                .place-search-clear:focus {
+                    background-color: #f0f0f0;
+                    color: #111;
+                }
+
+                .place-search-dropdown {
+                    position: absolute;
+                    top: calc(100% + 2px);
+                    right: 0;
+                    min-width: 100%;
+                    width: max(100%, 268px);
+                    max-width: calc(100vw - 20px);
+                    max-height: min(380px, calc(100dvh - 70px));
+                    overflow-y: auto;
+                    background: white;
+                    border: 1px solid #999;
+                    border-radius: 4px;
+                    display: none;
+                    z-index: 1001;
+                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+                    color: #333;
+                    color-scheme: light;
+                    box-sizing: border-box;
+                }
+
+                .place-search-dropdown.show {
+                    display: block;
+                }
+
+                .place-search-option {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 8px 12px;
+                    cursor: pointer;
+                    border-bottom: 1px solid #eee;
+                }
+
+                .place-search-option:last-child {
+                    border-bottom: none;
+                }
+
+                .place-search-option:hover,
+                .place-search-option.active {
+                    background-color: #e3f2fd;
+                }
+
+                .place-search-badge {
+                    width: 26px;
+                    height: 18px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    line-height: 1;
+                }
+
+                .place-search-option-text {
+                    flex: 1;
+                    min-width: 0;
+                }
+
+                .place-search-option-name {
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: #1f1f1f;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+
+                .place-search-option-subtitle {
+                    font-size: 12px;
+                    color: #666;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+
+                .place-search-empty {
+                    padding: 10px 12px;
+                    font-size: 13px;
+                    color: #666;
+                }
+
+                @media (max-width: 767px), (pointer: coarse) {
+                    .place-search-input-wrap {
+                        min-height: 40px;
+                    }
+                    .place-search-input {
+                        font-size: 16px;
+                    }
+                }
+
                 .country-select-container {
                     position: relative;
                     display: inline-block;
@@ -1079,6 +1723,8 @@ private fun initializeMap() {
                     border-radius: 4px;
                     cursor: pointer;
                     color: #333;
+                    box-sizing: border-box;
+                    max-width: calc(100vw - 84px);
                 }
 
                 .country-select-button {
@@ -1090,7 +1736,8 @@ private fun initializeMap() {
                     border: none;
                     cursor: pointer;
                     font-size: 14px;
-                    min-width: 150px;
+                    width: 100%;
+                    box-sizing: border-box;
                     color: #333;
                 }
                 
@@ -1119,7 +1766,7 @@ private fun initializeMap() {
                     border: 1px solid #999;
                     border-top: none;
                     border-radius: 0 0 4px 4px;
-                    max-height: max(300px, calc(100dvh - 65px));
+                    max-height: min(420px, calc(100dvh - 115px));
                     overflow-y: auto;
                     width: 100%;
                     display: none;
@@ -1220,10 +1867,6 @@ private fun initializeMap() {
                 }
             });
 
-            function resolveIconUrl(iconPath) {
-                return iconPath.startsWith('/') ? basePath + iconPath : iconPath;
-            }
-            
             // Populate dropdown from select options
             Array.from(countrySelect.options).forEach(function(option, index) {
                 if (index === 0) return; // Skip empty option
@@ -1274,12 +1917,43 @@ private fun initializeMap() {
                     el.classList.remove('selected');
                 });
             };
+
+            setCountryDropdownDisplay = function(countryName) {
+                const matchingOpt = Array.from(countrySelect.options).find(function(opt) {
+                    return opt.value === countryName;
+                });
+                if (!matchingOpt) {
+                    return;
+                }
+                countrySelect.value = matchingOpt.value;
+                nameSpan.textContent = matchingOpt.text;
+                if (matchingOpt.dataset.icon) {
+                    flagImg.style.backgroundImage = 'url(' + resolveIconUrl(matchingOpt.dataset.icon) + ')';
+                    flagImg.style.backgroundSize = 'contain';
+                    flagImg.style.backgroundRepeat = 'no-repeat';
+                    flagImg.style.backgroundPosition = 'left center';
+                }
+                Array.from(dropdown.querySelectorAll('.country-option')).forEach(function(el) {
+                    el.classList.toggle('selected', el.dataset.value === countryName);
+                });
+            };
+
+            closeCountryDropdownCallback = function() {
+                dropdown.classList.remove('show');
+            };
             
-            // Set dropdown width to match button and content
-            dropdown.style.width = maxWidth + 'px';
-            container.style.width = maxWidth + 'px';
+            // Sync width across search bar and country dropdown
+            const controlWidth = Math.max(maxWidth, 230);
+            dropdown.style.width = controlWidth + 'px';
+            container.style.width = controlWidth + 'px';
+            if (searchContainer) {
+                searchContainer.style.width = controlWidth + 'px';
+            }
             
             button.addEventListener('click', function() {
+                if (closePlaceSearchDropdownCallback) {
+                    closePlaceSearchDropdownCallback();
+                }
                 dropdown.classList.toggle('show');
             });
             
@@ -1325,27 +1999,40 @@ private fun initializeMap() {
 
             // Highlight city if specified via ?city= query parameter
             const cityParam = urlParams.get('city');
+            let matchedCity = false;
             if (cityParam && L.CountrySelect && L.CountrySelect.cities) {
                 const targetCityNormalized = normalizeParam(cityParam);
                 const matchingCityKey = Object.keys(L.CountrySelect.cities).find(function(cityName) {
                     return cityName === cityParam || normalizeParam(cityName) === targetCityNormalized;
                 });
                 if (matchingCityKey) {
+                    matchedCity = true;
                     const city = L.CountrySelect.cities[matchingCityKey];
-                    if (activeCityMarker != null) {
-                        map.removeLayer(activeCityMarker);
-                    }
-                    activeCityMarker = new L.CircleMarker([city.y, city.x], {
+                    clearActivePlaceMarkers();
+                    const cityMarker = new L.CircleMarker([city.y, city.x], {
                         radius: 18,
                         color: '#3388ff',
                         weight: 3,
                         fillColor: '#3388ff',
                         fillOpacity: 0.25
                     }).addTo(map);
+                    activePlaceMarkers.push(cityMarker);
                     if (!matchedCountry) {
                         map.setView([city.y, city.x], 1);
                     }
                     scheduleClearHighlight();
+                }
+            }
+
+            // Focus and highlight place if specified via ?place=, ?q=, or ?search=
+            const placeParam = urlParams.get('place') || urlParams.get('q') || urlParams.get('search');
+            if (!matchedCountry && !matchedCity && placeParam) {
+                const matchedPlace = findPlaceForQuery(placeParam);
+                if (matchedPlace) {
+                    if (setPlaceSearchInputCallback) {
+                        setPlaceSearchInputCallback(matchedPlace.name);
+                    }
+                    selectPlace(matchedPlace);
                 }
             }
         }
@@ -1362,6 +2049,14 @@ private fun initializeMap() {
             if (onCountryDropdownClick) {
                 document.removeEventListener('click', onCountryDropdownClick);
                 onCountryDropdownClick = null;
+            }
+            if (onPlaceSearchClick) {
+                document.removeEventListener('click', onPlaceSearchClick);
+                onPlaceSearchClick = null;
+            }
+            if (onPlaceSearchKeyDown) {
+                document.removeEventListener('keydown', onPlaceSearchKeyDown);
+                onPlaceSearchKeyDown = null;
             }
             if (freeburgTooltip) {
                 freeburgTooltip.remove();

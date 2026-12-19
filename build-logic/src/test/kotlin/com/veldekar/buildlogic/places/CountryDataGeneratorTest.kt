@@ -271,13 +271,20 @@ class CountryDataGeneratorTest {
             assertTrue(content.contains("L.CountrySelect.countries = {"))
             assertTrue(content.contains("L.CountrySelect.cities = {"))
             assertTrue(content.contains("L.CountrySelect.overlays = {}"))
+            assertTrue(content.contains("L.CountrySelect.places = ["))
             assertTrue(content.contains(""""Eblin":{"x":2200.0,"y":2300.0}"""))
             assertTrue(content.contains(""""flag":"/flags/Bondovriar.svg""""))
             assertTrue(content.contains(""""flag":"/flags/Asil.svg""""))
-            assertFalse(content.contains("capital"))
+            val countriesLine = content.lines().first { line -> line.startsWith("L.CountrySelect.countries = ") }
+            assertFalse(countriesLine.contains("capital"))
             assertFalse(content.contains("SomeCity"))
             assertFalse(content.contains("population"))
             assertFalse(content.contains("12345"))
+            val placesLine = content.lines().first { line -> line.startsWith("L.CountrySelect.places = ") }
+            assertTrue(placesLine.contains(""""name":"Eblin""""))
+            assertTrue(placesLine.contains(""""subtitle":"Capital • Asil""""))
+            assertTrue(placesLine.contains(""""name":"Dwarward""""))
+            assertTrue(placesLine.contains(""""subtitle":"City • Asil""""))
         } finally {
             geoJsonFile.delete()
             outputFile.delete()

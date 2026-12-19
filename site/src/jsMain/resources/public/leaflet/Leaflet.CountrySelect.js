@@ -1,6 +1,7 @@
 var countriesData = (L.CountrySelect && L.CountrySelect.countries) || {};
 var citiesData = (L.CountrySelect && L.CountrySelect.cities) || {};
 var overlaysData = (L.CountrySelect && L.CountrySelect.overlays) || {};
+var placesData = (L.CountrySelect && L.CountrySelect.places) || [];
 
 class CountrySelect extends L.Control {
 	static defaultOptions = {
@@ -53,3 +54,4 @@ L.CountrySelect = CountrySelect;
 L.CountrySelect.countries = countriesData;
 L.CountrySelect.cities = citiesData;
 L.CountrySelect.overlays = overlaysData;
+L.CountrySelect.places = placesData;
