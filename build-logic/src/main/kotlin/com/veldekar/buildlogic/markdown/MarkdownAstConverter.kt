@@ -248,8 +248,7 @@ object MarkdownAstConverter {
     }
 
     private fun encodeTableCell(cell: TableCell): JsonElement {
-        val first = cell.firstChild
-        if (first == null) return JsonPrimitive("")
+        val first = cell.firstChild ?: return JsonPrimitive("")
         if (first is Text && first.next == null) return JsonPrimitive(first.literal)
         return encodeInlines(first)
     }

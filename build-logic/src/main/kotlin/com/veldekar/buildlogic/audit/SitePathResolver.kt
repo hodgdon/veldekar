@@ -119,9 +119,8 @@ class SitePathResolver(
             val sb = StringBuilder("^")
             var index = 0
             while (index < pattern.length) {
-                val ch = pattern[index]
-                when {
-                    ch == '*' && index + 1 < pattern.length && pattern[index + 1] == '*' -> {
+                when (val ch = pattern[index]) {
+                    '*' if index + 1 < pattern.length && pattern[index + 1] == '*' -> {
                         if (index + 2 < pattern.length && pattern[index + 2] == '/') {
                             sb.append("(?:.*/)?")
                             index += 3
@@ -130,11 +129,11 @@ class SitePathResolver(
                             index += 2
                         }
                     }
-                    ch == '*' -> {
+                    '*' -> {
                         sb.append("[^/]*")
                         index++
                     }
-                    ch == '?' -> {
+                    '?' -> {
                         sb.append("[^/]")
                         index++
                     }

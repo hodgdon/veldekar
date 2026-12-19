@@ -63,8 +63,8 @@ private fun isDesktopBreakpoint(): Boolean = window.matchMedia("(min-width: 48re
 internal fun buildSpellImageMenuItems(spell: SpellData): List<ImageMenuItem> =
     buildList(1 + spell.additionalImages.size) {
         add(ImageMenuItem(label = "Full Sized Image", url = spell.image))
-        spell.additionalImages.forEach { additional ->
-            add(ImageMenuItem(label = additional.label, url = additional.url))
+        spell.additionalImages.forEach { (val label, val url) ->
+            add(ImageMenuItem(label = label, url = url))
         }
     }
 
@@ -135,10 +135,10 @@ fun SpellMetadata(spell: SpellData) {
                         if (damageExpanded) {
                             Surface(SpellPopupCardStyle.toModifier()) {
                                 SimpleGrid(numColumns(1), Modifier.gap(0.5.cssRem)) {
-                                    scaling.forEach { entry ->
+                                    scaling.forEach { (val level, val dice) ->
                                         Row(Modifier.gap(0.5.cssRem)) {
-                                            SpanText("${entry.level}:", Modifier.fontWeight(700))
-                                            SpanText(entry.dice)
+                                            SpanText("$level:", Modifier.fontWeight(700))
+                                            SpanText(dice)
                                         }
                                     }
                                 }

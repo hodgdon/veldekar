@@ -70,7 +70,6 @@ import com.varabyte.kobweb.silk.components.icons.CloseIcon
 import com.varabyte.kobweb.silk.components.text.SpanText
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.animation.Keyframes
-import com.varabyte.kobweb.silk.style.animation.toAnimation
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.selectors.hover
 import com.varabyte.kobweb.silk.style.toModifier
@@ -798,18 +797,18 @@ private fun ImageContextMenuBottomSheet(
             }
         }
 
-        items.forEach { item ->
-            val isCopied = copiedUrl == item.url
+        items.forEach { (val label, val url) ->
+            val isCopied = copiedUrl == url
             Div(ImageContextMenuSheetItemStyle.toModifier().toAttrs()) {
                 A(
-                    href = resolveImageHref(item.url),
+                    href = resolveImageHref(url),
                     attrs = ImageContextMenuSheetLinkStyle.toModifier().toAttrs {
                         attr("target", "_blank")
                         attr("rel", "noopener noreferrer")
                         onClick { onClose() }
                     }
                 ) {
-                    SpanText(item.label)
+                    SpanText(label)
                 }
 
                 Button(
@@ -817,10 +816,10 @@ private fun ImageContextMenuBottomSheet(
                         .then(if (isCopied) Modifier.color(primaryColor) else Modifier)
                         .toAttrs {
                             attr("type", "button")
-                            attr("aria-label", "Copy URL for ${item.label}")
+                            attr("aria-label", "Copy URL for $label")
                             onClick { event ->
                                 event.stopPropagation()
-                                onCopy(item.url)
+                                onCopy(url)
                             }
                         }
                 ) {
@@ -855,7 +854,7 @@ private fun resolveAbsoluteImageUrl(url: String): String {
 
 private fun copyImageUrlToClipboard(url: String, onSuccess: () -> Unit) {
     val clipboard = window.navigator.asDynamic().clipboard
-    if (clipboard != null && clipboard.writeText != null) {
+    if (clipboard?.writeText != null) {
         clipboard.writeText(url).then(
             { onSuccess() },
             {

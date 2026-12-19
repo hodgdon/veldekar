@@ -116,6 +116,7 @@ private fun collectAssetPaths(jsonLog: JsonLog): Set<String> =
         }
         val additionalImages = session.additionalImages.map { it.image }
         val veldekarDayImages = session.days.mapNotNull { day -> day.cardImage?.src }
+        @Suppress("CollectionConcatenationToBuildCollection")
         ogImages + sessionImages + additionalImages + veldekarDayImages
     }.toSet()
 

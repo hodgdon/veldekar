@@ -1,6 +1,7 @@
 package com.veldekar.buildlogic.calendar
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class VeldekarDateTest {
@@ -20,7 +21,7 @@ class VeldekarDateTest {
         val d1 = VeldekarDate(VeldekarDate.Season.NEWGROWTH, 10)
         val d2 = VeldekarDate(VeldekarDate.Season.NEWGROWTH, 10)
 
-        assertTrue(d1.compareTo(d2) == 0)
-        assertTrue(d1 == d2)
+        assertEquals(d1.compareTo(d2), 0)
+        assertEquals(d1, d2)
     }
 }

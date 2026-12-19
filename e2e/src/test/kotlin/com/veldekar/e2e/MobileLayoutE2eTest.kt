@@ -84,7 +84,7 @@ class MobileLayoutE2eTest {
             assertNoClippedScrollContainers(page, "/places mobile")
 
             val legend = page.locator("text=Capital city")
-            assertTrue(legend.isVisible(), "Expected Capital city legend to be visible on mobile")
+            assertTrue(legend.isVisible, "Expected Capital city legend to be visible on mobile")
             val legendBox = assertNotNull(legend.boundingBox())
             val listBox = assertNotNull(page.locator("main > div > div").first().boundingBox())
             assertTrue(
@@ -136,9 +136,9 @@ class MobileLayoutE2eTest {
             assertNoDocumentHorizontalOverflow(page, "/gods mobile")
             assertNoClippedScrollContainers(page, "/gods mobile")
 
-            assertTrue(page.locator("h2#good:has-text('😇')").isVisible())
-            assertTrue(page.locator("h2#evil:has-text('😈')").isVisible())
-            assertTrue(page.locator("h2#neutral:has-text('☯️')").isVisible())
+            assertTrue(page.locator("h2#good:has-text('😇')").isVisible)
+            assertTrue(page.locator("h2#evil:has-text('😈')").isVisible)
+            assertTrue(page.locator("h2#neutral:has-text('☯️')").isVisible)
 
             val allTextFits = page.evaluate(
                 """
@@ -162,9 +162,9 @@ class MobileLayoutE2eTest {
             val headers = page.locator("main > div > div > div:first-child > div").allTextContents().map { it.trim() }
             assertEquals(listOf("Name", "Title"), headers)
             assertEquals(1, page.locator("main div:text-is('Name')").count())
-            assertTrue(page.locator("h2#good:has-text('😇')").isVisible())
-            assertTrue(page.locator("h2#evil:has-text('😈')").isVisible())
-            assertTrue(page.locator("h2#neutral:has-text('☯️')").isVisible())
+            assertTrue(page.locator("h2#good:has-text('😇')").isVisible)
+            assertTrue(page.locator("h2#evil:has-text('😈')").isVisible)
+            assertTrue(page.locator("h2#neutral:has-text('☯️')").isVisible)
             assertNoDocumentHorizontalOverflow(page, "/gods desktop")
             recorder.assertNoErrors("godsDesktop")
         }
@@ -179,10 +179,10 @@ class MobileLayoutE2eTest {
             assertNoDocumentHorizontalOverflow(page, "/guilds mobile")
             assertNoClippedScrollContainers(page, "/guilds mobile")
 
-            assertTrue(page.locator("h2#magic-guilds:has-text('🔮')").isVisible())
-            assertTrue(page.locator("h2#fighter-guilds:has-text('⚔️')").isVisible())
-            assertTrue(page.locator("h2#thief-guilds:has-text('🗡️')").isVisible())
-            assertTrue(page.locator("h2#trade-guilds:has-text('⚖️')").isVisible())
+            assertTrue(page.locator("h2#magic-guilds:has-text('🔮')").isVisible)
+            assertTrue(page.locator("h2#fighter-guilds:has-text('⚔️')").isVisible)
+            assertTrue(page.locator("h2#thief-guilds:has-text('🗡️')").isVisible)
+            assertTrue(page.locator("h2#trade-guilds:has-text('⚖️')").isVisible)
             recorder.assertNoErrors("guildsMobile")
         }
 
@@ -199,7 +199,7 @@ class MobileLayoutE2eTest {
 
     @Test
     fun sessionHeatmapAndChartFitMobileViewportCleanly() {
-        listOf(320 to 568, 375 to 812).forEach { (width, height) ->
+        listOf(320 to 568, 375 to 812).forEach { [width, height] ->
             openPage(browser, PageOptions(width = width, height = height, hasTouch = true)) { page, recorder ->
                 page.navigate("${server.baseUrl}/session-heatmap")
                 page.locator("h1:has-text('Sessions per Season Heatmap')").waitFor()

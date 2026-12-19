@@ -191,10 +191,10 @@ object LoreDataGenerator {
         }
         return headquarters.split(",").map { rawSegment ->
             val segment = rawSegment.trim()
-            val href = when {
-                segment in lookup.freeCities -> "/map?country=${encodeUriComponent(segment)}"
-                segment in lookup.knownCities -> "/map?city=${encodeUriComponent(segment)}"
-                segment in lookup.knownCountries -> "/map?country=${encodeUriComponent(segment)}"
+            val href = when (segment) {
+                in lookup.freeCities -> "/map?country=${encodeUriComponent(segment)}"
+                in lookup.knownCities -> "/map?city=${encodeUriComponent(segment)}"
+                in lookup.knownCountries -> "/map?country=${encodeUriComponent(segment)}"
                 else -> null
             }
             segment to href

@@ -214,7 +214,7 @@ fun GodsPage() {
             Div { Text("Title") }
         }
 
-        groupedGods.forEach { (alignment, gods) ->
+        groupedGods.forEach { [alignment, gods] ->
             val icon = alignmentIcon(alignment)
             val accentColor = alignmentAccentColor(alignment, colorMode)
 
@@ -234,14 +234,14 @@ fun GodsPage() {
                 Text(alignment)
             }
 
-            gods.forEachIndexed { index, god ->
+            gods.forEachIndexed { index, (val name, val title) ->
                 val stripeModifier = if (index % 2 == 1) GodEvenRowStyle.toModifier() else GodOddRowStyle.toModifier()
                 Div(GodRowStyle.toModifier().then(stripeModifier).toAttrs()) {
                     Div(GodNameCellStyle.toAttrs()) {
-                        Text(god.name)
+                        Text(name)
                     }
                     Div(GodTitleCellStyle.toAttrs()) {
-                        Text(god.title)
+                        Text(title)
                     }
                 }
             }

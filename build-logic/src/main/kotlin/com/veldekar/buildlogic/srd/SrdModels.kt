@@ -150,7 +150,7 @@ data class SrdSpell(
 
 object SrdDamageListSerializer : JsonTransformingSerializer<List<SrdDamage>>(ListSerializer(SrdDamage.serializer())) {
     override fun transformDeserialize(element: JsonElement): JsonElement =
-        if (element !is JsonArray) JsonArray(listOf(element)) else element
+        element as? JsonArray ?: JsonArray(listOf(element))
 }
 
 @Serializable

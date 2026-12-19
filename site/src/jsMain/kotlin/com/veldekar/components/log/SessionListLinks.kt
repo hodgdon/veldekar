@@ -44,8 +44,8 @@ private fun shouldRenderAllImmediately(): Boolean =
 private fun buildSessionImageMenuItems(session: SessionData): List<ImageMenuItem> =
     buildList(1 + session.additionalImages.size) {
         add(ImageMenuItem(label = "Full Sized Image", url = session.ogImage))
-        session.additionalImages.forEach { additional ->
-            add(ImageMenuItem(label = additional.label, url = additional.url))
+        session.additionalImages.forEach { (val label, val url) ->
+            add(ImageMenuItem(label = label, url = url))
         }
     }
 
