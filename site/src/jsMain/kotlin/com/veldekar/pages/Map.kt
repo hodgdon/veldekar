@@ -34,54 +34,332 @@ fun MapPage() {
         style.textContent = """
             html, body { height: 100%; margin: 0; padding: 0; }
             #map { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; }
-            .leaflet-touch .leaflet-control-close-btn.leaflet-bar a,
-            .leaflet-control-close-btn.leaflet-bar a {
+            .leaflet-top.leaflet-left .leaflet-control-place-search {
+                z-index: 950;
+            }
+            .leaflet-top:has(.place-search-dropdown.show) {
+                z-index: 1002;
+            }
+            .place-search-container {
+                position: relative;
+                display: block;
+                box-sizing: border-box;
+                color-scheme: light;
+            }
+            .map-search-bar {
+                display: flex;
+                align-items: center;
+                height: 40px;
+                width: 348px;
+                max-width: calc(100vw - 76px);
+                background: rgba(253, 250, 243, 0.92);
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
+                border: 1px solid rgba(60, 48, 36, 0.18);
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+                box-sizing: border-box;
+                overflow: hidden;
+                color: #2c241b;
+            }
+            .map-home-link {
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                width: 30px;
-                height: 30px;
-                line-height: 1;
-                font-size: 15px;
-                font-weight: 700;
-                background-color: #fff;
-                color: #000;
+                gap: 5px;
+                height: 100%;
+                padding: 0 11px 0 10px;
+                border-right: 1px solid rgba(60, 48, 36, 0.15);
+                color: #2c241b;
                 text-decoration: none;
+                flex-shrink: 0;
+                box-sizing: border-box;
                 touch-action: manipulation;
-                transition: none;
+                transition: background-color 0.15s ease;
             }
-            .leaflet-touch .leaflet-control-close-btn.leaflet-bar a:hover,
-            .leaflet-touch .leaflet-control-close-btn.leaflet-bar a:focus,
-            .leaflet-touch .leaflet-control-close-btn.leaflet-bar a:active,
-            .leaflet-control-close-btn.leaflet-bar a:hover,
-            .leaflet-control-close-btn.leaflet-bar a:focus,
-            .leaflet-control-close-btn.leaflet-bar a:active {
-                background-color: #f4f4f4;
-                color: #000;
+            .map-home-link:hover,
+            .map-home-link:focus-visible,
+            .map-home-link:active {
+                background-color: rgba(60, 48, 36, 0.08);
+                color: #2c241b;
+                outline: none;
             }
-            @media (max-width: 767px), (pointer: coarse) {
-                .leaflet-touch .leaflet-control-close-btn.leaflet-bar a,
-                .leaflet-control-close-btn.leaflet-bar a {
-                    width: 44px;
-                    height: 44px;
-                    font-size: 18px;
+            .map-home-link:focus-visible {
+                box-shadow: inset 0 0 0 2px rgba(92, 61, 30, 0.45);
+            }
+            .map-home-emblem {
+                width: 18px;
+                height: 18px;
+                display: block;
+                flex-shrink: 0;
+                pointer-events: none;
+                user-select: none;
+                -webkit-user-drag: none;
+            }
+            .place-search-input-wrap {
+                display: flex;
+                align-items: center;
+                flex: 1;
+                min-width: 0;
+                height: 100%;
+                gap: 6px;
+                padding: 0 6px 0 10px;
+                box-sizing: border-box;
+            }
+            .place-search-icon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: rgba(60, 48, 36, 0.62);
+                flex-shrink: 0;
+                pointer-events: none;
+            }
+            .place-search-input {
+                flex: 1;
+                min-width: 0;
+                border: none;
+                outline: none;
+                background: transparent;
+                color: #2c241b;
+                font-size: 14px;
+                line-height: 1.2;
+                padding: 4px 0;
+                font-family: inherit;
+            }
+            .place-search-input::placeholder {
+                color: rgba(60, 48, 36, 0.6);
+            }
+            .place-search-chevron,
+            .place-search-clear {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: none;
+                background: transparent;
+                color: rgba(60, 48, 36, 0.62);
+                cursor: pointer;
+                width: 26px;
+                height: 26px;
+                border-radius: 5px;
+                padding: 0;
+                flex-shrink: 0;
+                touch-action: manipulation;
+                transition: background-color 0.15s ease, color 0.15s ease;
+            }
+            .place-search-chevron svg {
+                transition: transform 0.15s ease;
+            }
+            .place-search-chevron.open svg {
+                transform: rotate(180deg);
+            }
+            .place-search-chevron:hover,
+            .place-search-chevron:focus-visible,
+            .place-search-clear:hover,
+            .place-search-clear:focus-visible {
+                background-color: rgba(60, 48, 36, 0.08);
+                color: #2c241b;
+                outline: none;
+            }
+            .place-search-dropdown {
+                position: absolute;
+                top: calc(100% + 6px);
+                left: 0;
+                right: auto;
+                width: 100%;
+                max-width: calc(100vw - 20px);
+                max-height: min(400px, calc(100dvh - 72px));
+                overflow-y: auto;
+                background: rgba(253, 250, 243, 0.96);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                border: 1px solid rgba(60, 48, 36, 0.18);
+                border-radius: 8px;
+                display: none;
+                z-index: 1001;
+                box-shadow: 0 6px 20px rgba(36, 28, 18, 0.16);
+                color: #2c241b;
+                color-scheme: light;
+                box-sizing: border-box;
+            }
+            .place-search-dropdown.is-zero-state {
+                width: max(100%, 368px);
+                max-width: calc(100vw - 20px);
+            }
+            .place-search-dropdown.show {
+                display: block;
+            }
+            .place-search-section-header {
+                font-size: 10px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                color: rgba(60, 48, 36, 0.6);
+                padding: 9px 12px 5px;
+            }
+            .place-search-countries-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 2px;
+                padding: 2px 6px 6px;
+            }
+            @media (max-width: 340px) {
+                .place-search-countries-grid {
+                    grid-template-columns: minmax(0, 1fr);
                 }
             }
-            .leaflet-control-layers { color-scheme: light; }
-            .leaflet-control-layers-expanded {
+            .place-search-option {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 8px 12px;
+                cursor: pointer;
+                border-bottom: 1px solid rgba(60, 48, 36, 0.08);
+            }
+            .place-search-option:last-child {
+                border-bottom: none;
+            }
+            .place-search-option:hover,
+            .place-search-option.active {
+                background-color: rgba(60, 48, 36, 0.09);
+            }
+            .place-search-country-option {
+                padding: 7px 8px;
+                border-radius: 6px;
+                border-bottom: none;
+                gap: 8px;
+                min-width: 0;
+            }
+            .place-search-country-option .place-search-option-name {
+                font-size: 13px;
+            }
+            .country-option-flag {
+                width: 24px;
+                height: 17px;
+                background-size: contain;
+                background-repeat: no-repeat;
+                background-position: left center;
+                border-radius: 2px;
+                flex-shrink: 0;
+            }
+            .place-search-badge {
+                width: 24px;
+                height: 17px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+                line-height: 1;
+            }
+            .place-search-option-text {
+                flex: 1;
+                min-width: 0;
+            }
+            .place-search-option-name {
+                font-size: 14px;
+                font-weight: 500;
+                color: #2c241b;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .place-search-option-subtitle {
+                font-size: 12px;
+                color: rgba(60, 48, 36, 0.62);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .place-search-type-badge {
+                font-size: 11px;
+                font-weight: 600;
+                color: rgba(60, 48, 36, 0.7);
+                background: rgba(60, 48, 36, 0.07);
+                border: 1px solid rgba(60, 48, 36, 0.12);
+                padding: 2px 7px;
+                border-radius: 999px;
+                flex-shrink: 0;
+                white-space: nowrap;
+            }
+            .place-search-empty {
+                padding: 10px 12px;
+                font-size: 13px;
+                color: rgba(60, 48, 36, 0.62);
+            }
+            @media (max-width: 767px), (pointer: coarse) {
+                .place-search-input {
+                    font-size: 16px;
+                }
+            }
+            #map .leaflet-control-layers {
+                position: relative;
+                box-sizing: border-box;
+                background: rgba(253, 250, 243, 0.92);
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
+                border: 1px solid rgba(60, 48, 36, 0.18);
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+                color: #2c241b;
+                color-scheme: light;
+            }
+            #map .leaflet-control-layers-toggle {
+                width: 38px;
+                height: 38px;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%232c241b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='12 2 2 7 12 12 22 7 12 2'/%3E%3Cpolyline points='2 17 12 22 22 17'/%3E%3Cpolyline points='2 12 12 17 22 12'/%3E%3C/svg%3E");
+                background-size: 20px 20px;
+                background-position: center;
+                background-repeat: no-repeat;
+                border-radius: 7px;
+            }
+            #map .leaflet-control-layers-toggle:hover,
+            #map .leaflet-control-layers-toggle:focus-visible {
+                background-color: rgba(60, 48, 36, 0.08);
+            }
+            .layers-active-badge {
+                display: none;
+                position: absolute;
+                top: -5px;
+                right: -5px;
+                min-width: 18px;
+                height: 18px;
+                padding: 0 4px;
+                box-sizing: border-box;
+                border-radius: 999px;
+                background: #7c4a1e;
+                color: #fdfaf3;
+                font-size: 10px;
+                font-weight: 700;
+                line-height: 18px;
+                text-align: center;
+                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+                pointer-events: none;
+            }
+            .layers-active-badge.has-active {
+                display: block;
+            }
+            #map .leaflet-control-layers-expanded .layers-active-badge {
+                display: none;
+            }
+            #map .leaflet-control-layers-expanded {
+                background: rgba(253, 250, 243, 0.96);
+                color: #2c241b;
+                padding: 8px 12px 8px 10px;
                 max-height: calc(100dvh - 110px);
                 overflow-y: auto;
+            }
+            #map .leaflet-control-layers-separator {
+                border-top: 1px solid rgba(60, 48, 36, 0.15);
             }
             .leaflet-control-layers-group-header {
                 font-weight: 700;
                 font-size: 11px;
                 text-transform: uppercase;
                 letter-spacing: 0.05em;
-                color: #555;
+                color: rgba(60, 48, 36, 0.62);
                 margin-top: 8px;
                 margin-bottom: 3px;
                 padding-top: 6px;
-                border-top: 1px solid #ddd;
+                border-top: 1px solid rgba(60, 48, 36, 0.15);
             }
             .leaflet-control-layers-group-header:first-child {
                 margin-top: 0;
@@ -92,17 +370,68 @@ fun MapPage() {
                 opacity: 0.45;
                 cursor: not-allowed;
             }
+            #map .leaflet-bar {
+                background: rgba(253, 250, 243, 0.92);
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
+                border: 1px solid rgba(60, 48, 36, 0.18);
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+                overflow: hidden;
+            }
+            #map .leaflet-control-zoom a,
+            #map .leaflet-control-zoom a:first-child,
+            #map .leaflet-control-zoom a:last-child {
+                width: 36px;
+                height: 36px;
+                background: transparent;
+                color: #2c241b;
+                border-bottom: 1px solid rgba(60, 48, 36, 0.15);
+                border-radius: 0;
+                touch-action: manipulation;
+            }
+            #map .leaflet-control-zoom a:last-child {
+                border-bottom: none;
+            }
+            #map .leaflet-control-zoom a:hover,
+            #map .leaflet-control-zoom a:focus-visible {
+                background: rgba(60, 48, 36, 0.08);
+                color: #2c241b;
+            }
+            #map .leaflet-control-zoom a.leaflet-disabled {
+                color: rgba(60, 48, 36, 0.35);
+                background: rgba(60, 48, 36, 0.04);
+            }
+            #map .leaflet-control-attribution {
+                background: rgba(253, 250, 243, 0.88);
+                backdrop-filter: blur(4px);
+                -webkit-backdrop-filter: blur(4px);
+                color: #3c3024;
+                border-top: 1px solid rgba(60, 48, 36, 0.15);
+                border-left: 1px solid rgba(60, 48, 36, 0.15);
+                border-top-left-radius: 6px;
+                padding: 1px 7px;
+            }
+            #map .leaflet-control-attribution a {
+                color: #5c3d1e;
+            }
+            .leaflet-overlay-pane svg path.leaflet-interactive {
+                transition: opacity 0.5s ease, fill-opacity 0.5s ease, stroke-opacity 0.5s ease;
+            }
             .veldekar-waypoint-icon {
                 background: transparent;
                 border: none;
             }
             .leaflet-control-mouseposition {
-                background: rgba(255, 255, 255, 0.88);
-                color: #1f1f1f;
+                background: rgba(253, 250, 243, 0.92);
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
+                border: 1px solid rgba(60, 48, 36, 0.18);
+                color: #2c241b;
                 padding: 3px 8px;
-                border-radius: 4px;
+                border-radius: 6px;
                 font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
-                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
                 pointer-events: auto;
                 user-select: text;
             }
@@ -233,10 +562,10 @@ private fun preloadResource(href: String, asType: String, crossOrigin: String? =
 }
 
 private fun loadLeafletAndInitializeMap() {
-    // Check if Leaflet and CountrySelect data/plugin are already loaded
+    // Check if Leaflet and map data are already loaded
     val isLeafletReady = js(
         "Boolean(typeof window.L !== 'undefined' && window.L.CountrySelect " +
-            "&& window.L.CountrySelect.overlays && window.L.CountrySelect.places)"
+            "&& window.L.CountrySelect.countries && window.L.CountrySelect.overlays && window.L.CountrySelect.places)"
     ) as Boolean
     if (isLeafletReady) {
         initializeMap()
@@ -256,8 +585,8 @@ private fun loadLeafletAndInitializeMap() {
     leafletCssLink.href = BasePath.prependTo(LeafletConfig.CSS_PATH)
     head.appendChild(leafletCssLink)
 
-    // Download all three scripts in parallel while executing strictly in insertion order (async = false):
-    // leaflet-global.js -> countries.js -> Leaflet.CountrySelect.js -> initializeMap().
+    // Download both scripts in parallel while executing strictly in insertion order (async = false):
+    // leaflet-global.js -> countries.js -> initializeMap().
     val leafletScript = document.createElement("script").unsafeCast<org.w3c.dom.HTMLScriptElement>()
     leafletScript.async = false
     leafletScript.src = BasePath.prependTo(LeafletConfig.JS_PATH)
@@ -265,17 +594,12 @@ private fun loadLeafletAndInitializeMap() {
     val countriesScript = document.createElement("script").unsafeCast<org.w3c.dom.HTMLScriptElement>()
     countriesScript.async = false
     countriesScript.src = BasePath.prependTo("/leaflet/countries.js")
-
-    val countrySelectScript = document.createElement("script").unsafeCast<org.w3c.dom.HTMLScriptElement>()
-    countrySelectScript.async = false
-    countrySelectScript.src = BasePath.prependTo("/leaflet/Leaflet.CountrySelect.js")
-    countrySelectScript.onload = {
+    countriesScript.onload = {
         initializeMap()
     }
 
     head.appendChild(leafletScript)
     head.appendChild(countriesScript)
-    head.appendChild(countrySelectScript)
 }
 
 @Suppress("LongMethod")
@@ -378,8 +702,13 @@ private fun initializeMap() {
             zoom: -1,
             minZoom: -3,
             maxZoom: 4,
-            maxBounds: [[6,309],[4860,6799]]
+            maxBounds: [[6,309],[4860,6799]],
+            zoomControl: false
         });
+        new L.ZoomControl({ position: 'bottomright' }).addTo(map);
+        if (map.attributionControl) {
+            map.attributionControl.addAttribution('Veldekar');
+        }
 
         var veldekarBounds = [[0,0],[4861,7200]];
         var veldekarTileLayer = new L.TileLayer(basePath + '/worldTiles/{z}/{x}/{y}.webp', {
@@ -455,6 +784,7 @@ private fun initializeMap() {
         });
 
         var layerControl = null;
+        var updateLayersBadge = function() {};
 
         function normalizeLayerKey(str) {
             return str.trim().toLowerCase()
@@ -550,6 +880,7 @@ private fun initializeMap() {
             } else if (e.layer === zoneTileLayer) {
                 updateWorldVectorVisibility();
             }
+            updateLayersBadge();
         });
 
         map.on('zoomend', function() {
@@ -575,7 +906,6 @@ private fun initializeMap() {
         var freeburgSvgLoaded = false;
         var freeburgSvgLoading = false;
         var onFreeburgKeyDown = null;
-        var onCountryDropdownClick = null;
         var onPlaceSearchClick = null;
         var onPlaceSearchKeyDown = null;
 
@@ -883,7 +1213,11 @@ private fun initializeMap() {
             var normCategory = normalizeSearch((place.category || '').replace(/_/g, ' '));
             var rawAliases = Array.isArray(place.searchTerms) ? place.searchTerms : [];
             var normAliases = rawAliases.map(normalizeSearch).filter(Boolean);
-            var allParts = [normName, normSubtitle, normCountry, normCategory].concat(normAliases).filter(Boolean);
+            var allParts = [normName, normSubtitle, normCountry, normCategory].concat(normAliases);
+            if (place.category === 'terrain') {
+                allParts.push('region');
+            }
+            allParts = allParts.filter(Boolean);
             return {
                 place: place,
                 normName: normName,
@@ -896,6 +1230,11 @@ private fun initializeMap() {
                     : 99
             };
         });
+
+        var countryPlaces = indexedPlaces
+            .map(function(entry) { return entry.place; })
+            .filter(function(place) { return place.category === 'country' || place.category === 'free_city'; })
+            .sort(function(a, b) { return a.name.localeCompare(b.name); });
 
         function searchIndexedPlaces(rawQuery) {
             var normQuery = normalizeSearch(rawQuery);
@@ -960,10 +1299,8 @@ private fun initializeMap() {
 
         var highlightFadeTimeout = null;
         var highlightClearTimeout = null;
+        var activeCountryLayer = null;
         var activePlaceMarkers = [];
-        var resetDropdownCallback = null;
-        var setCountryDropdownDisplay = null;
-        var closeCountryDropdownCallback = null;
         var closePlaceSearchDropdownCallback = null;
         var setPlaceSearchInputCallback = null;
 
@@ -1003,22 +1340,19 @@ private fun initializeMap() {
 
         function clearActiveHighlights() {
             cancelHighlightTimers();
-            if (select && select.previousCountry != null) {
-                map.removeLayer(select.previousCountry);
-                select.previousCountry = null;
+            if (activeCountryLayer != null) {
+                map.removeLayer(activeCountryLayer);
+                activeCountryLayer = null;
             }
             clearActivePlaceMarkers();
-            if (resetDropdownCallback) {
-                resetDropdownCallback();
-            }
             clearUrlLocationParams();
         }
 
         function scheduleClearHighlight() {
             cancelHighlightTimers();
             highlightFadeTimeout = setTimeout(function() {
-                if (select && select.previousCountry != null) {
-                    select.previousCountry.setStyle({ opacity: 0, fillOpacity: 0 });
+                if (activeCountryLayer != null) {
+                    activeCountryLayer.setStyle({ opacity: 0, fillOpacity: 0 });
                 }
                 activePlaceMarkers.forEach(function(marker) {
                     marker.setStyle({ opacity: 0, fillOpacity: 0 });
@@ -1033,9 +1367,9 @@ private fun initializeMap() {
         function selectPlace(place) {
             if (!place) return;
             cancelHighlightTimers();
-            if (select && select.previousCountry != null) {
-                map.removeLayer(select.previousCountry);
-                select.previousCountry = null;
+            if (activeCountryLayer != null) {
+                map.removeLayer(activeCountryLayer);
+                activeCountryLayer = null;
             }
             clearActivePlaceMarkers();
 
@@ -1045,11 +1379,8 @@ private fun initializeMap() {
                 var countryFeature = countriesMap ? countriesMap[countryKey] : null;
                 if (countryFeature) {
                     var countryLayer = new L.GeoJSON(countryFeature);
-                    select.previousCountry = countryLayer;
+                    activeCountryLayer = countryLayer;
                     map.addLayer(countryLayer);
-                    if (setCountryDropdownDisplay) {
-                        setCountryDropdownDisplay(countryKey);
-                    }
                     map.fitBounds(countryLayer.getBounds(), { maxZoom: 0 });
                     scheduleClearHighlight();
                 }
@@ -1061,21 +1392,12 @@ private fun initializeMap() {
                 var freeCityFeature = countriesMap ? countriesMap[freeCityKey] : null;
                 if (freeCityFeature) {
                     var freeCityLayer = new L.GeoJSON(freeCityFeature);
-                    select.previousCountry = freeCityLayer;
+                    activeCountryLayer = freeCityLayer;
                     map.addLayer(freeCityLayer);
-                    if (setCountryDropdownDisplay) {
-                        setCountryDropdownDisplay(freeCityKey);
-                    }
-                } else if (resetDropdownCallback) {
-                    resetDropdownCallback();
                 }
                 map.setView([place.y, place.x], 1);
                 scheduleClearHighlight();
                 return;
-            }
-
-            if (resetDropdownCallback) {
-                resetDropdownCallback();
             }
 
             if (Array.isArray(place.points) && place.points.length > 1 && Array.isArray(place.bounds)) {
@@ -1142,15 +1464,44 @@ private fun initializeMap() {
             return badge;
         }
 
-        // Create PlaceSearchControl before CountrySelect so topright order is: Search -> Country -> Close
-        var searchContainer = null;
-        class PlaceSearchControl extends L.Control {
-            static defaultOptions = { position: 'topright' };
-            onAdd() {
-                var wrapper = L.DomUtil.create('div', 'leaflet-control-place-search');
-                searchContainer = L.DomUtil.create('div', 'place-search-container', wrapper);
+        function getPlaceTypeBadge(place) {
+            var badges = {
+                country: 'Country',
+                free_city: 'Free City',
+                capital: 'Capital',
+                city: 'City',
+                terrain: 'Region',
+                island: 'Island',
+                lake: 'Lake',
+                river: 'River',
+                ocean: 'Ocean'
+            };
+            return Object.prototype.hasOwnProperty.call(badges, place.category)
+                ? badges[place.category]
+                : (place.subtitle || 'Place');
+        }
 
-                var inputWrap = L.DomUtil.create('div', 'place-search-input-wrap', searchContainer);
+        // Unified top-left bar: [ <- shield | search places & countries... v/x ]
+        class PlaceSearchControl extends L.Control {
+            static defaultOptions = { position: 'topleft' };
+            onAdd() {
+                var homeHref = basePath + '/';
+                var wrapper = L.DomUtil.create('div', 'leaflet-control-place-search');
+                var searchContainer = L.DomUtil.create('div', 'place-search-container', wrapper);
+                var bar = L.DomUtil.create('div', 'map-search-bar', searchContainer);
+
+                var homeLink = document.createElement('a');
+                homeLink.className = 'map-home-link';
+                homeLink.href = homeHref;
+                homeLink.title = 'Back to Veldekar';
+                homeLink.setAttribute('aria-label', 'Back to Veldekar home page');
+                homeLink.innerHTML =
+                    '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">' +
+                    '<path d="M12.5 8H3.5M7.5 4L3.5 8l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+                    '<img class="map-home-emblem" src="' + basePath + '/favicon.svg" alt="" width="18" height="18" aria-hidden="true">';
+                bar.appendChild(homeLink);
+
+                var inputWrap = L.DomUtil.create('div', 'place-search-input-wrap', bar);
                 var searchIcon = document.createElement('span');
                 searchIcon.className = 'place-search-icon';
                 searchIcon.setAttribute('aria-hidden', 'true');
@@ -1163,21 +1514,31 @@ private fun initializeMap() {
                 input.type = 'text';
                 input.id = 'place-search-input';
                 input.className = 'place-search-input';
-                input.placeholder = 'Search places…';
+                input.placeholder = 'Search places & countries...';
                 input.autocomplete = 'off';
                 input.spellcheck = false;
                 input.setAttribute('role', 'combobox');
-                input.setAttribute('aria-label', 'Search places');
+                input.setAttribute('aria-label', 'Search places and countries');
                 input.setAttribute('aria-expanded', 'false');
                 input.setAttribute('aria-autocomplete', 'list');
                 input.setAttribute('aria-controls', 'place-search-listbox');
                 inputWrap.appendChild(input);
 
+                var chevronBtn = document.createElement('button');
+                chevronBtn.type = 'button';
+                chevronBtn.className = 'place-search-chevron';
+                chevronBtn.setAttribute('aria-label', 'Toggle countries list');
+                chevronBtn.tabIndex = -1;
+                chevronBtn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">' +
+                    '<path d="M3.5 6L8 10.5L12.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                inputWrap.appendChild(chevronBtn);
+
                 var clearBtn = document.createElement('button');
                 clearBtn.type = 'button';
                 clearBtn.className = 'place-search-clear';
                 clearBtn.setAttribute('aria-label', 'Clear search');
-                clearBtn.textContent = '✕';
+                clearBtn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">' +
+                    '<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
                 clearBtn.style.display = 'none';
                 inputWrap.appendChild(clearBtn);
 
@@ -1185,18 +1546,21 @@ private fun initializeMap() {
                 listbox.id = 'place-search-listbox';
                 listbox.className = 'place-search-dropdown';
                 listbox.setAttribute('role', 'listbox');
-                listbox.setAttribute('aria-label', 'Matching places');
+                listbox.setAttribute('aria-label', 'Countries and matching places');
                 searchContainer.appendChild(listbox);
 
                 var currentMatches = [];
                 var activeIndex = -1;
 
-                function syncClearVisibility() {
-                    clearBtn.style.display = input.value.length > 0 ? 'flex' : 'none';
+                function syncTrailingButtons() {
+                    var hasText = input.value.length > 0;
+                    clearBtn.style.display = hasText ? 'flex' : 'none';
+                    chevronBtn.style.display = hasText ? 'none' : 'flex';
                 }
 
                 function closeDropdown() {
                     listbox.classList.remove('show');
+                    chevronBtn.classList.remove('open');
                     input.setAttribute('aria-expanded', 'false');
                     input.removeAttribute('aria-activedescendant');
                     activeIndex = -1;
@@ -1225,24 +1589,68 @@ private fun initializeMap() {
 
                 function choosePlace(place) {
                     input.value = place.name;
-                    syncClearVisibility();
+                    syncTrailingButtons();
                     closeDropdown();
+                    input.blur();
                     selectPlace(place);
                 }
 
-                function renderResults() {
+                function renderDropdown() {
+                    if (layerControl && layerControl._container && layerControl._container.classList.contains('leaflet-control-layers-expanded')) {
+                        layerControl.collapse();
+                    }
                     var query = input.value.trim();
                     listbox.innerHTML = '';
                     activeIndex = -1;
                     input.removeAttribute('aria-activedescendant');
+
                     if (!query) {
-                        currentMatches = [];
-                        closeDropdown();
+                        listbox.classList.add('is-zero-state');
+                        currentMatches = countryPlaces.slice();
+                        var header = document.createElement('div');
+                        header.className = 'place-search-section-header';
+                        header.setAttribute('role', 'presentation');
+                        header.textContent = 'COUNTRIES';
+                        listbox.appendChild(header);
+
+                        var grid = document.createElement('div');
+                        grid.className = 'place-search-countries-grid';
+                        currentMatches.forEach(function(place, idx) {
+                            var opt = document.createElement('div');
+                            opt.className = 'place-search-option place-search-country-option';
+                            opt.id = 'place-search-option-' + idx;
+                            opt.setAttribute('role', 'option');
+                            opt.setAttribute('aria-selected', 'false');
+                            opt.dataset.country = place.name;
+                            opt.title = place.name;
+
+                            if (place.flag) {
+                                var flagDiv = document.createElement('div');
+                                flagDiv.className = 'country-option-flag';
+                                flagDiv.style.backgroundImage = 'url(' + resolveIconUrl(place.flag) + ')';
+                                opt.appendChild(flagDiv);
+                            }
+
+                            var nameEl = document.createElement('div');
+                            nameEl.className = 'place-search-option-name';
+                            nameEl.textContent = place.name;
+                            opt.appendChild(nameEl);
+
+                            opt.addEventListener('click', function(e) {
+                                e.stopPropagation();
+                                choosePlace(place);
+                            });
+                            grid.appendChild(opt);
+                        });
+                        listbox.appendChild(grid);
+                        listbox.classList.add('show');
+                        chevronBtn.classList.add('open');
+                        input.setAttribute('aria-expanded', 'true');
                         return;
                     }
-                    if (closeCountryDropdownCallback) {
-                        closeCountryDropdownCallback();
-                    }
+
+                    listbox.classList.remove('is-zero-state');
+                    chevronBtn.classList.remove('open');
                     currentMatches = searchIndexedPlaces(query);
                     if (currentMatches.length === 0) {
                         var emptyDiv = document.createElement('div');
@@ -1264,12 +1672,20 @@ private fun initializeMap() {
                             var nameEl = document.createElement('div');
                             nameEl.className = 'place-search-option-name';
                             nameEl.textContent = place.name;
-                            var subEl = document.createElement('div');
-                            subEl.className = 'place-search-option-subtitle';
-                            subEl.textContent = place.subtitle;
                             textWrap.appendChild(nameEl);
-                            textWrap.appendChild(subEl);
+
+                            if ((place.category === 'capital' || place.category === 'city') && place.country) {
+                                var subEl = document.createElement('div');
+                                subEl.className = 'place-search-option-subtitle';
+                                subEl.textContent = place.country;
+                                textWrap.appendChild(subEl);
+                            }
                             opt.appendChild(textWrap);
+
+                            var typeBadge = document.createElement('span');
+                            typeBadge.className = 'place-search-type-badge';
+                            typeBadge.textContent = getPlaceTypeBadge(place);
+                            opt.appendChild(typeBadge);
 
                             opt.addEventListener('click', function(e) {
                                 e.stopPropagation();
@@ -1285,40 +1701,58 @@ private fun initializeMap() {
                 closePlaceSearchDropdownCallback = closeDropdown;
                 setPlaceSearchInputCallback = function(value) {
                     input.value = value || '';
-                    syncClearVisibility();
+                    syncTrailingButtons();
                 };
 
+                homeLink.addEventListener('click', function(e) {
+                    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) {
+                        return;
+                    }
+                    L.DomEvent.stop(e);
+                    closeDropdown();
+                    if (typeof window.__veldekarNavigateHome === 'function') {
+                        window.__veldekarNavigateHome();
+                    } else {
+                        window.location.href = homeHref;
+                    }
+                });
+
                 input.addEventListener('input', function() {
-                    syncClearVisibility();
-                    renderResults();
+                    syncTrailingButtons();
+                    renderDropdown();
                 });
 
                 input.addEventListener('focus', function() {
-                    if (closeCountryDropdownCallback) {
-                        closeCountryDropdownCallback();
-                    }
-                    if (input.value.trim().length > 0 && !listbox.classList.contains('show')) {
-                        renderResults();
+                    renderDropdown();
+                });
+
+                input.addEventListener('click', function() {
+                    if (!listbox.classList.contains('show')) {
+                        renderDropdown();
                     }
                 });
 
                 input.addEventListener('keydown', function(e) {
+                    var query = input.value.trim();
                     if (e.key === 'ArrowDown') {
                         e.preventDefault();
-                        if (!listbox.classList.contains('show') && input.value.trim().length > 0) {
-                            renderResults();
+                        if (!listbox.classList.contains('show')) {
+                            renderDropdown();
                         }
                         if (currentMatches.length > 0) {
                             updateActiveOption((activeIndex + 1) % currentMatches.length);
                         }
                     } else if (e.key === 'ArrowUp') {
                         e.preventDefault();
+                        if (!listbox.classList.contains('show')) {
+                            renderDropdown();
+                        }
                         if (currentMatches.length > 0) {
                             var nextIdx = activeIndex <= 0 ? currentMatches.length - 1 : activeIndex - 1;
                             updateActiveOption(nextIdx);
                         }
                     } else if (e.key === 'Enter') {
-                        if (currentMatches.length > 0) {
+                        if (listbox.classList.contains('show') && currentMatches.length > 0 && (query.length > 0 || activeIndex >= 0)) {
                             e.preventDefault();
                             var pickIdx = activeIndex >= 0 ? activeIndex : 0;
                             choosePlace(currentMatches[pickIdx]);
@@ -1327,26 +1761,46 @@ private fun initializeMap() {
                         e.preventDefault();
                         if (listbox.classList.contains('show')) {
                             closeDropdown();
+                            input.blur();
                         } else {
                             input.value = '';
-                            syncClearVisibility();
+                            syncTrailingButtons();
                             currentMatches = [];
                             input.blur();
                         }
+                    } else if (e.key === 'Tab') {
+                        closeDropdown();
                     }
                 });
 
+                chevronBtn.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                });
+                chevronBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (listbox.classList.contains('show')) {
+                        closeDropdown();
+                        input.blur();
+                    } else {
+                        input.focus();
+                        renderDropdown();
+                    }
+                });
+
+                clearBtn.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                });
                 clearBtn.addEventListener('click', function(e) {
                     e.stopPropagation();
                     input.value = '';
-                    syncClearVisibility();
-                    currentMatches = [];
-                    closeDropdown();
+                    syncTrailingButtons();
                     input.focus();
+                    renderDropdown();
                 });
 
                 L.DomEvent.disableClickPropagation(wrapper);
-                ['wheel', 'keydown', 'keyup', 'dblclick'].forEach(function(evtName) {
+                L.DomEvent.disableScrollPropagation(wrapper);
+                ['click', 'dblclick', 'wheel', 'keydown', 'keyup'].forEach(function(evtName) {
                     wrapper.addEventListener(evtName, function(e) {
                         e.stopPropagation();
                     }, false);
@@ -1357,7 +1811,7 @@ private fun initializeMap() {
                         closeDropdown();
                     }
                 };
-                document.addEventListener('click', onPlaceSearchClick);
+                document.addEventListener('click', onPlaceSearchClick, true);
 
                 onPlaceSearchKeyDown = function(e) {
                     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1375,28 +1829,7 @@ private fun initializeMap() {
                 return wrapper;
             }
         }
-        new PlaceSearchControl({ position: 'topright' }).addTo(map);
-
-        var select = new L.CountrySelect({});
-        select.addTo(map);
-
-        select.on('change', function(e){
-            if (e.feature === undefined){
-                clearActiveHighlights();
-                return;
-            }
-            cancelHighlightTimers();
-            clearActivePlaceMarkers();
-            var country = new L.GeoJSON(e.feature);
-            if (this.previousCountry != null){
-                map.removeLayer(this.previousCountry);
-            }
-            this.previousCountry = country;
-
-            map.addLayer(country);
-            map.fitBounds(country.getBounds(), {maxZoom:0});
-            scheduleClearHighlight();
-        });
+        new PlaceSearchControl({ position: 'topleft' }).addTo(map);
 
         class GroupedLayersControl extends L.LayersControl {
             _getGroupName(layerName) {
@@ -1417,6 +1850,13 @@ private fun initializeMap() {
                 ];
                 var idx = order.indexOf(layerName);
                 return idx === -1 ? 999 : idx;
+            }
+
+            expand() {
+                if (closePlaceSearchDropdownCallback) {
+                    closePlaceSearchDropdownCallback();
+                }
+                return super.expand();
             }
 
             _update() {
@@ -1467,32 +1907,35 @@ private fun initializeMap() {
             }
         }
 
-        layerControl = new GroupedLayersControl(baseLayers, overlays, {position: 'topleft'}).addTo(map);
-        updateWorldVectorVisibility();
-
-        // Add a Leaflet close button control to navigate back to the main site
-        class CloseButtonControl extends L.Control {
-            static defaultOptions = { position: 'topright' };
-            onAdd(map) {
-                var homeHref = basePath + '/';
-                var container = L.DomUtil.create('div', 'leaflet-control-close-btn leaflet-bar');
-                var link = L.DomUtil.create('a', '', container);
-                link.innerHTML = '✕';
-                link.href = homeHref;
-                link.setAttribute('aria-label', 'Close and return to home');
-                L.DomEvent.disableClickPropagation(container);
-                L.DomEvent.on(link, 'click', function(e) {
-                    L.DomEvent.stop(e);
-                    if (typeof window.__veldekarNavigateHome === 'function') {
-                        window.__veldekarNavigateHome();
-                    } else {
-                        window.location.href = homeHref;
-                    }
-                });
-                return container;
-            }
+        layerControl = new GroupedLayersControl(baseLayers, overlays, { position: 'topright' }).addTo(map);
+        var layersBadge = document.createElement('span');
+        layersBadge.className = 'layers-active-badge';
+        layersBadge.setAttribute('aria-hidden', 'true');
+        if (layerControl._container) {
+            layerControl._container.appendChild(layersBadge);
         }
-        new CloseButtonControl({ position: 'topright' }).addTo(map);
+        updateLayersBadge = function() {
+            if (isDisposed) return;
+            var activeOptionalCount = 0;
+            Object.keys(overlays).forEach(function(layerName) {
+                var layer = overlays[layerName];
+                if (layer === zoneTileLayer || layerName === 'Freeburg Bastion') {
+                    return;
+                }
+                if (map.hasLayer(layer)) {
+                    activeOptionalCount += 1;
+                }
+            });
+            if (activeOptionalCount > 0) {
+                layersBadge.textContent = String(activeOptionalCount);
+                layersBadge.classList.add('has-active');
+            } else {
+                layersBadge.textContent = '';
+                layersBadge.classList.remove('has-active');
+            }
+        };
+        updateLayersBadge();
+        updateWorldVectorVisibility();
 
         var coordsParam = new URLSearchParams(window.location.search).get('coords');
         var isLocalDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -1544,472 +1987,51 @@ private fun initializeMap() {
             new MousePositionControl({ position: 'bottomleft' }).addTo(map);
         }
 
-        // Create custom dropdown styling with flag icons
-        if (!document.getElementById('country-select-style')) {
-            const style = document.createElement('style');
-            style.id = 'country-select-style';
-            style.textContent = `
-                .leaflet-control-place-search {
-                    z-index: 950 !important;
-                }
-
-                .leaflet-top:has(.place-search-dropdown.show) {
-                    z-index: 1002;
-                }
-
-                .place-search-container {
-                    position: relative;
-                    display: inline-block;
-                    background: white;
-                    border: 1px solid #999;
-                    border-radius: 4px;
-                    color: #333;
-                    box-sizing: border-box;
-                    max-width: calc(100vw - 84px);
-                    color-scheme: light;
-                }
-
-                .place-search-input-wrap {
-                    display: flex;
-                    align-items: center;
-                    gap: 6px;
-                    padding: 0 6px 0 9px;
-                    min-height: 36px;
-                    box-sizing: border-box;
-                }
-
-                .place-search-icon {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    color: #666;
-                    flex-shrink: 0;
-                    pointer-events: none;
-                }
-
-                .place-search-input {
-                    flex: 1;
-                    min-width: 0;
-                    border: none;
-                    outline: none;
-                    background: transparent;
-                    color: #222;
-                    font-size: 14px;
-                    padding: 6px 0;
-                    font-family: inherit;
-                }
-
-                .place-search-input::placeholder {
-                    color: #777;
-                }
-
-                .place-search-clear {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    border: none;
-                    background: transparent;
-                    color: #666;
-                    cursor: pointer;
-                    font-size: 13px;
-                    line-height: 1;
-                    width: 24px;
-                    height: 24px;
-                    border-radius: 3px;
-                    padding: 0;
-                    flex-shrink: 0;
-                }
-
-                .place-search-clear:hover,
-                .place-search-clear:focus {
-                    background-color: #f0f0f0;
-                    color: #111;
-                }
-
-                .place-search-dropdown {
-                    position: absolute;
-                    top: calc(100% + 2px);
-                    right: 0;
-                    min-width: 100%;
-                    width: max(100%, 268px);
-                    max-width: calc(100vw - 20px);
-                    max-height: min(380px, calc(100dvh - 70px));
-                    overflow-y: auto;
-                    background: white;
-                    border: 1px solid #999;
-                    border-radius: 4px;
-                    display: none;
-                    z-index: 1001;
-                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
-                    color: #333;
-                    color-scheme: light;
-                    box-sizing: border-box;
-                }
-
-                .place-search-dropdown.show {
-                    display: block;
-                }
-
-                .place-search-option {
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    padding: 8px 12px;
-                    cursor: pointer;
-                    border-bottom: 1px solid #eee;
-                }
-
-                .place-search-option:last-child {
-                    border-bottom: none;
-                }
-
-                .place-search-option:hover,
-                .place-search-option.active {
-                    background-color: #e3f2fd;
-                }
-
-                .place-search-badge {
-                    width: 26px;
-                    height: 18px;
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    flex-shrink: 0;
-                    line-height: 1;
-                }
-
-                .place-search-option-text {
-                    flex: 1;
-                    min-width: 0;
-                }
-
-                .place-search-option-name {
-                    font-size: 14px;
-                    font-weight: 500;
-                    color: #1f1f1f;
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                }
-
-                .place-search-option-subtitle {
-                    font-size: 12px;
-                    color: #666;
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                }
-
-                .place-search-empty {
-                    padding: 10px 12px;
-                    font-size: 13px;
-                    color: #666;
-                }
-
-                @media (max-width: 767px), (pointer: coarse) {
-                    .place-search-input-wrap {
-                        min-height: 40px;
-                    }
-                    .place-search-input {
-                        font-size: 16px;
-                    }
-                }
-
-                .country-select-container {
-                    position: relative;
-                    display: inline-block;
-                    background: white;
-                    border: 1px solid #999;
-                    border-radius: 4px;
-                    cursor: pointer;
-                    color: #333;
-                    box-sizing: border-box;
-                    max-width: calc(100vw - 84px);
-                }
-
-                .country-select-button {
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    padding: 8px 12px;
-                    background: white;
-                    border: none;
-                    cursor: pointer;
-                    font-size: 14px;
-                    width: 100%;
-                    box-sizing: border-box;
-                    color: #333;
-                }
-                
-                .country-select-button:hover {
-                    background-color: #f0f0f0;
-                }
-                
-                .country-flag {
-                    width: 26px; /* slightly wider to avoid clipping */
-                    height: 18px;
-                    background-size: contain; /* prevent cropping */
-                    background-repeat: no-repeat;
-                    background-position: left center;
-                    border-radius: 2px;
-                }
-                
-                .input-field.leaflet-control {
-                    z-index: 900 !important;
-                }
-
-                .country-select-dropdown {
-                    position: absolute;
-                    top: 100%;
-                    left: 0;
-                    background: white;
-                    border: 1px solid #999;
-                    border-top: none;
-                    border-radius: 0 0 4px 4px;
-                    max-height: min(420px, calc(100dvh - 115px));
-                    overflow-y: auto;
-                    width: 100%;
-                    display: none;
-                    z-index: 1000;
-                    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-                    color: #333;
-                    color-scheme: light;
-                }
-                
-                .country-select-dropdown.show {
-                    display: block;
-                }
-                
-                .country-option {
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    padding: 10px 12px;
-                    cursor: pointer;
-                    border-bottom: 1px solid #eee;
-                }
-                
-                .country-option:last-child {
-                    border-bottom: none;
-                }
-                
-                .country-option:hover {
-                    background-color: #f9f9f9;
-                }
-                
-                .country-option.selected {
-                    background-color: #e3f2fd;
-                }
-                
-                .country-option-flag {
-                    width: 26px; /* slightly wider to avoid clipping */
-                    height: 18px;
-                    background-size: contain; /* prevent cropping */
-                    background-repeat: no-repeat;
-                    background-position: left center;
-                    border-radius: 2px;
-                    flex-shrink: 0;
-                }
-                
-                .country-option-name {
-                    flex: 1;
-                    font-size: 14px;
-                    white-space: nowrap;
-                }
-
-                .leaflet-overlay-pane svg path.leaflet-interactive {
-                    transition: opacity 0.5s ease, fill-opacity 0.5s ease, stroke-opacity 0.5s ease;
-                }
-            `;
-            document.head.appendChild(style);
-        }
-        
-        // Find the country select and replace it with custom dropdown
-        const countrySelect = document.getElementById('country-select');
-        if (countrySelect) {
-            const container = document.createElement('div');
-            container.className = 'country-select-container';
-            
-            const button = document.createElement('div');
-            button.className = 'country-select-button';
-            
-            const flagImg = document.createElement('div');
-            flagImg.className = 'country-flag';
-            button.appendChild(flagImg);
-            
-            const nameSpan = document.createElement('span');
-            nameSpan.textContent = 'Country';
-            button.appendChild(nameSpan);
-            
-            const dropdown = document.createElement('div');
-            dropdown.className = 'country-select-dropdown';
-            
-            // Hide the original Leaflet label element
-            const originalLabel = countrySelect.parentNode.querySelector('label');
-            if (originalLabel) {
-                originalLabel.style.display = 'none';
-            }
-            
-            // Calculate dropdown width based on longest country name
-            let maxWidth = 160; // start a bit larger
-            Array.from(countrySelect.options).forEach(function(option) {
-                if (option.value) {
-                    const tempSpan = document.createElement('span');
-                    tempSpan.textContent = option.text;
-                    tempSpan.style.visibility = 'hidden';
-                    tempSpan.style.position = 'absolute';
-                    tempSpan.style.fontSize = '14px';
-                    tempSpan.style.whiteSpace = 'nowrap';
-                    document.body.appendChild(tempSpan);
-                    // Add extra space for flag + gaps + padding
-                    maxWidth = Math.max(maxWidth, tempSpan.offsetWidth + 80);
-                    tempSpan.remove();
-                }
-            });
-
-            // Populate dropdown from select options
-            Array.from(countrySelect.options).forEach(function(option, index) {
-                if (index === 0) return; // Skip empty option
-                
-                const optionDiv = document.createElement('div');
-                optionDiv.className = 'country-option';
-                optionDiv.dataset.value = option.value;
-                
-                if (option.dataset.icon) {
-                    const flagDiv = document.createElement('div');
-                    flagDiv.className = 'country-option-flag';
-                    flagDiv.style.backgroundImage = 'url(' + resolveIconUrl(option.dataset.icon) + ')';
-                    optionDiv.appendChild(flagDiv);
-                }
-                
-                const nameDiv = document.createElement('div');
-                nameDiv.className = 'country-option-name';
-                nameDiv.textContent = option.text;
-                optionDiv.appendChild(nameDiv);
-                
-                optionDiv.addEventListener('click', function() {
-                    Array.from(dropdown.querySelectorAll('.country-option')).forEach(function(el) {
-                        el.classList.remove('selected');
-                    });
-                    optionDiv.classList.add('selected');
-                    countrySelect.value = option.value;
-                    const event = new Event('change', {bubbles: true});
-                    countrySelect.dispatchEvent(event);
-                    
-                    nameSpan.textContent = option.text;
-                    if (option.dataset.icon) {
-                        flagImg.style.backgroundImage = 'url(' + resolveIconUrl(option.dataset.icon) + ')';
-                        flagImg.style.backgroundSize = 'contain';
-                        flagImg.style.backgroundRepeat = 'no-repeat';
-                        flagImg.style.backgroundPosition = 'left center';
-                    }
-                    dropdown.classList.remove('show');
-                });
-                
-                dropdown.appendChild(optionDiv);
-            });
-
-            resetDropdownCallback = function() {
-                countrySelect.value = '';
-                nameSpan.textContent = 'Country';
-                flagImg.style.backgroundImage = '';
-                Array.from(dropdown.querySelectorAll('.country-option')).forEach(function(el) {
-                    el.classList.remove('selected');
-                });
-            };
-
-            setCountryDropdownDisplay = function(countryName) {
-                const matchingOpt = Array.from(countrySelect.options).find(function(opt) {
-                    return opt.value === countryName;
-                });
-                if (!matchingOpt) {
-                    return;
-                }
-                countrySelect.value = matchingOpt.value;
-                nameSpan.textContent = matchingOpt.text;
-                if (matchingOpt.dataset.icon) {
-                    flagImg.style.backgroundImage = 'url(' + resolveIconUrl(matchingOpt.dataset.icon) + ')';
-                    flagImg.style.backgroundSize = 'contain';
-                    flagImg.style.backgroundRepeat = 'no-repeat';
-                    flagImg.style.backgroundPosition = 'left center';
-                }
-                Array.from(dropdown.querySelectorAll('.country-option')).forEach(function(el) {
-                    el.classList.toggle('selected', el.dataset.value === countryName);
-                });
-            };
-
-            closeCountryDropdownCallback = function() {
-                dropdown.classList.remove('show');
-            };
-            
-            // Sync width across search bar and country dropdown
-            const controlWidth = Math.max(maxWidth, 230);
-            dropdown.style.width = controlWidth + 'px';
-            container.style.width = controlWidth + 'px';
-            if (searchContainer) {
-                searchContainer.style.width = controlWidth + 'px';
-            }
-            
-            button.addEventListener('click', function() {
-                if (closePlaceSearchDropdownCallback) {
-                    closePlaceSearchDropdownCallback();
-                }
-                dropdown.classList.toggle('show');
-            });
-            
-            // Close dropdown when clicking outside
-            onCountryDropdownClick = function(e) {
-                if (!container.contains(e.target)) {
-                    dropdown.classList.remove('show');
-                }
-            };
-            document.addEventListener('click', onCountryDropdownClick);
-            
-            container.appendChild(button);
-            container.appendChild(dropdown);
-            // Stop wheel events from reaching the Leaflet map (Leaflet's built-in
-            // disableScrollPropagation only blocks legacy mousewheel events, not wheel)
-            container.addEventListener('wheel', function(e) { e.stopPropagation(); }, false);
-            countrySelect.style.display = 'none';
-            countrySelect.parentNode.insertBefore(container, countrySelect);
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const normalizeParam = function(str) {
+        // Apply URL query parameters for country, city, or place highlighting
+        (function() {
+            var urlParams = new URLSearchParams(window.location.search);
+            var normalizeParam = function(str) {
                 return str.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             };
 
-            // Pre-select country if specified via ?country= query parameter
-            const countryParam = urlParams.get('country');
-            let matchedCountry = false;
-            if (countryParam) {
-                const targetNormalized = normalizeParam(countryParam);
-                const matchingOption = Array.from(dropdown.querySelectorAll('.country-option')).find(function(optionDiv) {
-                    const value = optionDiv.dataset.value || '';
-                    if (value === countryParam || normalizeParam(value) === targetNormalized) {
+            var countryParam = urlParams.get('country');
+            var matchedCountry = false;
+            var countriesMap = L.CountrySelect && L.CountrySelect.countries ? L.CountrySelect.countries : null;
+            if (countryParam && countriesMap) {
+                var targetNormalized = normalizeParam(countryParam);
+                var matchingCountryKey = Object.keys(countriesMap).find(function(key) {
+                    if (key === countryParam || normalizeParam(key) === targetNormalized) {
                         return true;
                     }
-                    const feature = L.CountrySelect && L.CountrySelect.countries ? L.CountrySelect.countries[value] : null;
+                    var feature = countriesMap[key];
                     return Boolean(feature && feature.id && normalizeParam(feature.id) === targetNormalized);
                 });
-                if (matchingOption) {
+                if (matchingCountryKey) {
                     matchedCountry = true;
-                    matchingOption.click();
+                    var matchedFeature = countriesMap[matchingCountryKey];
+                    if (setPlaceSearchInputCallback) {
+                        setPlaceSearchInputCallback(matchingCountryKey);
+                    }
+                    var countryLayer = new L.GeoJSON(matchedFeature);
+                    activeCountryLayer = countryLayer;
+                    map.addLayer(countryLayer);
+                    map.fitBounds(countryLayer.getBounds(), { maxZoom: 0 });
+                    scheduleClearHighlight();
                 }
             }
 
-            // Highlight city if specified via ?city= query parameter
-            const cityParam = urlParams.get('city');
-            let matchedCity = false;
+            var cityParam = urlParams.get('city');
+            var matchedCity = false;
             if (cityParam && L.CountrySelect && L.CountrySelect.cities) {
-                const targetCityNormalized = normalizeParam(cityParam);
-                const matchingCityKey = Object.keys(L.CountrySelect.cities).find(function(cityName) {
+                var targetCityNormalized = normalizeParam(cityParam);
+                var matchingCityKey = Object.keys(L.CountrySelect.cities).find(function(cityName) {
                     return cityName === cityParam || normalizeParam(cityName) === targetCityNormalized;
                 });
                 if (matchingCityKey) {
                     matchedCity = true;
-                    const city = L.CountrySelect.cities[matchingCityKey];
+                    var city = L.CountrySelect.cities[matchingCityKey];
                     clearActivePlaceMarkers();
-                    const cityMarker = new L.CircleMarker([city.y, city.x], {
+                    var cityMarker = new L.CircleMarker([city.y, city.x], {
                         radius: 18,
                         color: '#3388ff',
                         weight: 3,
@@ -2018,16 +2040,18 @@ private fun initializeMap() {
                     }).addTo(map);
                     activePlaceMarkers.push(cityMarker);
                     if (!matchedCountry) {
+                        if (setPlaceSearchInputCallback) {
+                            setPlaceSearchInputCallback(matchingCityKey);
+                        }
                         map.setView([city.y, city.x], 1);
                     }
                     scheduleClearHighlight();
                 }
             }
 
-            // Focus and highlight place if specified via ?place=, ?q=, or ?search=
-            const placeParam = urlParams.get('place') || urlParams.get('q') || urlParams.get('search');
+            var placeParam = urlParams.get('place') || urlParams.get('q') || urlParams.get('search');
             if (!matchedCountry && !matchedCity && placeParam) {
-                const matchedPlace = findPlaceForQuery(placeParam);
+                var matchedPlace = findPlaceForQuery(placeParam);
                 if (matchedPlace) {
                     if (setPlaceSearchInputCallback) {
                         setPlaceSearchInputCallback(matchedPlace.name);
@@ -2035,23 +2059,20 @@ private fun initializeMap() {
                     selectPlace(matchedPlace);
                 }
             }
-        }
+        })();
 
         window.__veldekarMapCleanup = function() {
             if (isDisposed) return;
             isDisposed = true;
             layerControl = null;
+            updateLayersBadge = function() {};
             cancelHighlightTimers();
             if (onFreeburgKeyDown) {
                 document.removeEventListener('keydown', onFreeburgKeyDown);
                 onFreeburgKeyDown = null;
             }
-            if (onCountryDropdownClick) {
-                document.removeEventListener('click', onCountryDropdownClick);
-                onCountryDropdownClick = null;
-            }
             if (onPlaceSearchClick) {
-                document.removeEventListener('click', onPlaceSearchClick);
+                document.removeEventListener('click', onPlaceSearchClick, true);
                 onPlaceSearchClick = null;
             }
             if (onPlaceSearchKeyDown) {

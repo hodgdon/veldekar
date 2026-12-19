@@ -215,7 +215,7 @@
         "leaflet"
       ],
       "prBodyNotes": [
-        "**Leaflet Verification Recommended:** Review the [Leaflet releases](https://github.com/Leaflet/Leaflet/releases) for breaking changes (especially across `2.0.0-beta.*` releases) and verify `/map` (including `Leaflet.CountrySelect.js` and self-hosted `dist/leaflet-global.js` / `dist/leaflet.css`) before merging."
+        "**Leaflet Verification Recommended:** Review the [Leaflet releases](https://github.com/Leaflet/Leaflet/releases) for breaking changes (especially across `2.0.0-beta.*` releases) and verify `/map` (including self-hosted `dist/leaflet-global.js` / `dist/leaflet.css`) before merging."
       ]
     },
     {
