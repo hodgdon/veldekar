@@ -630,14 +630,14 @@ fun ImageContextMenu(
         }
     }
 
-    val backdropStyle = if (isBottomSheet) {
-        ImageContextMenuSheetBackdropStyle
+    val backdropModifier = if (isBottomSheet) {
+        ImageContextMenuSheetBackdropStyle.toModifier()
     } else {
-        ImageContextMenuBackdropStyle
+        ImageContextMenuBackdropStyle.toModifier()
     }
 
     Div(
-        backdropStyle.toModifier()
+        backdropModifier
             .onMouseDown { backdropPressed = true }
             .onTouchStart { backdropPressed = true }
             .onClick {
