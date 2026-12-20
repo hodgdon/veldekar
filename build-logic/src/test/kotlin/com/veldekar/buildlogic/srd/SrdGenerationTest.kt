@@ -474,4 +474,44 @@ class SrdGenerationTest {
         assertFalse(repoCode.contains("ogImageWidth ="))
         assertFalse(repoCode.contains("ogImageHeight ="))
     }
+
+    @Test
+    fun `verify DcSuccess and AreaOfEffectType display text and metadata formatting`() {
+        assertEquals("None", DcSuccess.NONE.displayText())
+        assertEquals("Half", DcSuccess.HALF.displayText())
+        assertEquals("Other", DcSuccess.OTHER.displayText())
+
+        assertEquals("Cone", AreaOfEffectType.CONE.displayText())
+        assertEquals("Cube", AreaOfEffectType.CUBE.displayText())
+        assertEquals("Cylinder", AreaOfEffectType.CYLINDER.displayText())
+        assertEquals("Line", AreaOfEffectType.LINE.displayText())
+        assertEquals("Sphere", AreaOfEffectType.SPHERE.displayText())
+
+        val fireball = SrdSpell(
+            index = "fireball",
+            name = "Fireball",
+            desc = listOf("A bright streak flashes..."),
+            range = "150 feet",
+            components = listOf(Component.VERBAL, Component.SOMATIC, Component.MATERIAL),
+            duration = "Instantaneous",
+            concentration = false,
+            castingTime = "1 action",
+            level = 3,
+            dc = SrdDc(
+                dcType = SrdReference("dex", "DEX"),
+                dcSuccess = DcSuccess.HALF,
+            ),
+            areaOfEffect = SrdAreaOfEffect(
+                type = AreaOfEffectType.SPHERE,
+                size = 20,
+            ),
+        )
+
+        val meta = SrdDataGenerator.computeMetadata(
+            fireball,
+            mapOf("dex" to AbilityScore(index = "dex", name = "Dexterity")),
+        )
+        assertEquals("Dexterity (Half)", meta.savingThrow)
+        assertEquals("20-ft Sphere", meta.aoe)
+    }
 }

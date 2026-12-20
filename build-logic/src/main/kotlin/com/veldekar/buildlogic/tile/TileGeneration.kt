@@ -1,11 +1,22 @@
 package com.veldekar.buildlogic.tile
 
 import java.io.File
-import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.pow
 
-enum class Rows { A, B, C, D }
+enum class Rows {
+    A,
+    B,
+    C,
+    D;
+
+    fun filePrefix(): String = when (this) {
+        A -> "a"
+        B -> "b"
+        C -> "c"
+        D -> "d"
+    }
+}
 
 data class Xy(val x: Int, val y: Int)
 
@@ -159,10 +170,7 @@ data class ZoneId(val x: Int, val y: Int) {
         require(y in 0..3)
     }
 
-    private val rowLetter: String
-        get() = Rows.entries[y].name
-
-    fun fileName(): String = "${rowLetter.lowercase(Locale.ROOT)}${x + 1}.jpg"
+    fun fileName(): String = "${Rows.entries[y].filePrefix()}${x + 1}.jpg"
 
     companion object {
         fun values(): List<ZoneId> {

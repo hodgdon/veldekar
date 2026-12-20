@@ -105,7 +105,7 @@ fun SpellMetadata(spell: SpellData) {
                                 Column(Modifier.gap(0.25.cssRem)) {
                                     Row(Modifier.gap(0.px), verticalAlignment = Alignment.CenterVertically) {
                                         SpanText(component.initial, Modifier.fontWeight(700))
-                                        SpanText(component.name.lowercase().drop(1))
+                                        SpanText(component.displayName.removePrefix(component.initial))
                                     }
                                     SpanText(component.definition, Modifier.fontSize(0.8.cssRem))
                                 }

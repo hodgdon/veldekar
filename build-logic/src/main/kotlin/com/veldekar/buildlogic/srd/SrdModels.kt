@@ -55,7 +55,13 @@ enum class DcSuccess {
     HALF,
 
     @SerialName("other")
-    OTHER
+    OTHER;
+
+    fun displayText(): String = when (this) {
+        NONE -> "None"
+        HALF -> "Half"
+        OTHER -> "Other"
+    }
 }
 
 @Serializable
@@ -122,9 +128,35 @@ object DiceRollSerializer : KSerializer<DiceRoll> {
 }
 
 @Serializable
+enum class AreaOfEffectType {
+    @SerialName("cone")
+    CONE,
+
+    @SerialName("cube")
+    CUBE,
+
+    @SerialName("cylinder")
+    CYLINDER,
+
+    @SerialName("line")
+    LINE,
+
+    @SerialName("sphere")
+    SPHERE;
+
+    fun displayText(): String = when (this) {
+        CONE -> "Cone"
+        CUBE -> "Cube"
+        CYLINDER -> "Cylinder"
+        LINE -> "Line"
+        SPHERE -> "Sphere"
+    }
+}
+
+@Serializable
 data class SrdAreaOfEffect(
-    @SerialName("type") val type: String,
-    @SerialName("size") val size: Int
+    @SerialName("type") val type: AreaOfEffectType,
+    @SerialName("size") val size: Int,
 )
 
 @Serializable

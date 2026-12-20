@@ -75,7 +75,7 @@ internal object VeldekarDateSerializer : KSerializer<VeldekarDate> {
 
     override fun deserialize(decoder: Decoder): VeldekarDate {
         val (seasonText, dayOfSeasonText) = decoder.decodeString().split(" ")
-        val season = VeldekarDate.Season.entries.first { it.name.equals(seasonText, ignoreCase = true) }
+        val season = VeldekarDate.Season.entries.first { it.displayText().equals(seasonText, ignoreCase = true) }
         return VeldekarDate(
             season = season,
             dayOfSeason = dayOfSeasonText.toInt(10),

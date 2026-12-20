@@ -14,7 +14,14 @@ enum class RealWorldSeason {
     WINTER,
     SPRING,
     SUMMER,
-    FALL,
+    FALL;
+
+    fun displayText(): String = when (this) {
+        WINTER -> "Winter"
+        SPRING -> "Spring"
+        SUMMER -> "Summer"
+        FALL -> "Fall"
+    }
 }
 
 /** Late December considered [RealWorldSeason.WINTER] of the following year. */

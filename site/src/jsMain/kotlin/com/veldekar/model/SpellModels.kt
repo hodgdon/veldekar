@@ -2,20 +2,23 @@ package com.veldekar.model
 
 import androidx.compose.runtime.Immutable
 
-enum class SpellComponent(val initial: String, val definition: String) {
+enum class SpellComponent(val initial: String, val displayName: String, val definition: String) {
     VERBAL(
-        "V",
-        "A verbal component is a spoken incantation. To provide a verbal component, " +
+        initial = "V",
+        displayName = "Verbal",
+        definition = "A verbal component is a spoken incantation. To provide a verbal component, " +
             "a character must be able to speak in a strong voice.",
     ),
     SOMATIC(
-        "S",
-        "A somatic component is a measured and precise movement of the hand or some other part of the body. " +
+        initial = "S",
+        displayName = "Somatic",
+        definition = "A somatic component is a measured and precise movement of the hand or some other part of the body. " +
             "To provide a somatic component, a caster must have at least one hand free.",
     ),
     MATERIAL(
-        "M",
-        "A material component is a particular object consumed or transformed by the spell's casting, " +
+        initial = "M",
+        displayName = "Material",
+        definition = "A material component is a particular object consumed or transformed by the spell's casting, " +
             "or a focus used to channel the magic. The spell description specifies the required materials.",
     ),
 }

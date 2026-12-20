@@ -213,7 +213,12 @@ object SrdDataGenerator {
         builder.add("components = %M(", listOfMember)
         srdSpell.components.forEachIndexed { idx, comp ->
             if (idx > 0) builder.add(", ")
-            builder.add("%T.%L", spellComponentClass, comp.name)
+            val componentConstant = when (comp) {
+                Component.VERBAL -> "VERBAL"
+                Component.SOMATIC -> "SOMATIC"
+                Component.MATERIAL -> "MATERIAL"
+            }
+            builder.add("%T.%L", spellComponentClass, componentConstant)
         }
         builder.add("),\n")
         srdSpell.material?.let { material ->
@@ -265,18 +270,13 @@ object SrdDataGenerator {
         val savingThrowType = srdSpell.dc?.dcType?.let { type ->
             abilityScoresMap[type.index]?.name ?: type.name
         }
-        val dcSuccessRaw = srdSpell.dc?.dcSuccess?.name?.lowercase().orEmpty()
-        val dcSuccess = dcSuccessRaw.replaceFirstChar { ch -> ch.uppercase() }
+        val dcSuccess = srdSpell.dc?.dcSuccess?.displayText().orEmpty()
         val savingThrow = savingThrowType?.let { typeName ->
             if (dcSuccess.isNotEmpty()) "$typeName ($dcSuccess)" else typeName
         }
 
-        val aoeType = srdSpell.areaOfEffect?.type?.lowercase().orEmpty()
-        val aoeSize = srdSpell.areaOfEffect?.size?.toString().orEmpty()
-        val aoe = if (aoeType.isNotEmpty() && aoeSize.isNotEmpty()) {
-            "$aoeSize-ft ${aoeType.replaceFirstChar { ch -> ch.uppercase() }}"
-        } else {
-            null
+        val aoe = srdSpell.areaOfEffect?.let { area ->
+            "${area.size}-ft ${area.type.displayText()}"
         }
 
         return ComputedSpellMetadata(

@@ -66,13 +66,7 @@ class ChartDataGenerator {
 
         val data = mapOf(
             "Season" to validSeasonYears.map { sy ->
-                val seasonStr = when (sy.season) {
-                    RealWorldSeason.WINTER -> "Winter"
-                    RealWorldSeason.SPRING -> "Spring"
-                    RealWorldSeason.SUMMER -> "Summer"
-                    RealWorldSeason.FALL -> "Fall"
-                }
-                "$seasonStr ${sy.year % 100}"
+                "${sy.season.displayText()} ${sy.year % 100}"
             },
             "Sessions" to validSeasonYears.map { sessionsPerSeason.getOrDefault(it, 0) }
         )
@@ -97,12 +91,7 @@ class ChartDataGenerator {
         val heatmapData = mapOf(
             "Year" to validSeasonYears.map { it.year.toString() },
             "Season" to validSeasonYears.map {
-                when (it.season) {
-                    RealWorldSeason.WINTER -> "Winter"
-                    RealWorldSeason.SPRING -> "Spring"
-                    RealWorldSeason.SUMMER -> "Summer"
-                    RealWorldSeason.FALL -> "Fall"
-                }
+                it.season.displayText()
             },
             "Sessions" to validSeasonYears.map { sessionsPerSeason.getOrDefault(it, 0) }
         )
