@@ -101,9 +101,8 @@ fun ChartJs(
 
     LaunchedEffect(configJson, colorMode) {
         val renderChart: () -> Unit = renderChart@{
-            val canvas = document.getElementById(uniqueId)
-            if (canvas == null) return@renderChart
-            
+            val canvas = document.getElementById(uniqueId) ?: return@renderChart
+
             // We set default font color based on theme
             val palette = colorMode.toPalette()
             val sitePalette = colorMode.toSitePalette()

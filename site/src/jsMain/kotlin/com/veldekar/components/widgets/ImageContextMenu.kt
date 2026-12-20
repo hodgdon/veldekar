@@ -70,7 +70,6 @@ import com.varabyte.kobweb.silk.components.icons.CloseIcon
 import com.varabyte.kobweb.silk.components.text.SpanText
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.animation.Keyframes
-import com.varabyte.kobweb.silk.style.animation.toAnimation
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.selectors.hover
 import com.varabyte.kobweb.silk.style.toModifier
@@ -472,7 +471,8 @@ private fun attachTargetListeners(
                         val now = Date.now()
                         suppressClickUntil = now + SUPPRESS_CLICK_WINDOW_MS
                         suppressContextMenuUntil = now + SUPPRESS_CONTEXT_MENU_WINDOW_MS
-                        runCatching { window.navigator.asDynamic().vibrate(HAPTIC_FEEDBACK_MS) }
+                        val hapticFeedbackMs = HAPTIC_FEEDBACK_MS
+                        safelyVibrate(hapticFeedbackMs)
                         onOpen(startX, startY, ImageContextMenuTrigger.LONG_PRESS)
                     },
                     LONG_PRESS_DELAY_MS,
@@ -589,6 +589,11 @@ private fun attachTargetListeners(
     }
 }
 
+private fun safelyVibrate(hapticFeedbackMs: Int) {
+    @Suppress("RETURN_VALUE_NOT_USED")
+    runCatching { window.navigator.asDynamic().vibrate(hapticFeedbackMs) }
+}
+
 /**
  * Renders either a floating desktop context menu or a mobile bottom sheet listing full-sized and
  * additional image URLs.
@@ -631,14 +636,14 @@ fun ImageContextMenu(
         }
     }
 
-    val backdropStyle = if (isBottomSheet) {
-        ImageContextMenuSheetBackdropStyle
+    val backdropModifier = if (isBottomSheet) {
+        ImageContextMenuSheetBackdropStyle.toModifier()
     } else {
-        ImageContextMenuBackdropStyle
+        ImageContextMenuBackdropStyle.toModifier()
     }
 
     Div(
-        backdropStyle.toModifier()
+        backdropModifier
             .onMouseDown { backdropPressed = true }
             .onTouchStart { backdropPressed = true }
             .onClick {
@@ -798,18 +803,18 @@ private fun ImageContextMenuBottomSheet(
             }
         }
 
-        items.forEach { item ->
-            val isCopied = copiedUrl == item.url
+        items.forEach { (val label, val url) ->
+            val isCopied = copiedUrl == url
             Div(ImageContextMenuSheetItemStyle.toModifier().toAttrs()) {
                 A(
-                    href = resolveImageHref(item.url),
+                    href = resolveImageHref(url),
                     attrs = ImageContextMenuSheetLinkStyle.toModifier().toAttrs {
                         attr("target", "_blank")
                         attr("rel", "noopener noreferrer")
                         onClick { onClose() }
                     }
                 ) {
-                    SpanText(item.label)
+                    SpanText(label)
                 }
 
                 Button(
@@ -817,10 +822,10 @@ private fun ImageContextMenuBottomSheet(
                         .then(if (isCopied) Modifier.color(primaryColor) else Modifier)
                         .toAttrs {
                             attr("type", "button")
-                            attr("aria-label", "Copy URL for ${item.label}")
+                            attr("aria-label", "Copy URL for $label")
                             onClick { event ->
                                 event.stopPropagation()
-                                onCopy(item.url)
+                                onCopy(url)
                             }
                         }
                 ) {
@@ -855,7 +860,7 @@ private fun resolveAbsoluteImageUrl(url: String): String {
 
 private fun copyImageUrlToClipboard(url: String, onSuccess: () -> Unit) {
     val clipboard = window.navigator.asDynamic().clipboard
-    if (clipboard != null && clipboard.writeText != null) {
+    if (clipboard?.writeText != null) {
         clipboard.writeText(url).then(
             { onSuccess() },
             {

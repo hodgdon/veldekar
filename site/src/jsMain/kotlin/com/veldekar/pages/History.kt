@@ -33,12 +33,12 @@ fun initHistoryPage(ctx: InitRouteContext) {
 @Layout(".components.layouts.LoreMarkdownLayout")
 @Composable
 fun HistoryPage() {
-    LoreData.historySections.forEach { section ->
-        H2(attrs = { id(section.id) }) {
-            Text(section.title)
+    LoreData.historySections.forEach { (val id, val title, val description) ->
+        H2(attrs = { id(id) }) {
+            Text(title)
         }
         P {
-            Text(section.description)
+            Text(description)
         }
     }
 }

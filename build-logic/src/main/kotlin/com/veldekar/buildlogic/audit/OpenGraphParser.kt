@@ -138,7 +138,7 @@ class OpenGraphParser {
             evaluateImageAuditIssues(metadata, imageAudit, issues)
         }
 
-        if (metadata.headEndByteOffset < 0 || metadata.headEndByteOffset > HEAD_OFFSET_ERROR) {
+        if (metadata.headEndByteOffset !in 0..HEAD_OFFSET_ERROR) {
             issues += OpenGraphIssue(
                 OpenGraphSeverity.ERROR,
                 "HEAD_TOO_LATE",

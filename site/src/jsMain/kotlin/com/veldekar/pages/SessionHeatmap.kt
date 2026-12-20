@@ -189,7 +189,9 @@ fun SessionHeatmapPage() {
 
 @Composable
 fun HeatmapGrid(data: List<SessionYearData>) {
-    val maxCount = data.maxOfOrNull { maxOf(it.winter, it.spring, it.summer, it.fall) } ?: 1
+    val maxCount = data.maxOfOrNull @Suppress("DestructuringDeclaration") {
+        maxOf(it.winter, it.spring, it.summer, it.fall)
+    } ?: 1
     val seasons = listOf("Winter", "Spring", "Summer", "Fall")
 
     Div(HeatmapGridStyle.toAttrs()) {
@@ -212,14 +214,14 @@ fun HeatmapGrid(data: List<SessionYearData>) {
             }
         }
 
-        data.forEach { yearData ->
+        data.forEach { (val year, val winter, val spring, val summer, val fall) ->
             Div(HeatmapYearCellStyle.toAttrs()) {
-                Text("${yearData.year}")
+                Text("$year")
             }
-            HeatmapCell(yearData.winter, maxCount, "Winter ${yearData.year}")
-            HeatmapCell(yearData.spring, maxCount, "Spring ${yearData.year}")
-            HeatmapCell(yearData.summer, maxCount, "Summer ${yearData.year}")
-            HeatmapCell(yearData.fall, maxCount, "Fall ${yearData.year}")
+            HeatmapCell(winter, maxCount, "Winter $year")
+            HeatmapCell(spring, maxCount, "Spring $year")
+            HeatmapCell(summer, maxCount, "Summer $year")
+            HeatmapCell(fall, maxCount, "Fall $year")
         }
     }
 }

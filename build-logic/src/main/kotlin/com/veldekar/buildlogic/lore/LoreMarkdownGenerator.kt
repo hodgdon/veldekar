@@ -175,10 +175,10 @@ internal fun formatGuildHeadquarters(
 
     return headquarters.split(",").joinToString(", ") { rawSegment ->
         val segment = rawSegment.trim()
-        when {
-            segment in freeCities -> "[$segment](/map?country=${encodeUriComponent(segment)})"
-            segment in knownCities -> "[$segment](/map?city=${encodeUriComponent(segment)})"
-            segment in knownCountries -> "[$segment](/map?country=${encodeUriComponent(segment)})"
+        when (segment) {
+            in freeCities -> "[$segment](/map?country=${encodeUriComponent(segment)})"
+            in knownCities -> "[$segment](/map?city=${encodeUriComponent(segment)})"
+            in knownCountries -> "[$segment](/map?country=${encodeUriComponent(segment)})"
             else -> segment
         }
     }

@@ -400,14 +400,14 @@ private fun PlaceCardRow(country: CountryInfo, isEven: Boolean, eagerLoad: Boole
 
         if (hasNotes) {
             Div(PlaceNotesCellStyle.toAttrs()) {
-                country.notes.forEachIndexed { index, note ->
+                country.notes.forEachIndexed { index, (val label, val value) ->
                     if (index > 0) {
                         Text(" • ")
                     }
                     B {
-                        Text("${note.label}:")
+                        Text("$label:")
                     }
-                    Text(" ${note.value}")
+                    Text(" $value")
                 }
             }
         }

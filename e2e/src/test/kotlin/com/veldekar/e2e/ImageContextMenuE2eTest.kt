@@ -108,7 +108,7 @@ class ImageContextMenuE2eTest {
                 dispatchTouch(cdp, "touchEnd", cx, cy)
                 page.waitForTimeout(200.0)
 
-                assertTrue(dialog.isVisible(), "Bottom sheet closed prematurely on finger lift")
+                assertTrue(dialog.isVisible, "Bottom sheet closed prematurely on finger lift")
                 assertThat(page).hasURL("${server.baseUrl}/")
 
                 dialog.locator("button[aria-label='Close image menu']").click()
@@ -176,7 +176,7 @@ class ImageContextMenuE2eTest {
             firstThumb.waitFor()
             firstThumb.scrollIntoViewIfNeeded()
 
-            assertFalse(page.locator("text=Casting Time").first().isVisible())
+            assertFalse(page.locator("text=Casting Time").first().isVisible)
 
             val box = assertNotNull(firstThumb.boundingBox())
             val cx = box.x + box.width / 2.0
@@ -192,7 +192,7 @@ class ImageContextMenuE2eTest {
                 dispatchTouch(cdp, "touchEnd", cx, cy)
                 page.waitForTimeout(200.0)
 
-                assertTrue(dialog.isVisible(), "Bottom sheet closed on finger lift")
+                assertTrue(dialog.isVisible, "Bottom sheet closed on finger lift")
                 assertThat(page).hasURL("${server.baseUrl}/spells")
                 assertEquals(0, page.locator("text=Casting Time").count(), "Long press accidentally expanded spell")
 
@@ -237,7 +237,7 @@ class ImageContextMenuE2eTest {
                 assertTrue(dialog.innerText().contains("Full Sized Image"))
                 dispatchTouch(cdp, "touchEnd", cx, cy)
                 page.waitForTimeout(200.0)
-                assertTrue(dialog.isVisible())
+                assertTrue(dialog.isVisible)
             } finally {
                 cdp.detach()
             }

@@ -71,7 +71,7 @@ fun initSpellsPage(ctx: InitRouteContext) {
     )
 }
 
-@Page(routeOverride = "spells")
+@Page
 @Composable
 fun SpellsPage() {
     val ctx = rememberPageContext()

@@ -38,10 +38,12 @@ sealed interface GeoJson {
         @SerialName("Point")
         data class Point(val coordinates: Coordinate) : Geometry
 
+        @Suppress("unused")
         @Serializable
         @SerialName("LineString")
         data class LineString(val coordinates: List<Coordinate>) : Geometry
 
+        @Suppress("unused")
         @Serializable
         @SerialName("Polygon")
         data class Polygon(val coordinates: List<LinearRing>) : Geometry

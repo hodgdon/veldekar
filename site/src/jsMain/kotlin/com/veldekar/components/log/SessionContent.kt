@@ -33,6 +33,7 @@ fun SessionBodyContent(session: SessionData, includeDate: Boolean = false) {
         )
         RichBlocks(LogData.dayBlocks(day.dayIndex))
     }
+    @Suppress("DestructuringDeclaration")
     session.media.forEach { media ->
         SessionMediaItem(
             image = media.image,

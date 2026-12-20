@@ -48,7 +48,7 @@ class SpellsE2eTest {
             val spellHref = assertNotNull(firstSpellLink.getAttribute("href"))
             val spellId = spellHref.removePrefix("/spell-")
 
-            assertFalse(page.locator("button:has-text('Expand All')").isVisible())
+            assertFalse(page.locator("button:has-text('Expand All')").isVisible)
             assertEquals(0, page.locator("button.spell-toggle-button").count())
 
             val blurb = page.locator("#$spellId > div").first().locator("span").last()
@@ -60,7 +60,7 @@ class SpellsE2eTest {
 
             val closeLink = page.locator("a[aria-label='Close and return to spells list']")
             closeLink.waitFor()
-            assertTrue(closeLink.isVisible())
+            assertTrue(closeLink.isVisible)
             val closeBox = assertNotNull(closeLink.boundingBox())
             assertTrue(closeBox.width >= 44.0, "Expected close link width >= 44px, got ${closeBox.width}")
             assertTrue(closeBox.height >= 44.0, "Expected close link height >= 44px, got ${closeBox.height}")
@@ -81,7 +81,7 @@ class SpellsE2eTest {
                 .first()
             definitionLabel.waitFor()
             assertEquals("true", componentsButton.getAttribute("aria-expanded"))
-            assertTrue(definitionLabel.isVisible())
+            assertTrue(definitionLabel.isVisible)
 
             closeLink.tap()
             assertThat(page).hasURL("${server.baseUrl}/spells#$spellId")
@@ -94,7 +94,7 @@ class SpellsE2eTest {
             page.navigate("${server.baseUrl}/spells")
             val expandAllButton = page.locator("button:has-text('Expand All')")
             expandAllButton.waitFor()
-            assertTrue(expandAllButton.isVisible())
+            assertTrue(expandAllButton.isVisible)
             assertEquals(0, page.locator("button.spell-toggle-button").count())
 
             val firstSpellLink = page.locator("main a[href^='/spell-']").first()
@@ -106,22 +106,22 @@ class SpellsE2eTest {
             val castingTime = page.locator("text=Casting Time").first()
             castingTime.waitFor()
             assertThat(page).hasURL("${server.baseUrl}/spells")
-            assertTrue(castingTime.isVisible())
+            assertTrue(castingTime.isVisible)
 
             blurb.click()
             castingTime.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
-            assertFalse(castingTime.isVisible())
+            assertFalse(castingTime.isVisible)
 
             expandAllButton.click()
             val collapseAllButton = page.locator("button:has-text('Collapse All')")
             collapseAllButton.waitFor()
             castingTime.waitFor()
-            assertTrue(castingTime.isVisible())
+            assertTrue(castingTime.isVisible)
 
             collapseAllButton.click()
             expandAllButton.waitFor()
             castingTime.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
-            assertFalse(castingTime.isVisible())
+            assertFalse(castingTime.isVisible)
 
             firstSpellLink.click()
             assertThat(page).hasURL("${server.baseUrl}$spellHref")

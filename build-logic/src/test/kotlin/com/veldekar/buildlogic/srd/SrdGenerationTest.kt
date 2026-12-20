@@ -136,6 +136,7 @@ class SrdGenerationTest {
         assertEquals("com.veldekar.data", repoSpec.packageName)
 
         val repoCode = repoSpec.toString()
+        assertTrue(repoCode.contains("""@file:Suppress("RedundantVisibilityModifier")"""))
         assertTrue(repoCode.contains("""image = "images/mushroom-cloud-preview.webp""""))
         assertFalse(repoCode.contains("fullImage ="))
         assertFalse(repoCode.contains("ogImage ="))
@@ -148,6 +149,7 @@ class SrdGenerationTest {
         assertEquals("SpellRoutes", routesSpec.name)
         assertEquals("com.veldekar.pages.spells", routesSpec.packageName)
         val routesCode = routesSpec.toString()
+        assertTrue(routesCode.contains("""@file:Suppress("RedundantVisibilityModifier")"""))
         assertTrue(routesCode.contains("""@Page(routeOverride = "/spell-fireball")"""))
         assertTrue(routesCode.contains("SpellDetailPage(ctx, 0)"))
     }
@@ -471,5 +473,45 @@ class SrdGenerationTest {
         assertFalse(repoCode.contains("imageHeight ="))
         assertFalse(repoCode.contains("ogImageWidth ="))
         assertFalse(repoCode.contains("ogImageHeight ="))
+    }
+
+    @Test
+    fun `verify DcSuccess and AreaOfEffectType display text and metadata formatting`() {
+        assertEquals("None", DcSuccess.NONE.displayText())
+        assertEquals("Half", DcSuccess.HALF.displayText())
+        assertEquals("Other", DcSuccess.OTHER.displayText())
+
+        assertEquals("Cone", AreaOfEffectType.CONE.displayText())
+        assertEquals("Cube", AreaOfEffectType.CUBE.displayText())
+        assertEquals("Cylinder", AreaOfEffectType.CYLINDER.displayText())
+        assertEquals("Line", AreaOfEffectType.LINE.displayText())
+        assertEquals("Sphere", AreaOfEffectType.SPHERE.displayText())
+
+        val fireball = SrdSpell(
+            index = "fireball",
+            name = "Fireball",
+            desc = listOf("A bright streak flashes..."),
+            range = "150 feet",
+            components = listOf(Component.VERBAL, Component.SOMATIC, Component.MATERIAL),
+            duration = "Instantaneous",
+            concentration = false,
+            castingTime = "1 action",
+            level = 3,
+            dc = SrdDc(
+                dcType = SrdReference("dex", "DEX"),
+                dcSuccess = DcSuccess.HALF,
+            ),
+            areaOfEffect = SrdAreaOfEffect(
+                type = AreaOfEffectType.SPHERE,
+                size = 20,
+            ),
+        )
+
+        val meta = SrdDataGenerator.computeMetadata(
+            fireball,
+            mapOf("dex" to AbilityScore(index = "dex", name = "Dexterity")),
+        )
+        assertEquals("Dexterity (Half)", meta.savingThrow)
+        assertEquals("20-ft Sphere", meta.aoe)
     }
 }

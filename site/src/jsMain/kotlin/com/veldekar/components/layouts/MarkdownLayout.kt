@@ -223,13 +223,13 @@ private fun SessionLogControls() {
                 }
             }
 
-            TimelineData.categories.forEach { category ->
+            TimelineData.categories.forEach { (val icon, val title, val bookmarks) ->
                 BookmarkMenu(
-                    icon = category.icon,
-                    title = category.title,
-                    events = category.bookmarks,
-                    isOpen = openMenu == category.title,
-                    onToggle = { openMenu = if (openMenu == category.title) null else category.title },
+                    icon = icon,
+                    title = title,
+                    events = bookmarks,
+                    isOpen = openMenu == title,
+                    onToggle = { openMenu = if (openMenu == title) null else title },
                     onClose = { openMenu = null }
                 )
             }

@@ -260,10 +260,10 @@ fun GuildsPage() {
             Div { Text("Headquarters") }
         }
 
-        LoreData.guildSections.forEach { section ->
-            val icon = guildSectionIcon(section.id)
+        LoreData.guildSections.forEach { (val id, val heading, val guilds) ->
+            val icon = guildSectionIcon(id)
             H2(attrs = {
-                id(section.id)
+                id(id)
                 classes("guild-section-heading")
             }) {
                 if (icon.isNotEmpty()) {
@@ -271,16 +271,16 @@ fun GuildsPage() {
                         Text(icon)
                     }
                 }
-                Text(section.heading)
+                Text(heading)
             }
 
-            section.guilds.forEachIndexed { index, guild ->
+            guilds.forEachIndexed { index, (val name, val headquarters, val specialty) ->
                 val stripeModifier = if (index % 2 == 1) GuildEvenRowStyle.toModifier() else GuildOddRowStyle.toModifier()
-                val specialtyText = guild.specialty?.takeIf { it.isNotBlank() }
+                val specialtyText = specialty?.takeIf { it.isNotBlank() }
 
                 Div(GuildRowStyle.toModifier().then(stripeModifier).toAttrs()) {
                     Div(GuildNameCellStyle.toAttrs()) {
-                        Text(guild.name)
+                        Text(name)
                     }
 
                     if (specialtyText != null) {
@@ -294,16 +294,16 @@ fun GuildsPage() {
                     }
 
                     Div(GuildHeadquartersCellStyle.toAttrs()) {
-                        guild.headquarters.forEachIndexed { segIndex, segment ->
+                        headquarters.forEachIndexed { segIndex, (val text, val mapHref) ->
                             if (segIndex > 0) {
                                 Text(", ")
                             }
-                            if (segment.mapHref != null) {
-                                Link(segment.mapHref) {
-                                    Text(segment.text)
+                            if (mapHref != null) {
+                                Link(mapHref) {
+                                    Text(text)
                                 }
                             } else {
-                                Text(segment.text)
+                                Text(text)
                             }
                         }
                     }

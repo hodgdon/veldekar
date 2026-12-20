@@ -62,14 +62,12 @@ internal fun openPage(
             .setViewportSize(options.width, options.height)
             .setHasTouch(options.hasTouch)
     )
-    try {
+    context.use { context ->
         val page = context.newPage()
         page.setDefaultTimeout(15_000.0)
         PlaywrightAssertions.setDefaultAssertionTimeout(15_000.0)
         val recorder = PageRecorder(options.allowAbortedRequests).apply { attach(page) }
         block(page, recorder)
-    } finally {
-        context.close()
     }
 }
 

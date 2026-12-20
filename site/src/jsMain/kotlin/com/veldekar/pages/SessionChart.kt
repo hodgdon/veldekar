@@ -86,8 +86,8 @@ fun SessionChartPage() {
                 "'Fall'"
             )
         }
-        val allData = chartDataList.flatMap { data ->
-            listOf(data.winter, data.spring, data.summer, data.fall)
+        val allData = chartDataList.flatMap { (val winter, val spring, val summer, val fall) ->
+            listOf(winter, spring, summer, fall)
         }
         val allFullTitles = chartDataList.flatMap { data ->
             listOf(
@@ -113,8 +113,7 @@ fun SessionChartPage() {
             Triple(2026, 2, "World Cup")
         )
 
-        val annotationsJson = markers.mapIndexedNotNull { i, marker ->
-            val (year, seasonIndex, label) = marker
+        val annotationsJson = markers.mapIndexedNotNull { i, (val year = first, val seasonIndex = second, val label = third) ->
             if (year < minYear) return@mapIndexedNotNull null
 
             val index = (year - minYear) * 4 + seasonIndex

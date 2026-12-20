@@ -12,13 +12,15 @@ data class VeldekarDate(val season: Season, val dayOfSeason: Int) : Comparable<V
         NEWGROWTH,
 
         /** Summer analog in the Veldekar calendar. */
-        SHIMMER,
+        SHIMMER;
+
+        fun displayText(): String = when (this) {
+            NEWGROWTH -> "Newgrowth"
+            SHIMMER -> "Shimmer"
+        }
     }
 
-    fun seasonText(): String = when (season) {
-        Season.NEWGROWTH -> "Newgrowth"
-        Season.SHIMMER -> "Shimmer"
-    }
+    fun seasonText(): String = season.displayText()
 
     override fun compareTo(other: VeldekarDate): Int {
         if (this.season != other.season) {

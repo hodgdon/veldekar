@@ -240,6 +240,7 @@ class MapLabelsSvgGenerator {
         private val WATER_CATEGORIES = setOf("ocean", "lake", "river")
         private val TERRAIN_CATEGORIES = setOf("terrain", "island")
         private val CITY_CATEGORIES = setOf("free_city", "capital", "city")
+        @Suppress("CollectionConcatenationToBuildCollection")
         private val LABEL_CATEGORIES = WATER_CATEGORIES + TERRAIN_CATEGORIES + CITY_CATEGORIES
 
         private val CATEGORY_STYLES = mapOf(

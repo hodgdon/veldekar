@@ -30,7 +30,7 @@ fun IconButton(
             .minHeight(48.px),
         variant = CircleButtonVariant.then(UncoloredButtonVariant),
         ref = if (ariaLabel != null || ariaExpanded != null || onButtonRef != null) {
-            refScope<HTMLButtonElement> {
+            refScope {
                 ref(ariaLabel, ariaExpanded) { element ->
                     if (ariaLabel != null) {
                         element.setAttribute("aria-label", ariaLabel)

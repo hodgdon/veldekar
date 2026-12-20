@@ -66,6 +66,7 @@ class LogDataGeneratorTest {
         assertTrue(routesFile.exists())
 
         val dataContent = logDataFile.readText()
+        assertTrue(dataContent.contains("""@file:Suppress("RedundantVisibilityModifier")"""))
         assertFalse(dataContent.contains("cardImageUrl ="))
         assertFalse(dataContent.contains("anchorId ="))
         assertFalse(dataContent.contains("ogDescription ="))
@@ -83,6 +84,7 @@ class LogDataGeneratorTest {
         assertTrue(dataContent.contains("Session log text with <something>."))
 
         val routesContent = routesFile.readText()
+        assertTrue(routesContent.contains("""@file:Suppress("RedundantVisibilityModifier")"""))
         assertTrue(routesContent.contains("""@Page(routeOverride = "/2024-09-20")"""))
         assertTrue(routesContent.contains("SessionDetailPage(ctx, 0)"))
     }

@@ -78,7 +78,7 @@ class ReachabilityAnalyzer {
             val incoming = incomingByTarget[path].orEmpty()
             val nonDiscoveryIncoming = incoming.filter { edge -> edge.strength != EdgeStrength.DISCOVERY }
             val sortedSamples = incoming
-                .sortedWith(compareBy<ExtractedReference>({ edge -> edge.strength.ordinal }, { edge -> edge.from }, { edge -> edge.edgeKind }))
+                .sortedWith(compareBy({ edge -> edge.strength.ordinal }, { edge -> edge.from }, { edge -> edge.edgeKind }))
                 .take(MAX_SAMPLE_REFERRERS)
                 .map { edge ->
                     IncomingReference(from = edge.from, edgeKind = edge.edgeKind, strength = edge.strength, evidence = edge.evidence)
@@ -157,7 +157,7 @@ class ReachabilityAnalyzer {
             val outgoingEdges = config.allowedStrengths.flatMap { strength ->
                 config.outgoingByStrength[strength]?.get(current).orEmpty()
             }
-            for (edge in outgoingEdges) {
+            for (@Suppress("DestructuringDeclaration") edge in outgoingEdges) {
                 val nextState = config.states[edge.target] ?: continue
                 if (nextState.status == ReachabilityStatus.UNREACHABLE) {
                     nextState.status = config.targetStatus
