@@ -471,7 +471,8 @@ private fun attachTargetListeners(
                         val now = Date.now()
                         suppressClickUntil = now + SUPPRESS_CLICK_WINDOW_MS
                         suppressContextMenuUntil = now + SUPPRESS_CONTEXT_MENU_WINDOW_MS
-                        runCatching { window.navigator.asDynamic().vibrate(HAPTIC_FEEDBACK_MS) }
+                        val hapticFeedbackMs = HAPTIC_FEEDBACK_MS
+                        safelyVibrate(hapticFeedbackMs)
                         onOpen(startX, startY, ImageContextMenuTrigger.LONG_PRESS)
                     },
                     LONG_PRESS_DELAY_MS,
@@ -586,6 +587,11 @@ private fun attachTargetListeners(
             element.removeEventListener("auxclick", onAuxClick)
         }
     }
+}
+
+private fun safelyVibrate(hapticFeedbackMs: Int) {
+    @Suppress("RETURN_VALUE_NOT_USED")
+    runCatching { window.navigator.asDynamic().vibrate(hapticFeedbackMs) }
 }
 
 /**
