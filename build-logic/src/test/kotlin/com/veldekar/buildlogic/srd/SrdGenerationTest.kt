@@ -136,6 +136,7 @@ class SrdGenerationTest {
         assertEquals("com.veldekar.data", repoSpec.packageName)
 
         val repoCode = repoSpec.toString()
+        assertTrue(repoCode.contains("""@file:Suppress("RedundantVisibilityModifier")"""))
         assertTrue(repoCode.contains("""image = "images/mushroom-cloud-preview.webp""""))
         assertFalse(repoCode.contains("fullImage ="))
         assertFalse(repoCode.contains("ogImage ="))
@@ -148,6 +149,7 @@ class SrdGenerationTest {
         assertEquals("SpellRoutes", routesSpec.name)
         assertEquals("com.veldekar.pages.spells", routesSpec.packageName)
         val routesCode = routesSpec.toString()
+        assertTrue(routesCode.contains("""@file:Suppress("RedundantVisibilityModifier")"""))
         assertTrue(routesCode.contains("""@Page(routeOverride = "/spell-fireball")"""))
         assertTrue(routesCode.contains("SpellDetailPage(ctx, 0)"))
     }
