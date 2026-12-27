@@ -65,6 +65,21 @@
     "image": null
   },
   {
+    "index": "dimension-door",
+    "veldekar": "Dirk's favorite tactical exit—whether he's grabbing Annette to escape a midnight Chuul ambush in the Greatmarsh or bailing out right before a skeletal blue dragon turns him into a snack.",
+    "image": null
+  },
+  {
+    "index": "dispel-magic",
+    "veldekar": "When a dwarven Death Knight paralyzed Goram with Hold Person, Caper dashed in with Dispel Magic so he could get right back to shattering skeletons and tripping them into Dirk's Wall of Fire.",
+    "image": null
+  },
+  {
+    "index": "enlarge-reduce",
+    "veldekar": "How do you fit a full-grown battle cow below deck on a ship? Have Tuesday cast Reduce on Aloysius so Caper can walk her straight into an animal stall.",
+    "image": null
+  },
+  {
     "index": "fireball",
     "veldekar": "A favorite of Tuesday, Dirk, and Annette. You may not even see Tuesday flying high above you, and your fire resistance is no match for his metamagics (just ask the armored goons who ate a Lightning Fireball, or the Slaad hit with a Poison one).",
     "image": "images/mushroom-cloud-preview.webp",
@@ -101,6 +116,21 @@
     "image": null
   },
   {
+    "index": "invisibility",
+    "veldekar": "Great for sneaking up on villains like Ludwig Voss—right up until Falorn clumsily knocks something over and blows the entire invisible ambush.",
+    "image": null
+  },
+  {
+    "index": "mage-hand",
+    "veldekar": "After surviving a subterranean showdown with a vaporized skeletal blue dragon, hardened Malusian scout Goram suddenly awakened to arcane powers—and immediately started messing around with his brand-new Mage Hand.",
+    "image": null
+  },
+  {
+    "index": "magic-missile",
+    "veldekar": "Dirk's trusty, never-miss force-damage workhorse—equally handy for shutting down regenerating Spirit Trolls in the Gideon Forest and peppering skeletal dwarven Death Knights from across the room.",
+    "image": null
+  },
+  {
     "index": "magnificent-mansion",
     "veldekar": "The heroes asked Dirk for a Tiny Hut outside Kostigan and got a luxury upgrade instead. Just don't ask Bigglesworth about the fish—he's still devastated it vanishes from his paws at the door.",
     "image": null
@@ -108,6 +138,11 @@
   {
     "index": "mass-cure-wounds",
     "veldekar": "Most people avoid skeletal dragons and regenerating trolls; the Friends of the Forest rush right in, leaving Falorn to do the heavy lifting with 7th-level Mass Cure Wounds.",
+    "image": null
+  },
+  {
+    "index": "mending",
+    "veldekar": "Annette's essential field-repair cantrip—keeping the Ant Cannon, Beetle Burner, and Sun-Prism patched together after soaking hits from regenerating trolls and Death Knights.",
     "image": null
   },
   {
@@ -129,6 +164,11 @@
   {
     "index": "prestidigitation",
     "veldekar": "The only way the heroes can stomach Falorn's cooking.",
+    "image": null
+  },
+  {
+    "index": "purify-food-and-drink",
+    "veldekar": "Kept prepared by Annette as an unofficial public-health service—whether the party is paying 10 gold for questionable tavern food at the Black House or stopping Bigglesworth from snacking on monster meat.",
     "image": null
   },
   {
@@ -159,6 +199,16 @@
   {
     "index": "speak-with-dead",
     "veldekar": "Kill first, load the corpse onto the cart, take a long rest, and ask questions later. Falorn used this on Obraxus to uncover Verudis Pent's connection to the demon Graz'zt.",
+    "image": null
+  },
+  {
+    "index": "stone-shape",
+    "veldekar": "When the Friends of the Forest needed a way into the ruins of Karzak, Falorn reshaped the ancient Dwarven stonework.",
+    "image": null
+  },
+  {
+    "index": "sunbeam",
+    "veldekar": "While the Friends of the Forest were conducting a science experiment on Spirit Troll damage vulnerabilities in the Gideon Forest, Tuesday blasted them with Sunbeam.",
     "image": null
   },
   {

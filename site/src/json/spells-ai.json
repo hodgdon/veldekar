@@ -52,6 +52,18 @@
     "image": "ai/detect-magic.webp"
   },
   {
+    "index": "dimension-door",
+    "image": "ai/dimension-door.webp"
+  },
+  {
+    "index": "dispel-magic",
+    "image": "ai/dispel-magic.webp"
+  },
+  {
+    "index": "enlarge-reduce",
+    "image": "ai/enlarge-reduce.webp"
+  },
+  {
     "index": "flame-strike",
     "image": "ai/flame-strike.webp"
   },
@@ -72,6 +84,18 @@
     "image": "ai/ice-storm.webp"
   },
   {
+    "index": "invisibility",
+    "image": "ai/invisibility.webp"
+  },
+  {
+    "index": "mage-hand",
+    "image": "ai/mage-hand.webp"
+  },
+  {
+    "index": "magic-missile",
+    "image": "ai/magic-missile.webp"
+  },
+  {
     "index": "magnificent-mansion",
     "image": "ai/magnificent-mansion.webp"
   },
@@ -80,12 +104,20 @@
     "image": "ai/mass-cure-wounds.webp"
   },
   {
+    "index": "mending",
+    "image": "ai/mending.webp"
+  },
+  {
     "index": "mirror-image",
     "image": "ai/mirror-image.webp"
   },
   {
     "index": "prestidigitation",
     "image": "ai/prestidigitation.webp"
+  },
+  {
+    "index": "purify-food-and-drink",
+    "image": "ai/purify-food-and-drink.webp"
   },
   {
     "index": "scorching-ray",
@@ -110,6 +142,14 @@
   {
     "index": "speak-with-dead",
     "image": "ai/speak-with-dead.webp"
+  },
+  {
+    "index": "stone-shape",
+    "image": "ai/stone-shape.webp"
+  },
+  {
+    "index": "sunbeam",
+    "image": "ai/sunbeam.webp"
   },
   {
     "index": "teleportation-circle",
