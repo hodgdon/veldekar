@@ -1,15 +1,12 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
-        google()
     }
 }
 
 dependencyResolutionManagement {
     @Suppress("UnstableApiUsage")
     repositories {
-        gradlePluginPortal()
-        google()
         mavenCentral()
     }
     versionCatalogs {

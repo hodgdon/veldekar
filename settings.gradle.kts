@@ -8,8 +8,11 @@ pluginManagement {
 dependencyResolutionManagement {
     @Suppress("UnstableApiUsage")
     repositories {
+        exclusiveContent {
+            forRepository { google() }
+            filter { includeGroupAndSubgroups("androidx") }
+        }
         mavenCentral()
-        google()
     }
 }
 
